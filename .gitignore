@@ -1,0 +1,52 @@
+# Credentials — never commit
+.env
+.env.*
+accounts.env
+secrets/
+*.keychain
+*.keychain-db
+
+# Tool binaries and caches
+tools/bin/
+tools/linux/
+tools/windows/
+tools/src/
+vendor/competitors/
+vendor/windows-dist/*.exe
+vendor/windows-dist/*.msix*
+vendor/windows-dist/*.appx*
+*.ipa
+*.pkg
+sap-cache/
+unicorn-cache/
+.ipatool/
+
+# Nested competitor installers at repo root (kept locally, not in git)
+AppRestore-Setup-*.zip
+AppRestore-Setup-*.exe
+X.STORE-Restore-Setup-*.exe
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Build
+/bin/
+/dist/
+*.exe
+!cmd/**/*.go
+/cmd/winpreflight/winpreflight.exe
+/cmd/winpreflight/winpreflight
+
+# Canary runtime
+research/canary-work/
+research/raw/*.ipa
+
+# Сырые ответы входа: ipatool-rs печатает в них passwordToken, DSID и
+# сам пароль открытым текстом. Ignore по всем расширениям, не только .json.
+research/raw/auth-*
+research/raw/download-*
+research/raw/*.log

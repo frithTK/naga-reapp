@@ -1,0 +1,149 @@
+[
+  {
+    "cat": "OK",
+    "bundle": "apple.hiddify.com",
+    "name": "Hiddify",
+    "detail": "2 версий",
+    "ms": 1808
+  },
+  {
+    "cat": "OK",
+    "bundle": "ch.b-eng.tor",
+    "name": "OrNET Browser",
+    "detail": "204 версий",
+    "ms": 1786
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.amazon.Amazon",
+    "name": "亚马逊购物",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1412
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.assetsonline.ios",
+    "name": "Онлайн",
+    "detail": "Error: app not found for bundle identifier com.assetsonline.ios in storefront TR",
+    "ms": 273
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.controld.mobile",
+    "name": "Control D",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 6803
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.databridges.privacy.v2RayTun",
+    "name": "v2RayTun",
+    "detail": "Error: app not found for bundle identifier com.databridges.privacy.v2RayTun in s",
+    "ms": 302
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.effect.streisand",
+    "name": "Streisand",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1444
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.garagebrief.ai",
+    "name": "GarageT",
+    "detail": "Error: app not found for bundle identifier com.garagebrief.ai in storefront TR; ",
+    "ms": 259
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.linkedin.LinkedIn",
+    "name": "LinkedIn",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 2012
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.openai.chat",
+    "name": "ChatGPT",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1914
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.p1neapplexpress-saharev.openflux",
+    "name": "OpenFlux",
+    "detail": "Error: app not found for bundle identifier com.p1neapplexpress-saharev.openflux ",
+    "ms": 442
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.spotify.client",
+    "name": "Spotify",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 2608
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.supercell.scroll",
+    "name": "Clash Royale",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1770
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.temperology.app",
+    "name": "Temperology",
+    "detail": "Error: app not found for bundle identifier com.temperology.app in storefront TR;",
+    "ms": 264
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.toastmaster.app",
+    "name": "T",
+    "detail": "Error: app not found for bundle identifier com.toastmaster.app in storefront TR;",
+    "ms": 363
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.tuya.smart",
+    "name": "Tuya",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1853
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.vk.vkclient",
+    "name": "VK",
+    "detail": "Error: app not found for bundle identifier com.vk.vkclient in storefront TR; che",
+    "ms": 264
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "com.yandex.fintech.bank-app",
+    "name": "Яндекс Пэй",
+    "detail": "Error: app not found for bundle identifier com.yandex.fintech.bank-app in storef",
+    "ms": 275
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "net.techet.netanalyzerlite",
+    "name": "Net Analyzer",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1866
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "org.amnezia.AmneziaVPN",
+    "name": "AmneziaVPN",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1417
+  },
+  {
+    "cat": "FAIL",
+    "bundle": "su.ffg.happ",
+    "name": "Happ",
+    "detail": "Error: failed to list versions  Caused by:     unexpected response: empty songLi",
+    "ms": 1601
+  }
+]

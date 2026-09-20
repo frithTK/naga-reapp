@@ -1,0 +1,807 @@
+{
+  "schema_version": 2,
+  "updated_at": "2026-09-09T21:44:03Z",
+  "apps": [
+    {
+      "id": 6769745089,
+      "bundleID": "com.inv.gen",
+      "name": "Сбербанк Онлайн",
+      "isStub": true,
+      "localIconName": "sber.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "17.6.1",
+      "externalVersionID": 887019421,
+      "variants": [
+      {
+        "catalogID": 6769745089,
+        "label": "Сбербанк Онлайн",
+        "version": "17.6.1",
+        "externalVersionID": 887019421,
+        "localIconName": "sber.png"
+      },
+      {
+        "catalogID": 1631810724,
+        "label": "СБОЛ",
+        "version": "1.0.0",
+        "localIconName": "sber-sbol.png"
+      },
+      {
+        "catalogID": 6443619924,
+        "label": "СБОЛ 2",
+        "version": "1.0.0",
+        "localIconName": "sber-sbol2.png"
+      },
+      {
+        "catalogID": 6446776885,
+        "label": "SBOL",
+        "version": "1.0.0",
+        "localIconName": "sber-sbol-en.png"
+      },
+      {
+        "catalogID": 6473541769,
+        "label": "Учёт Онлайн",
+        "version": "1.0.0",
+        "localIconName": "sber-uchet.png"
+      },
+      {
+        "catalogID": 6478108541,
+        "label": "Умный Онлайн",
+        "version": "1.0.0",
+        "localIconName": "sber-umnyi.png"
+      },
+      {
+        "catalogID": 6636482626,
+        "label": "Бюджет онлайн",
+        "version": "1.0.0",
+        "localIconName": "sber-budget.png"
+      },
+      {
+        "catalogID": 6742457200,
+        "label": "Активы онлайн",
+        "version": "1.0.0",
+        "localIconName": "sber-activy.png"
+      },
+      {
+        "catalogID": 6749261529,
+        "label": "Финансы онлайн",
+        "version": "1.0.0",
+        "localIconName": "sber-finance.png"
+      },
+      {
+        "catalogID": 6769745089,
+        "label": "Семейный онлайн",
+        "version": "17.6.1",
+        "externalVersionID": 887019421,
+        "localIconName": "sber-family.png"
+      }
+    ]
+    },
+    {
+      "id": 6785551921,
+      "bundleID": "com.kitchen.brief",
+      "name": "ТБанк",
+      "isStub": true,
+      "localIconName": "tbank.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "3.1.1",
+      "notes": "Работают уведомления",
+      "externalVersionID": 889952487,
+      "variants": [
+      {
+        "catalogID": 6785551921,
+        "label": "ТБанк",
+        "version": "3.1.1",
+        "externalVersionID": 889952487,
+        "notes": "Работают уведомления",
+        "localIconName": "tbank.png"
+      },
+      {
+        "catalogID": 6476151601,
+        "label": "Т-Старт",
+        "version": "1.0.0",
+        "localIconName": "tbank.png"
+      },
+      {
+        "catalogID": 6760469916,
+        "label": "Drive Transit",
+        "version": "1.0.0",
+        "localIconName": "tbank-drive.png"
+      },
+      {
+        "catalogID": 6774629936,
+        "label": "Toastmas",
+        "version": "1.0.0",
+        "localIconName": "tbank-toastmas.png"
+      },
+      {
+        "catalogID": 6778332772,
+        "label": "Air Pilot Log",
+        "version": "1.0.0",
+        "localIconName": "tbank-airpilot.png"
+      },
+      {
+        "catalogID": 6785551921,
+        "label": "K8CHEN PRO",
+        "version": "3.1.1",
+        "externalVersionID": 889952487,
+        "localIconName": "tbank-k8chen.png"
+      }
+    ]
+    },
+    {
+      "id": 6755534634,
+      "bundleID": "stub.6755534634",
+      "name": "Альфа-Банк",
+      "isStub": true,
+      "localIconName": "alfa.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "variants": [
+      {
+        "catalogID": 6755534634,
+        "version": "—",
+        "localIconName": "alfa.png"
+      },
+      {
+        "catalogID": 6755534634,
+        "label": "Альфа-Банк",
+        "version": "1.0.0",
+        "localIconName": "alfa.png"
+      },
+      {
+        "catalogID": 6774584229,
+        "label": "Апгрейд",
+        "version": "1.0.0",
+        "localIconName": "alfa-upgrade.png"
+      },
+      {
+        "catalogID": 6764576497,
+        "label": "Холдер",
+        "version": "1.0.0",
+        "localIconName": "alfa-holder.png"
+      },
+      {
+        "catalogID": 6746730236,
+        "label": "Ключ",
+        "version": "1.0.0",
+        "localIconName": "alfa-key.png"
+      },
+      {
+        "catalogID": 6755510943,
+        "label": "А-Интерьер",
+        "version": "1.0.0",
+        "localIconName": "alfa-interior.png"
+      },
+      {
+        "catalogID": 6755534634,
+        "label": "Альфото",
+        "version": "1.0.0",
+        "localIconName": "alfa.png"
+      }
+    ]
+    },
+    {
+      "id": 564177498,
+      "bundleID": "com.vk.vkclient",
+      "name": "VK",
+      "isStub": true,
+      "localIconName": "vk.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "8.183.1",
+      "externalVersionID": 887160195
+    },
+    {
+      "id": 6739530834,
+      "bundleID": "ru.oneme.app",
+      "name": "MAX",
+      "isStub": true,
+      "localIconName": "max.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "26.17.3",
+      "externalVersionID": 886435506
+    },
+    {
+      "id": 966511294,
+      "bundleID": "stub.966511294",
+      "name": "Rutube",
+      "isStub": true,
+      "localIconName": "rutub.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "46.6",
+      "notes": "Рутуб",
+      "externalVersionID": 867355616,
+      "variants": [
+      {
+        "catalogID": 966511294,
+        "label": "46.6",
+        "version": "46.6",
+        "externalVersionID": 867355616,
+        "notes": "Рутуб",
+        "localIconName": "rutub.png"
+      },
+      {
+        "catalogID": 6766530710,
+        "label": "SlicingDices",
+        "version": "",
+        "externalVersionID": 867355616,
+        "localIconName": "rutub.png"
+      },
+      {
+        "catalogID": 6760892177,
+        "label": "Starship Battle: Commander",
+        "version": "",
+        "externalVersionID": 867355616,
+        "localIconName": "rutub.png"
+      }
+    ]
+    },
+    {
+      "id": 6447614666,
+      "bundleID": "com.vk.vkvideo.prod",
+      "name": "VK Видео",
+      "isStub": true,
+      "localIconName": "vkvideo.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "notes": "ВК Видео"
+    },
+    {
+      "id": 6444361252,
+      "bundleID": "",
+      "name": "VK Video Live",
+      "isStub": true,
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "artworkURL": "https://90f1661d-2ff4-4f29-b07c-0e47453ca691.selstorage.ru/site1178211/1e11e26e-9c23-4a20-99e5-513ca7259c71.png"
+    },
+    {
+      "id": 1054372220,
+      "bundleID": "",
+      "name": "ВК музыка",
+      "isStub": true,
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "artworkURL": "https://90f1661d-2ff4-4f29-b07c-0e47453ca691.selstorage.ru/site1178211/23df9342-bb9c-4150-893c-25594730b88e.jpeg"
+    },
+    {
+      "id": 511310430,
+      "bundleID": "stub.511310430",
+      "name": "Почта Mail.ru",
+      "isStub": true,
+      "localIconName": "mailru.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 417281773,
+      "bundleID": "ru.avito.app",
+      "name": "Авито",
+      "isStub": true,
+      "localIconName": "avito.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "200.5",
+      "notes": "Без уведомлений",
+      "externalVersionID": 874939077,
+      "variants": [
+      {
+        "catalogID": 417281773,
+        "label": "200.5",
+        "version": "200.5",
+        "externalVersionID": 874939077,
+        "notes": "Без уведомлений",
+        "localIconName": "avito.png"
+      },
+      {
+        "catalogID": 1467701468,
+        "label": "Au",
+        "version": "",
+        "externalVersionID": 874939077,
+        "localIconName": "au.png"
+      }
+    ]
+    },
+    {
+      "id": 1634422317,
+      "bundleID": "stub.1634422317",
+      "name": "Яндекс Пэй",
+      "isStub": true,
+      "localIconName": "yandexpay.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 520797969,
+      "bundleID": "ru.yandex.mobile.music",
+      "name": "Яндекс Музыка",
+      "isStub": true,
+      "localIconName": "yandexmusic.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "8.05"
+    },
+    {
+      "id": 6773297506,
+      "bundleID": "com.pianowave.musicgame",
+      "name": "PianoWave",
+      "isStub": true,
+      "localIconName": "local-h7tmow.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.2.0",
+      "notes": "Premier (PianoWave)"
+    },
+    {
+      "id": 6759976509,
+      "bundleID": "ru.billfo.mobile",
+      "name": "BillFO",
+      "isStub": true,
+      "localIconName": "local-oq82ee.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.159.21",
+      "notes": "Газпром Инвестиции (BillFO)"
+    },
+    {
+      "id": 502808508,
+      "bundleID": "stub.502808508",
+      "name": "Газпромнефть",
+      "isStub": true,
+      "localIconName": "gazprom.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6756371742,
+      "bundleID": "ru.bakbonus.appstarter",
+      "name": "Бак+Бонус",
+      "isStub": true,
+      "localIconName": "local-yiydb1.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.1.1"
+    },
+    {
+      "id": 6448322800,
+      "bundleID": "kz.origon.empapp",
+      "name": "Здоровье и страхование",
+      "isStub": true,
+      "localIconName": "local-q5v3t8.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "3.12.0",
+      "notes": "СОГАЗ (Здоровье и страхование)"
+    },
+    {
+      "id": 6746786886,
+      "bundleID": "com.sdisk.mcd",
+      "name": "Календарь: Умный помощник",
+      "isStub": true,
+      "localIconName": "local-pdnj1m.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.3.0",
+      "notes": "Рамблер & Сбер Диск (Календарь: Умный помощник)"
+    },
+    {
+      "id": 6759156206,
+      "bundleID": "com.business.corpcabinet",
+      "name": "Корпоративный кабинет Бизнеса",
+      "isStub": true,
+      "localIconName": "local-9qb9nh.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.4.6",
+      "notes": "Дом.ру бизнес (Корпоративный кабинет Бизнеса)"
+    },
+    {
+      "id": 6753332416,
+      "bundleID": "tv.fimstv.com",
+      "name": "Кино.Дом",
+      "isStub": true,
+      "localIconName": "local-mc15zw.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0.5",
+      "notes": "Movix (Кино.Дом)"
+    },
+    {
+      "id": 6756132649,
+      "bundleID": "com.itsportliver.health",
+      "name": "HealthFlow",
+      "isStub": true,
+      "localIconName": "local-nbt1zf.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "3.71.0",
+      "notes": "Альфа Страхование (HealthFlow)"
+    },
+    {
+      "id": 6764754827,
+      "bundleID": "com.kozunpartners.nightcode",
+      "name": "LunarCode",
+      "isStub": true,
+      "localIconName": "local-llpxjw.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.10.7",
+      "notes": "Новикомбанк (LunarCode)"
+    },
+    {
+      "id": 1497865709,
+      "bundleID": "stub.1497865709",
+      "name": "Автодор",
+      "isStub": true,
+      "localIconName": "avtodor.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6796619816,
+      "bundleID": "com.alrosa",
+      "name": "Алмазная Миля",
+      "isStub": true,
+      "localIconName": "local-bruhrq.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "2.1.39",
+      "notes": "Авиакомпания АЛРОСА (Алмазная Миля)"
+    },
+    {
+      "id": 1187815798,
+      "bundleID": "stub.1187815798",
+      "name": "Альфа Инвестиции",
+      "isStub": true,
+      "localIconName": "alfainvest.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6749384265,
+      "bundleID": "stub.6749384265",
+      "name": "Амина",
+      "isStub": true,
+      "localIconName": "amina.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6789156920,
+      "bundleID": "com.timofeykozuylichev.legko",
+      "name": "Лёгко",
+      "isStub": true,
+      "localIconName": "local-0llyqk.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0",
+      "notes": "Лента (Лёгко)"
+    },
+    {
+      "id": 1087812169,
+      "bundleID": "ru.surf.okey",
+      "name": "О'КЕЙ Гипермаркеты и доставка",
+      "isStub": true,
+      "localIconName": "local-53ygp4.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "4.36.1",
+      "notes": "Лента (О'КЕЙ Гипермаркеты и доставка)"
+    },
+    {
+      "id": 124788829,
+      "bundleID": "com.playstation.frantics",
+      "name": "Безумцы",
+      "isStub": true,
+      "localIconName": "bezumcy.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.05",
+      "notes": "PlayStation Frantics · удалено из App Store"
+    },
+    {
+      "id": 6754636283,
+      "bundleID": "kg.mkyp.speedmeasurementapp",
+      "name": "ПроСкорость",
+      "isStub": true,
+      "localIconName": "local-fc9y94.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.2.2",
+      "notes": "Дом.РУ (ПроСкорость)"
+    },
+    {
+      "id": 1195015982,
+      "bundleID": "stub.1195015982",
+      "name": "РЖД",
+      "isStub": true,
+      "localIconName": "rjd.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "notes": "РЖД (Пассажирам ЖД)"
+    },
+    {
+      "id": 6754563452,
+      "bundleID": "ru.coinsplit.m",
+      "name": "РУбли",
+      "isStub": true,
+      "localIconName": "local-b5w8m6.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "5.18.0",
+      "notes": "УБРиР (РУбли)"
+    },
+    {
+      "id": 6636482626,
+      "bundleID": "stub.6636482626",
+      "name": "Сбермаркет",
+      "isStub": true,
+      "localIconName": "sbermarket.png",
+      "enabled": false,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6749962031,
+      "bundleID": "stub.6749962031",
+      "name": "Сириус ВТБ",
+      "isStub": true,
+      "localIconName": "sirius.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6764576497,
+      "bundleID": "stub.6764576497",
+      "name": "Совкомбанк",
+      "isStub": true,
+      "localIconName": "smartbudget.png",
+      "enabled": false,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6763549416,
+      "bundleID": "stub.6763549416",
+      "name": "Т-Инвестиции",
+      "isStub": true,
+      "localIconName": "tinvest.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true
+    },
+    {
+      "id": 6761844867,
+      "bundleID": "com.agro.agriculturalApplication",
+      "name": "Тракторный Клуб",
+      "isStub": true,
+      "localIconName": "local-437us9.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0.6",
+      "notes": "РСХБ Бизнес (Тракторный Клуб)"
+    },
+    {
+      "id": 6776650255,
+      "bundleID": "BlueBR",
+      "name": "Черника Онлайн",
+      "isStub": true,
+      "localIconName": "local-h4dnhv.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0",
+      "notes": "СургутНефтеГазБанк (Черника Онлайн)"
+    },
+    {
+      "id": 6767516632,
+      "bundleID": "ru.ainvestorschool",
+      "name": "Школа инвестора",
+      "isStub": true,
+      "localIconName": "local-8y4cgz.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "2.140.1",
+      "notes": "Альфа Капитал (Школа инвестора)"
+    },
+    {
+      "id": 6781311617,
+      "bundleID": "com.housefair.app",
+      "name": "Ярмарка Дома",
+      "isStub": true,
+      "localIconName": "local-9r3g5m.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "2.35.1",
+      "notes": "Своё | Родное (Ярмарка Дома)"
+    },
+    {
+      "id": 959900548,
+      "bundleID": "stub.959900548",
+      "name": "Лукойл",
+      "isStub": true,
+      "localIconName": "lukoil.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "4.11.0",
+      "notes": "АЗС Лукойл",
+      "externalVersionID": 890003424,
+      "variants": [
+      {
+        "catalogID": 959900548,
+        "label": "4.11.0",
+        "version": "4.11.0",
+        "externalVersionID": 890003424,
+        "notes": "АЗС Лукойл",
+        "localIconName": "lukoil.png"
+      },
+      {
+        "catalogID": 9800000001,
+        "label": "1.0",
+        "version": "1.0",
+        "externalVersionID": 811611028,
+        "notes": "Архивная версия",
+        "localIconName": "lukoil.png"
+      },
+      {
+        "catalogID": 9800000002,
+        "label": "3.5.0",
+        "version": "3.5.0",
+        "externalVersionID": 842625908,
+        "notes": "Старая версия",
+        "localIconName": "lukoil.png"
+      }
+    ]
+    },
+    {
+      "id": 6760995523,
+      "bundleID": "stub.6760995523",
+      "name": "СберМобайл",
+      "isStub": true,
+      "localIconName": "sbermobile.png",
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0.1",
+      "notes": "Сбермобайл",
+      "externalVersionID": 884721985,
+      "variants": [
+      {
+        "catalogID": 6760995523,
+        "label": "1.0.1",
+        "version": "1.0.1",
+        "externalVersionID": 884721985,
+        "notes": "Сбермобайл",
+        "localIconName": "sbermobile.png"
+      },
+      {
+        "catalogID": 9800000003,
+        "label": "1.0.0",
+        "version": "1.0.0",
+        "externalVersionID": 883654145,
+        "notes": "Первая версия",
+        "localIconName": "sbermobile.png"
+      }
+    ]
+    },
+    {
+      "id": 398465290,
+      "bundleID": "",
+      "name": "OK",
+      "isStub": true,
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "artworkURL": "https://90f1661d-2ff4-4f29-b07c-0e47453ca691.selstorage.ru/site1178211/1222725e-e0a1-408a-a016-c5e440f1e44c.png"
+    },
+    {
+      "id": 523105309,
+      "bundleID": "",
+      "name": "Русский Стандарт Банк",
+      "isStub": true,
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "artworkURL": "https://90f1661d-2ff4-4f29-b07c-0e47453ca691.selstorage.ru/site1178211/52ff9dc5-d94a-437c-b12e-a3d44eb04a1f.png"
+    },
+    {
+      "id": 1023263342,
+      "bundleID": "",
+      "name": "HTX",
+      "isStub": true,
+      "enabled": true,
+      "notifications_enabled": false,
+      "priceRub": 100,
+      "requires_payment": true,
+      "version": "1.0",
+      "artworkURL": "https://90f1661d-2ff4-4f29-b07c-0e47453ca691.selstorage.ru/site1178211/616d31ac-1957-49ae-9bce-3264632b809d.png"
+    }
+  ]
+}

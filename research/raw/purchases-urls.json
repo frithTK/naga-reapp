@@ -1,0 +1,7 @@
+{
+  "getPurchasesSrv": "https://buy.itunes.apple.com/commerce/account/purchases",
+  "getPurchasesCountSrv": "https://buy.itunes.apple.com/commerce/account/purchases/count",
+  "dt-purchases-page": "https://se-edge.itunes.apple.com/WebObjects/MZStoreElements.woa/wa/purchases",
+  "purchaseHistoryUrl": "https://finance-app.itunes.apple.com/purchases",
+  "legacy_hint": "https://se-edge.itunes.apple.com/WebObjects/MZStoreElements.woa/wa/purchases"
+}

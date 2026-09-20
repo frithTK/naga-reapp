@@ -1,0 +1,4 @@
+Error: failed to list versions
+
+Caused by:
+    unexpected response: empty songList

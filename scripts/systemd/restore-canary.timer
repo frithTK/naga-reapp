@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore App Store canary every 2 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=2h
+Persistent=true
+Unit=restore-canary.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+{
+  "url": "https://se-edge.itunes.apple.com/WebObjects/MZStoreElements.woa/wa/purchases?restoreMode=true&filtered=false&mode=UNHIDDEN&mt=12&startIndex=0",
+  "method": "GET",
+  "status": 403,
+  "content_type": "application/json",
+  "bytes": 0,
+  "preview": ""
+}

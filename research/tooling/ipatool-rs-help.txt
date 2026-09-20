@@ -1,0 +1,188 @@
+===== ipatool --help =====
+Download iOS IPA files from the App Store
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+Commands:
+  auth      
+  search    
+  purchase  
+  download  
+  version   
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+  -V, --version                                    Print version
+
+===== ipatool auth --help =====
+Usage: ipatool auth [OPTIONS] <COMMAND>
+
+Commands:
+  login   
+  info    
+  revoke  
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool auth login --help =====
+error: unrecognized subcommand 'auth login'
+
+  tip: a similar subcommand exists: 'auth'
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+
+===== ipatool auth info --help =====
+error: unrecognized subcommand 'auth info'
+
+  tip: a similar subcommand exists: 'auth'
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+
+===== ipatool auth revoke --help =====
+error: unrecognized subcommand 'auth revoke'
+
+  tip: a similar subcommand exists: 'auth'
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+
+===== ipatool search --help =====
+Usage: ipatool search [OPTIONS] <TERM>
+
+Arguments:
+  <TERM>  
+
+Options:
+  -l, --limit <LIMIT>                              [default: 5]
+      --platform <PLATFORM>                        [default: iphone]
+      --country <COUNTRY>                          [default: US]
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool purchase --help =====
+Usage: ipatool purchase [OPTIONS] --bundle-identifier <BUNDLE_IDENTIFIER>
+
+Options:
+  -b, --bundle-identifier <BUNDLE_IDENTIFIER>      
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool download --help =====
+Usage: ipatool download [OPTIONS]
+
+Options:
+  -b, --bundle-identifier <BUNDLE_IDENTIFIER>      
+  -i, --app-id <APP_ID>                            
+      --version-id <VERSION_ID>                    
+  -o, --output <OUTPUT>                            
+      --purchase                                   
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --platform <PLATFORM>                        [default: iphone]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool version --help =====
+Usage: ipatool version [OPTIONS] <COMMAND>
+
+Commands:
+  list  
+  meta  
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool version list --help =====
+error: unrecognized subcommand 'version list'
+
+  tip: a similar subcommand exists: 'version'
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+
+===== ipatool version meta --help =====
+error: unrecognized subcommand 'version meta'
+
+  tip: a similar subcommand exists: 'version'
+
+Usage: ipatool [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+
+
+===== ipatool auth login --help =====
+Usage: ipatool auth login [OPTIONS] --email <EMAIL>
+
+Options:
+      --email <EMAIL>                              
+      --password <PASSWORD>                        
+      --auth-code <AUTH_CODE>                      
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool auth info --help =====
+Usage: ipatool auth info [OPTIONS]
+
+Options:
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool version list --help =====
+Usage: ipatool version list [OPTIONS]
+
+Options:
+  -i, --app-id <APP_ID>                            
+  -b, --bundle-identifier <BUNDLE_IDENTIFIER>      
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help
+
+===== ipatool version meta --help =====
+Usage: ipatool version meta [OPTIONS] --version-id <VERSION_ID>
+
+Options:
+  -i, --app-id <APP_ID>                            
+  -b, --bundle-identifier <BUNDLE_IDENTIFIER>      
+      --version-id <VERSION_ID>                    
+      --format <FORMAT>                            [default: text] [possible values: text, json]
+      --verbose                                    
+      --non-interactive                            
+      --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
+  -h, --help                                       Print help

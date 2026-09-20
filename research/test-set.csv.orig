@@ -1,0 +1,8 @@
+group,app_id,bundle_id,name,expected
+# Заполнить после ручного съёма покупок (шаг 2.3).
+# group: removed_by_apple | pulled_by_dev | live | long_history | large | stub_sample
+live,284882215,com.facebook.Facebook,Facebook,OK
+# stub_sample,6769745089,com.inv.gen,Сбербанк Онлайн (заглушка),FLAKY_OR_OK
+# stub_sample,1631810724,,СБОЛ,unknown
+# stub_sample,6785551921,com.kitchen.brief,ТБанк,unknown
+# stub_sample,6755534634,,Альфа-Банк,unknown

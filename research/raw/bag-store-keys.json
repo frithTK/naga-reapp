@@ -1,0 +1,318 @@
+{
+  "account-flags": "https://buy.itunes.apple.com/commerce/account/flags",
+  "accountSummary": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/accountSummary",
+  "accountSummaryGraphQL": "https://buy.itunes.apple.com/account/v1/summary/graphql",
+  "accountVerificationState": "https://amp-account.tv.apple.com/account/state/KAV",
+  "appletv-youtube-auth-url": "https://www.google.com/",
+  "associate-vpp-user-with-its-account": "https://buy.itunes.apple.com/commerce/vpp/associateVppUserWithITSAccount",
+  "authenticateAccount": "https://auth.itunes.apple.com/auth/v1/native",
+  "authorizeMachine": "https://buy.itunes.apple.com/commerce/machine/authorize",
+  "automatic-downloads": {
+    "configurations": [
+      {
+        "canonical-name": "AUTO_DOWNLOAD_MUSIC",
+        "media-types": [
+          "song",
+          "music-video"
+        ]
+      },
+      {
+        "canonical-name": "AUTO_DOWNLOAD_APPS",
+        "media-types": [
+          "software"
+        ]
+      },
+      {
+        "canonical-name": "AUTO_DOWNLOAD_BOOKS",
+        "media-types": [
+          "ebook",
+          "book"
+        ]
+      },
+      {
+        "canonical-name": "AUTO_DOWNLOAD_TV_EPISODE",
+        "media-types": [
+          "tv-episode"
+        ]
+      },
+      {
+        "canonical-name": "AUTO_DOWNLOAD_MOVIE",
+        "media-types": [
+          "feature-movie"
+        ]
+      }
+    ],
+    "discovery-prompt": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/discoveryPrompt",
+    "downloads-url": "https://buy.itunes.apple.com/commerce/download/getAutoDownloadQueue",
+    "register-media-types": "https://buy.itunes.apple.com/commerce/device/registerMediaTypes"
+  },
+  "available-software-check-on-launch": "YES",
+  "available-software-extended-check-on-launch": "YES",
+  "available-software-updates": "https://su.itunes.apple.com/WebObjects/MZSoftwareUpdate.woa/wa/availableSoftwareUpdates",
+  "available-software-updates-background-reload-frequency": 68400,
+  "available-software-updates-background-reload-frequency-cellular": 68400,
+  "available-software-updates-compress-request": "YES",
+  "available-software-updates-extended": "https://su.itunes.apple.com/WebObjects/MZSoftwareUpdate.woa/wa/availableSoftwareUpdatesExtended",
+  "available-software-updates-extended-compress-request": "YES",
+  "available-software-updates-extended-reload-frequency-seconds": 68400,
+  "available-software-updates-extended-reload-frequency-seconds-cellular": 68400,
+  "available-software-updates-html": "https://su.itunes.apple.com/WebObjects/MZSoftwareUpdate.woa/wa/viewSoftwareUpdates",
+  "available-software-updates-reload-frequency": 19,
+  "blueDog-proof-of-download-url": "https://adattributionservice.itunes.apple.com/adAttribution/blueDog/proofOfDownload/verify",
+  "check-download-queue": "https://buy.itunes.apple.com/WebObjects/MZFastFinance.woa/wa/checkDownloadQueue",
+  "convertAccountFieldsSrv": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/convertAccountFieldsSrv",
+  "createAccountFieldsSrv": "https://amp-account.itunes.apple.com/account/v1/field/createAccountFieldsSrv",
+  "createAccountOptionsSrv": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/createAccountOptionsSrv",
+  "createAccountSrv": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/createAccountSrv",
+  "deauthorizeMachine": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/deauthorizeMachine",
+  "download-movie-speedtest-urls": [
+    "http://a1.v.phobos.apple.com/us/r1000/000/Diag/STEM_hd.m4v?no-store=true",
+    "http://a1.v.phobos.apple.com/us/r1000/000/Diag/STEM_hd.m4v",
+    "http://a1.v.phobos.apple.com/us/r1000/000/Diag/STEM_hd.m4v"
+  ],
+  "download-speedtest-post-results-url": "https://itunes.apple.com/upload/diag/atv/",
+  "download-speedtest-urls": [
+    "http://a568.phobos.apple.com/us/r1000/000/Diag/test_8MB.m4v?no-store=true",
+    "http://a568.phobos.apple.com/us/r1000/000/Diag/test_8MB.m4v",
+    "http://a568.phobos.apple.com/us/r1000/000/Diag/test_8MB.m4v"
+  ],
+  "download-time-limit": 600,
+  "downloadProduct": "https://downloaddispatch.itunes.apple.com/r/accountless",
+  "dt-dzc-auto-download-url": "https://itunes.apple.com/WebObjects/DZC.woa/wa/reportAutoDownload",
+  "dt-dzc-download-url": "https://itunes.apple.com/WebObjects/DZC.woa/wa/reportDownload",
+  "dt-purchases-page": "https://se-edge.itunes.apple.com/WebObjects/MZStoreElements.woa/wa/purchases",
+  "editAccountFieldsSrv": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/editAccountFieldsSrv",
+  "editAccountFieldsSrvV2": "https://buy.itunes.apple.com/account/v1/editAccountFields/get",
+  "externalPurchaseSupportedTokenTypes": [
+    "ACQUISITION",
+    "SERVICES"
+  ],
+  "externalPurchaseTokenCreate": "https://mzstorekit.itunes.apple.com/inApps/v1/externalPurchase/token/create",
+  "externalPurchaseTokenStatus": "https://mzstorekit.itunes.apple.com/inApps/v1/externalPurchase/token/status",
+  "externalPurchaseTokenV2": "https://mzstorekit.itunes.apple.com/inApps/v2/externalPurchase/token",
+  "externalPurchaseTokenV2Refresh": "https://mzstorekit.itunes.apple.com/inApps/v2/externalPurchase/token/refresh",
+  "getMusicSDKAuthorizationsSrv": "https://play.itunes.apple.com/WebObjects/MZPlay.woa/wa/getMusicSDKAuthorizationsSrv",
+  "getOAuth2TVAuthorizationsSrv": "https://play.itunes.apple.com/WebObjects/MZPlay.woa/wa/getOAuth2TVAuthorizationsSrv",
+  "getPurchaseDetailSrv": "https://buy.itunes.apple.com/commerce/account/purchases/detail",
+  "getPurchasesCountSrv": "https://buy.itunes.apple.com/commerce/account/purchases/count",
+  "getPurchasesSrv": "https://buy.itunes.apple.com/commerce/account/purchases",
+  "getRestrictedCreateAccountOptions": "https://auth.itunes.apple.com/auth/v1/restricted/create/options",
+  "getSeasonPassPurchase": "https://buy.itunes.apple.com/commerce/seasonPasses/getPurchases",
+  "giftAccountInfoSrv": "https://buy.itunes.apple.com/commerce/gifts/accountInfo",
+  "isAmsPurchaseEnabled": true,
+  "isPaidRedownloadServiceEnabled": "true",
+  "library-auth-service-token-url": "https://radio.itunes.apple.com/libraryauth/token",
+  "lightweightAuthenticate": "https://speedysub.itunes.apple.com/subscription/authenticate/lightweight",
+  "loc-sign-sap-setup": "https://fpinit.itunes.apple.com/v1/signSapSetup/legacy",
+  "loc-sign-sap-setup-cert": "https://s.mzstatic.com/sap/setupCert.plist",
+  "loc-sign-sap-version": "200",
+  "machineAuthorizationInfo": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/machineAuthorizationInfo",
+  "manage-sandbox-account-url": "https://apps.mzstatic.com/content/54a1317a0ad442d3965d64ef6bfaae1c/?isSandbox=true",
+  "max-non-purchases-limit-for-match": 100000,
+  "mint-account": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/accountSummary",
+  "mint-account-fragment": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/accountSummaryFragment",
+  "modifyAccount": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/accountSummary",
+  "noAOLAccounts": true,
+  "p2-content-restore": {
+    "allowed-kinds": [
+      "song",
+      "music-video",
+      "software",
+      "ebook",
+      "book",
+      "tv-episode",
+      "feature-movie"
+    ],
+    "gzip": false,
+    "max-item-count": 3,
+    "url": "https://downloaddispatch.itunes.apple.com/contentRestore"
+  },
+  "p2-in-app-check-download-queue": "https://inappcheck.itunes.apple.com/WebObjects/MZFastFinance.woa/wa/inAppCheckDownloadQueue",
+  "p2-in-app-download-queue-check-interval": 0,
+  "p2-in-app-regrant-purchase-history": "https://mzstorekit.itunes.apple.com/inApps/v1/inAppRegrantPurchaseHistory",
+  "p2-podcast-restore": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/podcastRestore",
+  "p2-software-store-available": "YES",
+  "paidRedownloadProduct": "https://downloaddispatch.itunes.apple.com/r/musicLibrary",
+  "purchase-daap": {
+    "ATV-forced-refresh-frequency-minutes": 1380,
+    "DaapDatabaseId": 101,
+    "DaapDatabaseName": "Purchased",
+    "base-url": "https://pd.itunes.apple.com/WebObjects/MZPurchaseDaap.woa/purchase",
+    "database-id": 101,
+    "database-name": "Purchased",
+    "forced-refresh-frequency-minutes": 10080,
+    "iBooks-update-on-app-focus-enabled": true,
+    "update-on-app-focus-enabled": false,
+    "update-polling-frequency-secs": 3600
+  },
+  "purchaseHistoryUrl": "https://finance-app.itunes.apple.com/purchases",
+  "redownloadAllTones": "https://downloaddispatch.itunes.apple.com/r/redownloadAllTones",
+  "redownloadProduct": "https://downloaddispatch.itunes.apple.com/r/redownload",
+  "revokeMusicSDKAuthorizationSrv": "https://play.itunes.apple.com/WebObjects/MZPlay.woa/wa/revokeMusicSDKAuthorizationSrv",
+  "revokeOAuth2TVAuthorizationsSrv": "https://play.itunes.apple.com/WebObjects/MZPlay.woa/wa/revokeOAuth2TVAuthorizationsSrv",
+  "sapphire-get-feed-info": "https://sitemanager.itunes.apple.com/WebObjects/DZStudio.woa/wa/getFeedInfo",
+  "serverDrivenAuthForRedownloadEnabled": "true",
+  "set-auto-download": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/setAutoDownload",
+  "shared-purchases-enabled": true,
+  "sign-sap-request": {
+    "/v1/me/social/": [
+      "followers",
+      "followees",
+      "profile",
+      "listening-to",
+      "blocked-profiles"
+    ],
+    "/v1/me/social/profile/attribute/": [
+      "acceptedTerms"
+    ],
+    "/v1/me/social/recommended-friends/": [
+      "find",
+      "discover"
+    ],
+    "/v1/social/": [
+      "followers",
+      "followees",
+      "listening-to",
+      "blocked-profiles"
+    ],
+    "BDSync": [
+      "sync"
+    ],
+    "MZBuy": [
+      "authenticate"
+    ],
+    "MZContentPlay": [
+      "fetchTrack"
+    ],
+    "MZDaap": [
+      "defaultDaap",
+      "databases",
+      "items",
+      "containers",
+      "edit",
+      "update",
+      "cloudArtworkInfo",
+      "cloudLyricsInfo",
+      "getgeniusitems",
+      "cloudAdd",
+      "addFavorite",
+      "groups",
+      "collaboration",
+      "pins",
+      "process"
+    ],
+    "MZFinance": [
+      "authenticate"
+    ],
+    "MZPlay": [
+      "sRdnld",
+      "downloadProduct",
+      "onDemandResources"
+    ],
+    "MZPurchaseDaap": [
+      "databases",
+      "items",
+      "containers",
+      "edit",
+      "update",
+      "cloudArtworkInfo",
+      "cloudLyricsInfo"
+    ],
+    "MZStoreElements2": [
+      "followProfile",
+      "followRequest",
+      "inAppMessagesSync",
+      "inAppMessagesSerialCheck",
+      "inAppMessagesReportEvent",
+      "setPushNotificationSettings"
+    ],
+    "MZTilt": [
+      "sync",
+      "history",
+      "getLikesBans",
+      "likeEvent",
+      "playEvent",
+      "wishlistEvent"
+    ],
+    "MZTiltActivity": [
+      "likeEvent",
+      "playEvent",
+      "wishlistEvent",
+      "play"
+    ],
+    "SGCourier": [
+      "downloadRequests",
+      "uploadResponses",
+      "updateTrackAssets",
+      "updateAssets"
+    ],
+    "UCChannel": [
+      "updateLibrary"
+    ],
+    "UCGovernor": [
+      "requestCloudLibraryUpdate",
+      "checkCloudUpdateStatus"
+    ],
+    "auth/v1": [
+      "native"
+    ],
+    "auth/v1/native": [
+      "fast"
+    ],
+    "commerce/account/subscription/offers": [
+      "device"
+    ],
+    "handshake": [
+      "handshake"
+    ],
+    "inApps/v1": [
+      "refund",
+      "rescindConsent"
+    ],
+    "inApps/v1/externalPurchase/token": [
+      "create",
+      "status"
+    ],
+    "inApps/v1/offer": [
+      "eligibility"
+    ],
+    "inApps/v2/externalPurchase": [
+      "token"
+    ],
+    "inApps/v2/externalPurchase/token": [
+      "refresh"
+    ],
+    "subscription/v1/channel": [
+      "checkChannelOffers"
+    ],
+    "subscription/v1/device": [
+      "register"
+    ]
+  },
+  "sign-sap-response": {
+    "MZTilt": [
+      "sync",
+      "history",
+      "getLikesBans"
+    ]
+  },
+  "sign-sap-setup": "https://fpinit.itunes.apple.com/v1/signSapSetup/legacy",
+  "sign-sap-setup-cert": "https://s.mzstatic.com/sap/setupCert.plist",
+  "sign-sap-version": "200",
+  "songDownloadDone": "https://buy.itunes.apple.com/WebObjects/MZFastFinance.woa/wa/songDownloadDone",
+  "sonosAuthAllowedCallers": [
+    "com.sonos.SonosController",
+    "com.sonos.internal.SonosController",
+    "com.sonos.SonosController2",
+    "com.sonos.internal.SonosController2"
+  ],
+  "subDownload": "https://play.itunes.apple.com/WebObjects/MZPlay.woa/wa/subPlaybackDispatch",
+  "toggle-account-family-sharing": "https://buy.itunes.apple.com/commerce/family/sharing/account/toggle",
+  "updateSeasonPassPurchase": "https://buy.itunes.apple.com/commerce/seasonPasses/updatePurchase",
+  "validateAccountFieldsSrv": "https://buy.itunes.apple.com/account/v2/create/validateFields",
+  "validateAccountForChangeCountrySrv": "https://buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/validateAccountForChangeCountrySrv",
+  "validateAccountForChangeCountrySrvV2": "https://buy.itunes.apple.com/account/v2/changeCountry/validate",
+  "view-mobile-software-updates": "https://su.itunes.apple.com/WebObjects/MZSoftwareUpdate.woa/wa/viewAllAvailableSoftwareUpdates",
+  "volumeStoreDownloadProduct": "https://downloaddispatch.itunes.apple.com/ent/download",
+  "webManageAccountUrl": "https://account.apple.com/account/manage/section/information"
+}

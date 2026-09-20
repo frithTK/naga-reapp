@@ -1,0 +1,8 @@
+{
+  "url": "https://finance-app.itunes.apple.com/purchases?restoreMode=true&filtered=false&mode=UNHIDDEN&mt=12&startIndex=0",
+  "method": "GET",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 32261,
+  "preview": "<!DOCTYPE html>\n<html>\n\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"robots\" content=\"noindex, nofollow\" />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <title></title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n    <meta id=\"vendorCssUrl\" name=\"finance-app:vendor-css-url\" content=\"/assets/vendor-3141f29c8ba3e2c994dc250acc9f8927.css\">\n    <meta "
+}

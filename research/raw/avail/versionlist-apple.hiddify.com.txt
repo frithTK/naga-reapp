@@ -1,0 +1,14 @@
+{
+  "app_id": 6596777532,
+  "versions": [
+    {
+      "external_version_id": "867917578",
+      "version_string": null
+    },
+    {
+      "external_version_id": "882530847",
+      "version_string": null
+    }
+  ],
+  "latest_external_version_id": "882530847"
+}

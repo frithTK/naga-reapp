@@ -1,0 +1,1 @@
+Error: app not found for bundle identifier com.temperology.app in storefront TR; check -b/--bundle-identifier

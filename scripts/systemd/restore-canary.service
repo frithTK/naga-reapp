@@ -1,0 +1,8 @@
+[Unit]
+Description=Restore App Store canary (auth + search + download)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/projects/restore/scripts/canary.sh
+WorkingDirectory=%h/projects/restore

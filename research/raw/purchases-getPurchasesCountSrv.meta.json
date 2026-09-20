@@ -1,0 +1,8 @@
+{
+  "url": "https://buy.itunes.apple.com/commerce/account/purchases/count",
+  "method": "POST",
+  "status": 405,
+  "content_type": null,
+  "bytes": 0,
+  "preview": ""
+}
