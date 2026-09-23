@@ -1,0 +1,354 @@
+class Phone {
+  Phone({
+    required this.udid,
+    this.name = '',
+    this.productType = '',
+    this.model = '',
+    this.productVersion = '',
+    this.passwordProtected = false,
+    this.batteryPercent,
+    this.batteryCharging,
+    this.diskTotal,
+    this.diskFree,
+  });
+
+  final String udid;
+  final String name;
+  final String productType;
+  final String model;
+  final String productVersion;
+  final bool passwordProtected;
+  final int? batteryPercent;
+  final bool? batteryCharging;
+  final int? diskTotal;
+  final int? diskFree;
+
+  String get title {
+    if (model.isNotEmpty) return model;
+    if (name.isNotEmpty) return name;
+    if (productType.isNotEmpty) return productType;
+    return udid;
+  }
+
+  factory Phone.fromJson(Map<String, dynamic> j) => Phone(
+        udid: j['udid'] as String? ?? '',
+        name: j['name'] as String? ?? '',
+        productType: j['product_type'] as String? ?? '',
+        model: j['model'] as String? ?? '',
+        productVersion: j['product_version'] as String? ?? '',
+        passwordProtected: j['password_protected'] as bool? ?? false,
+        batteryPercent: (j['battery_percent'] as num?)?.toInt(),
+        batteryCharging: j['battery_charging'] as bool?,
+        diskTotal: (j['disk_total'] as num?)?.toInt(),
+        diskFree: (j['disk_free'] as num?)?.toInt(),
+      );
+
+  Phone mergeExtras(Phone other) => Phone(
+        udid: udid,
+        name: name,
+        productType: productType,
+        model: model,
+        productVersion: productVersion,
+        passwordProtected: passwordProtected,
+        batteryPercent: other.batteryPercent ?? batteryPercent,
+        batteryCharging: other.batteryCharging ?? batteryCharging,
+        diskTotal: other.diskTotal ?? diskTotal,
+        diskFree: other.diskFree ?? diskFree,
+      );
+}
+
+class InstalledApp {
+  InstalledApp({
+    required this.name,
+    required this.bundleId,
+    required this.version,
+    this.build = '',
+  });
+
+  final String name;
+  final String bundleId;
+  final String version;
+  final String build;
+
+  factory InstalledApp.fromJson(Map<String, dynamic> j) => InstalledApp(
+        name: j['name'] as String? ?? '',
+        bundleId: j['bundle_id'] as String? ?? '',
+        version: j['version'] as String? ?? '',
+        build: j['build'] as String? ?? '',
+      );
+}
+
+class AccountInfo {
+  AccountInfo({
+    this.email = '',
+    this.name = '',
+    this.dsid = '',
+    this.storeFront = '',
+    this.country = '',
+    this.pod = '',
+    this.loggedIn = false,
+    this.sessionCheckedAt,
+  });
+
+  final String email;
+  final String name;
+  final String dsid;
+  final String storeFront;
+  final String country;
+  final String pod;
+  final bool loggedIn;
+  final String? sessionCheckedAt;
+
+  factory AccountInfo.fromJson(Map<String, dynamic>? j) {
+    if (j == null) return AccountInfo();
+    return AccountInfo(
+      email: j['email'] as String? ?? '',
+      name: j['name'] as String? ?? '',
+      dsid: j['directory_services_id'] as String? ?? '',
+      storeFront: j['store_front'] as String? ?? '',
+      country: j['country'] as String? ?? '',
+      pod: j['pod'] as String? ?? '',
+      loggedIn: j['logged_in'] as bool? ?? false,
+      sessionCheckedAt: j['session_checked_at'] as String?,
+    );
+  }
+}
+
+class Slot {
+  Slot({required this.name, required this.email});
+  final String name;
+  final String email;
+}
+
+class CatalogApp {
+  CatalogApp({
+    required this.name,
+    required this.bundleId,
+    required this.appId,
+    this.version = '',
+    this.iconPath,
+    this.artworkUrl,
+    this.note = '',
+    this.sizeBytes = 0,
+    this.seller = '',
+    this.original = '',
+    this.installed = false,
+  });
+
+  final String name;
+  final String bundleId;
+  final int appId;
+  final String version;
+  final String? iconPath;
+  final String? artworkUrl;
+  final String note;
+  final int sizeBytes;
+  final String seller;
+  final String original;
+  final bool installed;
+
+  factory CatalogApp.fromJson(Map<String, dynamic> j) => CatalogApp(
+        name: j['name'] as String? ?? '',
+        bundleId: j['bundle_id'] as String? ?? '',
+        appId: (j['app_id'] as num?)?.toInt() ?? 0,
+        version: j['version'] as String? ?? '',
+        iconPath: j['icon_path'] as String?,
+        artworkUrl: j['artwork_url'] as String?,
+        note: j['note'] as String? ?? '',
+        sizeBytes: (j['size_bytes'] as num?)?.toInt() ?? 0,
+        seller: j['seller'] as String? ?? '',
+        original: j['original'] as String? ?? '',
+      );
+
+  CatalogApp copyWith({String? iconPath, String? version, bool? installed, int? appId, String? name}) => CatalogApp(
+        name: name ?? this.name,
+        bundleId: bundleId,
+        appId: appId ?? this.appId,
+        version: version ?? this.version,
+        iconPath: iconPath ?? this.iconPath,
+        artworkUrl: artworkUrl,
+        note: note,
+        sizeBytes: sizeBytes,
+        seller: seller,
+        original: original,
+        installed: installed ?? this.installed,
+      );
+}
+
+class AppHit {
+  AppHit({
+    required this.name,
+    required this.bundleId,
+    required this.appId,
+    this.version = '',
+    this.artworkUrl,
+    this.sizeBytes = 0,
+    this.seller = '',
+  });
+
+  final String name;
+  final String bundleId;
+  final int appId;
+  final String version;
+  final String? artworkUrl;
+  final int sizeBytes;
+  final String seller;
+
+  CatalogApp toCatalog() => CatalogApp(
+        name: name,
+        bundleId: bundleId,
+        appId: appId,
+        version: version,
+        artworkUrl: artworkUrl,
+        sizeBytes: sizeBytes,
+        seller: seller,
+      );
+
+  factory AppHit.fromJson(Map<String, dynamic> j) => AppHit(
+        name: j['name'] as String? ?? '',
+        bundleId: j['bundle_id'] as String? ?? '',
+        appId: (j['app_id'] as num?)?.toInt() ?? 0,
+        version: j['version'] as String? ?? '',
+        artworkUrl: j['artwork_url'] as String?,
+        sizeBytes: (j['size_bytes'] as num?)?.toInt() ?? 0,
+        seller: j['seller'] as String? ?? '',
+      );
+}
+
+class AppVersion {
+  AppVersion({
+    required this.index,
+    required this.externalVersionId,
+    this.versionString = '',
+    this.isLatest = false,
+    this.metaLabel = '',
+    this.releaseDate = '',
+    this.minimumOs = '',
+    this.metaLoaded = false,
+  });
+
+  final int index;
+  final String externalVersionId;
+  final String versionString;
+  final bool isLatest;
+  String metaLabel;
+  String releaseDate;
+  String minimumOs;
+  bool metaLoaded;
+
+  factory AppVersion.fromJson(Map<String, dynamic> j) => AppVersion(
+        index: (j['index'] as num?)?.toInt() ?? 0,
+        externalVersionId: '${j['external_version_id'] ?? ''}',
+        versionString: j['version_string'] as String? ?? '',
+        isLatest: j['is_latest'] as bool? ?? false,
+      );
+}
+
+class DownloadItem {
+  DownloadItem({
+    required this.path,
+    required this.fileName,
+    this.size = 0,
+    this.modified = '',
+    this.appId = 0,
+    this.bundleId = '',
+    this.version = '',
+    this.versionId = '',
+    this.name = '',
+    this.iconPath,
+  });
+
+  final String path;
+  final String fileName;
+  final int size;
+  final String modified;
+  final int appId;
+  final String bundleId;
+  final String version;
+  final String versionId;
+  final String name;
+  final String? iconPath;
+
+  String get title => name.isNotEmpty ? name : (bundleId.isNotEmpty ? bundleId : fileName);
+
+  factory DownloadItem.fromJson(Map<String, dynamic> j) => DownloadItem(
+        path: j['path'] as String? ?? '',
+        fileName: j['file_name'] as String? ?? '',
+        size: (j['size'] as num?)?.toInt() ?? 0,
+        modified: j['modified'] as String? ?? '',
+        appId: (j['app_id'] as num?)?.toInt() ?? 0,
+        bundleId: j['bundle_id'] as String? ?? '',
+        version: j['version'] as String? ?? '',
+        versionId: j['version_id'] as String? ?? '',
+        name: j['name'] as String? ?? '',
+        iconPath: j['icon_path'] as String?,
+      );
+}
+
+class LogEntry {
+  LogEntry({
+    required this.at,
+    required this.level,
+    required this.message,
+    this.code,
+    this.raw,
+  });
+
+  final DateTime at;
+  final String level;
+  final String message;
+  final String? code;
+  final String? raw;
+}
+
+enum JobStage { downloading, verifying, installing, done, failed }
+
+class InstallJob {
+  InstallJob({
+    required this.app,
+    required this.version,
+  });
+
+  final CatalogApp app;
+  AppVersion version;
+  String jobId = '';
+  JobStage stage = JobStage.downloading;
+  int downloaded = 0;
+  int total = 0;
+  int speed = 0;
+  String message = 'Готовим загрузку…';
+  String? path;
+  RpcErrorRef? error;
+  bool cancelling = false;
+  bool paused = false;
+  bool updating = false;
+}
+
+class RpcErrorRef {
+  RpcErrorRef({required this.code, required this.message, this.raw, this.hint});
+  final String code;
+  final String message;
+  final String? raw;
+  final String? hint;
+}
+
+class CoreInfo {
+  CoreInfo({
+    this.version = '',
+    this.ipatool = '',
+    this.ios = '',
+    this.ipaDir = '',
+    this.logFile = '',
+    this.stateDir = '',
+  });
+  final String version;
+  final String ipatool;
+  final String ios;
+  final String ipaDir;
+  final String logFile;
+  final String stateDir;
+}
+
+enum Section { overview, apps, downloads, settings }
+
+enum AppsTab { phone, gone, store }

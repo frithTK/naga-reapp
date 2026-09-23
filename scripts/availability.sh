@@ -1,19 +1,28 @@
 #!/usr/bin/env bash
-# Полный цикл version list → version meta → download, 3 попытки.
-# Список приложений: research/test-set.csv (после заполнения шага 2).
+# Доступность: version list по числовому app_id.
+# По умолчанию НЕ скачивает пакеты — полная загрузка 80+ приложений сожгла бы
+# аккаунт A. --download включает загрузку после успешного list.
+#
+# usage:
+#   scripts/availability.sh [csv]
+#   AVAIL_GROUP=gone_from_store AVAIL_ATTEMPTS=3 scripts/availability.sh
+#   AVAIL_DOWNLOAD=1 AVAIL_GROUP=gone_from_store scripts/availability.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$ROOT/tools/bin:$PATH"
 CSV="${1:-$ROOT/research/test-set.csv}"
 OUT="$ROOT/research/availability-results.csv"
-RAW="$ROOT/research/raw"
+RAW="$ROOT/research/raw/avail"
 mkdir -p "$RAW"
 
 # shellcheck source=lib-accounts.sh
 source "$ROOT/scripts/lib-accounts.sh"
 restore_load_accounts
-
 PASSPHRASE="${RESTORE_KEYCHAIN_PASSPHRASE:-restore-local-keychain}"
+GROUP_FILTER="${AVAIL_GROUP:-}"
+ATTEMPTS="${AVAIL_ATTEMPTS:-1}"
+DO_DOWNLOAD="${AVAIL_DOWNLOAD:-0}"
+SLEEP_SEC="${AVAIL_SLEEP:-2}"
 
 if [[ ! -f "$CSV" ]]; then
   echo "нет $CSV — заполните research/test-set.csv" >&2
@@ -22,73 +31,80 @@ fi
 
 echo "app_id,bundle,group,attempt,stage,result,error_code,elapsed_ms" > "$OUT"
 
+classify() {
+  local out="$1" rc="$2"
+  local code="" result=FAIL
+  if [[ $rc -eq 0 ]]; then
+    echo "OK,"
+    return
+  fi
+  if [[ "$out" == *"license not found"* ]]; then code=NO_LICENSE
+  elif [[ "$out" == *"empty songList"* ]]; then code=EMPTY_SONGLIST
+  elif [[ "$out" == *"license already exists"* ]]; then code=LICENSE_EXISTS
+  elif [[ "$out" == *"app not found"* ]]; then code=APP_NOT_FOUND
+  elif [[ "$out" =~ failureType[^0-9]*([0-9]+) ]]; then code="${BASH_REMATCH[1]}"
+  elif [[ "$out" =~ ([0-9]{3,5}) ]]; then code="${BASH_REMATCH[1]}"
+  else code=FAIL
+  fi
+  echo "FAIL,$code"
+}
+
 run() {
   local app_id="$1" bundle="$2" group="$3" attempt="$4" stage="$5"
   shift 5
-  local start end rc out code
+  local start rc out result code
   start=$(date +%s%3N)
   set +e
   out="$("$@" 2>&1)"
   rc=$?
   set -e
-  end=$(date +%s%3N)
-  code=""
-  if [[ "$out" =~ ([0-9]{3,5}) ]]; then
-    code="${BASH_REMATCH[1]}"
-  fi
-  local result=FAIL
-  [[ $rc -eq 0 ]] && result=OK
-  echo "$app_id,$bundle,$group,$attempt,$stage,$result,$code,$((end-start))" >> "$OUT"
-  printf '%s\n' "$out" > "$RAW/${stage}-${app_id}-${attempt}.txt"
+  IFS=',' read -r result code <<<"$(classify "$out" "$rc")"
+  echo "$app_id,$bundle,$group,$attempt,$stage,$result,$code,$(( $(date +%s%3N) - start ))" >> "$OUT"
+  local key="${app_id:-nobundle}"
+  [[ -n "$app_id" ]] || key="b-${bundle}"
+  printf '%s\n' "$out" > "$RAW/${stage}-${key}-${attempt}.txt"
+  echo "  $stage $result ${code:-} ${out:0:80}"
   return "$rc"
 }
 
-tail -n +2 "$CSV" | while IFS=',' read -r group app_id bundle name expected rest; do
-  [[ -z "$app_id" || "$app_id" == \#* ]] && continue
-  for attempt in 1 2 3; do
-    echo "== $name ($app_id) attempt $attempt =="
-    args_id=()
-    if [[ -n "$bundle" ]]; then
-      args_id+=(-b "$bundle")
-    else
-      args_id+=(-i "$app_id")
-    fi
+python3 - "$CSV" "$GROUP_FILTER" <<'PY' |
+import csv, sys
+path, group = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as fh:
+    for row in csv.DictReader(fh):
+        if group and row.get("group") != group:
+            continue
+        print("|".join([
+            row.get("group",""),
+            row.get("app_id","") or "-",
+            row.get("bundle_id","").replace("|"," "),
+            row.get("name","").replace("|"," "),
+            row.get("expected",""),
+            row.get("license",""),
+        ]))
+PY
+while IFS='|' read -r group app_id bundle name expected license; do
+  if [[ -z "$app_id" || "$app_id" == "-" ]]; then
+    echo "== SKIP $name ($bundle) no app_id expected=$expected =="
+    echo ",$bundle,$group,0,skip,SKIPPED,NO_ID,0" >> "$OUT"
+    continue
+  fi
+  echo "== $name ($app_id) group=$group lic=$license =="
+  args_id=(-i "$app_id")
+  ok_list=0
+  for attempt in $(seq 1 "$ATTEMPTS"); do
     if run "$app_id" "$bundle" "$group" "$attempt" version_list \
       ipatool --format json --keychain-passphrase "$PASSPHRASE" version list "${args_id[@]}"; then
-      :
+      ok_list=1
     fi
-    # meta требует version-id — берём из предыдущего файла, если получится
-    vid=""
-    if [[ -f "$RAW/version_list-${app_id}-${attempt}.txt" ]]; then
-      vid="$(python3 - "$RAW/version_list-${app_id}-${attempt}.txt" <<'PY'
-import json,sys,re
-text=open(sys.argv[1]).read()
-try:
-    data=json.loads(text)
-except Exception:
-    print(""); raise SystemExit
-# ipatool-rs JSON shape is not yet contracted; try common fields
-def walk(o):
-    if isinstance(o, dict):
-        for k,v in o.items():
-            if k in ("versionId","version_id","externalVersionId","externalVersionID") and v:
-                print(v); raise SystemExit
-            walk(v)
-    elif isinstance(o, list) and o:
-        walk(o[0])
-walk(data)
-print("")
-PY
-)"
-    fi
-    if [[ -n "$vid" ]]; then
-      run "$app_id" "$bundle" "$group" "$attempt" version_meta \
-        ipatool --format json --keychain-passphrase "$PASSPHRASE" version meta "${args_id[@]}" --version-id "$vid" || true
-    fi
-    dl=(ipatool --format json --keychain-passphrase "$PASSPHRASE" download "${args_id[@]}" -o "$RAW/dl-${app_id}.ipa")
-    run "$app_id" "$bundle" "$group" "$attempt" download "${dl[@]}" || true
-    sleep 8  # не выглядеть ботом
+    sleep "$SLEEP_SEC"
   done
+  if [[ "$DO_DOWNLOAD" == "1" && "$ok_list" == "1" ]]; then
+    run "$app_id" "$bundle" "$group" 1 download \
+      ipatool --format json --keychain-passphrase "$PASSPHRASE" download "${args_id[@]}" \
+        -o "$RAW/dl-${app_id}.ipa" || true
+    rm -f "$RAW/dl-${app_id}.ipa"
+  fi
 done
 
 echo "результаты: $OUT"

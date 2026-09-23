@@ -1,0 +1,2 @@
+{"time":"2026-09-20T12:21:23.047114931+03:00","level":"WARN","msg":"go-ios agent is not running. You might need to start it with 'ios tunnel start' for ios17+."}
+{"udid":"00008120-000171243E44A01E"}

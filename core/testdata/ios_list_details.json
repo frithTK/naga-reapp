@@ -1,0 +1,2 @@
+{"time":"2026-09-20T16:58:50.268997851+03:00","level":"WARN","msg":"go-ios agent is not running. You might need to start it with 'ios tunnel start' for ios17+."}
+{"deviceList":[{"Udid":"00008120-000171243E44A01E","ProductName":"iPhone OS","ProductType":"iPhone15,4","ProductVersion":"27.0","ConnectionType":"USB"}]}

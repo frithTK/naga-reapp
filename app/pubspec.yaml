@@ -1,0 +1,39 @@
+name: naga_restore
+description: Naga Reapp — возврат приложений из вашего Apple ID.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  window_manager: ^0.5.1
+  intl: ^0.20.2
+  path: ^1.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+    - assets/catalog/
+    - assets/brand/
+  fonts:
+    - family: NagaDisplay
+      fonts:
+        - asset: assets/fonts/Michroma-Regular.ttf
+    - family: NagaText
+      fonts:
+        - asset: assets/fonts/texgyreheros-regular.otf
+        - asset: assets/fonts/texgyreheros-bold.otf
+          weight: 700
+    - family: NagaThin
+      fonts:
+        - asset: assets/fonts/NotoSans-Light.ttf
+          weight: 300

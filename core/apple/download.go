@@ -1,0 +1,422 @@
+package apple
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"restore/core/downloads"
+	"restore/core/env"
+	rerr "restore/core/errors"
+	"restore/core/execx"
+	ipa "restore/core/package"
+)
+
+type downloadJob struct {
+	id      string
+	cancel  context.CancelFunc
+	cmd     *os.Process
+	tmpPath string
+	dest    string
+	paused  bool
+	done    chan struct{}
+}
+
+type DownloadStart struct {
+	JobID string `json:"job_id"`
+}
+
+type DownloadResult struct {
+	Path     string `json:"path"`
+	Size     int64  `json:"size"`
+	BundleID string `json:"bundle_id,omitempty"`
+	Version  string `json:"version,omitempty"`
+	AppID    int64  `json:"app_id"`
+}
+
+func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, outDir string) (*DownloadStart, error) {
+	outDir = c.resolveDownloadDir(outDir)
+	if err := os.MkdirAll(outDir, 0o700); err != nil {
+		return nil, rerr.New(rerr.Internal, "не удалось создать каталог загрузки").WithRaw(err.Error())
+	}
+	if err := ensureFreeSpace(outDir, 1<<30); err != nil {
+		return nil, err
+	}
+
+	c.DownloadMu.Lock()
+	c.mu.Lock()
+	for _, j := range c.downloads {
+		if j != nil {
+			c.mu.Unlock()
+			c.DownloadMu.Unlock()
+			return nil, rerr.New(rerr.Internal, "уже идёт другая загрузка")
+		}
+	}
+	c.mu.Unlock()
+
+	dest := destIPAPath(outDir, appID, versionID)
+	jobID := "dl-" + strconv.FormatInt(time.Now().UnixMilli(), 10)
+	ctx, cancel := context.WithCancel(parent)
+	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
+	c.mu.Lock()
+	c.downloads[jobID] = job
+	c.mu.Unlock()
+
+	go c.runDownload(ctx, job, appID, versionID, outDir)
+	return &DownloadStart{JobID: jobID}, nil
+}
+
+// resolveDownloadDir picks an ASCII directory for ipatool -o.
+// Empty or non-ASCII out_dir uses the process IPADir (already relocated
+// when $HOME has runes >127). Install still LatinCopy's a Cyrillic filename.
+func (c *Client) resolveDownloadDir(outDir string) string {
+	fallback := c.Paths.IPADir
+	if fallback == "" || env.HasNonASCII(fallback) {
+		fallback = env.PlaceIPADir(c.Paths.StateDir)
+		if fallback == "" || env.HasNonASCII(fallback) {
+			fallback = env.Resolve("", "", "").IPADir
+		}
+	}
+	if outDir == "" || env.HasNonASCII(outDir) {
+		return fallback
+	}
+	return outDir
+}
+
+func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64, versionID, outDir string) {
+	defer func() {
+		close(job.done)
+		c.mu.Lock()
+		delete(c.downloads, job.id)
+		c.mu.Unlock()
+		c.DownloadMu.Unlock()
+	}()
+
+	dest := destIPAPath(outDir, appID, versionID)
+	tmp := tmpIPAPath(dest)
+	c.mu.Lock()
+	job.dest = dest
+	job.tmpPath = tmp
+	c.mu.Unlock()
+
+	// Reuse a complete IPA of this version_id. Fail tmp is left on disk for Range.
+	if existingValidIPA(dest) {
+		c.finishDownload(job, dest, appID, versionID)
+		return
+	}
+
+	args := c.storeArgs(false, "download", "-i", strconv.FormatInt(appID, 10), "-o", dest)
+	if versionID != "" {
+		args = append(args, "--version-id", versionID)
+	}
+
+	go c.pollProgress(ctx, job)
+
+	var res execx.Result
+	for attempt := 0; attempt <= 2; attempt++ {
+		if attempt > 0 {
+			c.emit("download.stage", map[string]any{"job": job.id, "stage": "retry", "attempt": attempt})
+			select {
+			case <-ctx.Done():
+			case <-time.After(time.Duration(2+attempt) * time.Second):
+			}
+			if ctx.Err() != nil {
+				c.cleanupTmp(job)
+				c.emit("download.cancelled", map[string]any{"job": job.id})
+				return
+			}
+		}
+		res = execx.Run(ctx, c.Bin, args, execx.Options{
+			Setpgid: true,
+			OnProcess: func(p *os.Process) {
+				c.mu.Lock()
+				job.cmd = p
+				c.mu.Unlock()
+			},
+			OnStderr: func(line string) {
+				if strings.Contains(line, "\r") {
+					return
+				}
+				red := rerr.Redact(line)
+				switch {
+				case strings.Contains(line, "Requesting download info"):
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "info", "message": red})
+				case strings.Contains(line, "Downloading version id"):
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "version", "message": red})
+				case strings.HasPrefix(strings.TrimSpace(line), "Download size:"):
+					n := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Download size:"))
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "size", "total": atoi64(n)})
+				case strings.HasPrefix(strings.TrimSpace(line), "Downloading to "):
+					c.mu.Lock()
+					job.tmpPath = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Downloading to "))
+					c.mu.Unlock()
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "file", "path": job.tmpPath})
+				case strings.Contains(line, "Patching IPA"):
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "patch", "message": red})
+				case strings.HasPrefix(strings.TrimSpace(line), "Saved to "):
+					c.mu.Lock()
+					job.dest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Saved to "))
+					c.mu.Unlock()
+					c.emit("download.stage", map[string]any{"job": job.id, "stage": "saved", "path": job.dest})
+				}
+			},
+		})
+		if ctx.Err() != nil {
+			c.cleanupTmp(job)
+			c.emit("download.cancelled", map[string]any{"job": job.id})
+			return
+		}
+		if res.Code == 0 {
+			break
+		}
+		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		if !shouldRetryDownload(mapped.Code, res.Combined()) {
+			c.failDownload(job, appID, versionID, mapped)
+			return
+		}
+	}
+	if res.Code != 0 {
+		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		c.failDownload(job, appID, versionID, mapped)
+		return
+	}
+
+	c.mu.Lock()
+	path := job.dest
+	c.mu.Unlock()
+	c.finishDownload(job, path, appID, versionID)
+}
+
+func (c *Client) failDownload(job *downloadJob, appID int64, versionID string, mapped *rerr.E) {
+	// Leave .ipa.tmp in place so the next download.start can Range-resume.
+	if c.Log != nil {
+		c.Log.Error("download failed",
+			"job", job.id,
+			"app_id", appID,
+			"version_id", versionID,
+			"code", mapped.Code,
+			"msg", mapped.Message,
+			"raw", mapped.Raw,
+		)
+	}
+	c.emit("download.failed", map[string]any{
+		"job":   job.id,
+		"error": mapped,
+	})
+}
+
+func (c *Client) finishDownload(job *downloadJob, path string, appID int64, versionID string) {
+	st, _ := os.Stat(path)
+	size := int64(0)
+	if st != nil {
+		size = st.Size()
+	}
+	bundle, vid, ver := downloads.ParseIPAName(filepath.Base(path))
+	if vid == "" {
+		vid = versionID
+	}
+	icon := ""
+	if c.Paths.IconsDir != "" && appID != 0 {
+		icon = downloads.ExtractIcon(path, filepath.Join(c.Paths.IconsDir, strconv.FormatInt(appID, 10)+".png"))
+	}
+	downloads.WriteSidecar(path, downloads.Sidecar{
+		AppID:     appID,
+		VersionID: vid,
+		BundleID:  bundle,
+		Version:   ver,
+	})
+	c.emit("download.done", map[string]any{
+		"job":        job.id,
+		"path":       path,
+		"size":       size,
+		"app_id":     appID,
+		"bundle_id":  bundle,
+		"version_id": vid,
+		"version":    ver,
+		"icon_path":  icon,
+	})
+}
+
+func existingValidIPA(path string) bool {
+	st, err := os.Stat(path)
+	if err != nil || st.IsDir() || st.Size() == 0 {
+		return false
+	}
+	_, err = ipa.Inspect(path)
+	return err == nil
+}
+
+func shouldRetryDownload(code, combined string) bool {
+	switch code {
+	case rerr.AppNotOwned, rerr.OwnedButNotServed, rerr.Cancelled, rerr.IncompatibleOS:
+		return false
+	case rerr.TransientStoreError:
+		return true
+	}
+	lower := strings.ToLower(combined)
+	return strings.Contains(combined, "403") || strings.Contains(lower, "forbidden")
+}
+
+func (c *Client) pollProgress(ctx context.Context, job *downloadJob) {
+	t := time.NewTicker(500 * time.Millisecond)
+	defer t.Stop()
+	var last int64
+	var lastAt time.Time
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			c.mu.Lock()
+			tmp := job.tmpPath
+			c.mu.Unlock()
+			if tmp == "" {
+				continue
+			}
+			st, err := os.Stat(tmp)
+			if err != nil {
+				continue
+			}
+			n := st.Size()
+			now := time.Now()
+			speed := int64(0)
+			if !lastAt.IsZero() && now.After(lastAt) {
+				dt := now.Sub(lastAt).Seconds()
+				if dt > 0 {
+					speed = int64(float64(n-last) / dt)
+				}
+			}
+			last, lastAt = n, now
+			c.emit("download.progress", map[string]any{
+				"job":        job.id,
+				"downloaded": n,
+				"speed":      speed,
+			})
+		}
+	}
+}
+
+func (c *Client) DownloadPause(jobID string) error {
+	c.mu.Lock()
+	job := c.downloads[jobID]
+	if job == nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "нет активной загрузки")
+	}
+	if job.cmd == nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "загрузка ещё не началась")
+	}
+	if job.paused {
+		c.mu.Unlock()
+		return nil
+	}
+	pid := job.cmd.Pid
+	if err := pauseProcess(pid); err != nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "не удалось поставить загрузку на паузу").WithRaw(err.Error())
+	}
+	job.paused = true
+	c.mu.Unlock()
+	c.emit("download.paused", map[string]any{"job": jobID})
+	return nil
+}
+
+func (c *Client) DownloadResume(jobID string) error {
+	c.mu.Lock()
+	job := c.downloads[jobID]
+	if job == nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "нет активной загрузки")
+	}
+	if job.cmd == nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "загрузка ещё не началась")
+	}
+	if !job.paused {
+		c.mu.Unlock()
+		return nil
+	}
+	pid := job.cmd.Pid
+	if err := resumeProcess(pid); err != nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "не удалось продолжить загрузку").WithRaw(err.Error())
+	}
+	job.paused = false
+	c.mu.Unlock()
+	c.emit("download.resumed", map[string]any{"job": jobID})
+	return nil
+}
+
+func (c *Client) DownloadCancel(jobID string) error {
+	c.mu.Lock()
+	job := c.downloads[jobID]
+	if job == nil {
+		c.mu.Unlock()
+		return rerr.New(rerr.Internal, "нет такой загрузки")
+	}
+	cmd := job.cmd
+	paused := job.paused
+	done := job.done
+	c.mu.Unlock()
+
+	if cmd != nil && paused {
+		_ = resumeProcess(cmd.Pid)
+		c.mu.Lock()
+		job.paused = false
+		c.mu.Unlock()
+	}
+	job.cancel()
+	if cmd != nil {
+		_ = termProcess(cmd.Pid)
+		time.AfterFunc(3*time.Second, func() {
+			_ = killProcess(cmd.Pid)
+		})
+	}
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(4 * time.Second):
+		}
+	}
+	c.cleanupTmp(job)
+	return nil
+}
+
+func (c *Client) cleanupTmp(job *downloadJob) {
+	c.mu.Lock()
+	tmp := job.tmpPath
+	c.mu.Unlock()
+	if tmp != "" {
+		_ = os.Remove(tmp)
+	}
+}
+
+// destIPAPath is a file inside outDir. ipatool -o is always an ASCII file path:
+// a directory named "ipa" becomes dest "ipa" and tmp "ipa.ipa.tmp", then patch hits EISDIR.
+func destIPAPath(outDir string, appID int64, versionID string) string {
+	name := strconv.FormatInt(appID, 10)
+	if versionID != "" {
+		name += "_" + sanitizeFilePart(versionID)
+	}
+	return filepath.Join(outDir, name+".ipa")
+}
+
+func tmpIPAPath(dest string) string {
+	return strings.TrimSuffix(dest, filepath.Ext(dest)) + ".ipa.tmp"
+}
+
+func sanitizeFilePart(s string) string {
+	s = strings.Map(func(r rune) rune {
+		switch r {
+		case '/', '\\', ':', '*', '?', '"', '<', '>', '|':
+			return '_'
+		default:
+			return r
+		}
+	}, s)
+	return s
+}

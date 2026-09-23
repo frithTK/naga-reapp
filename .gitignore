@@ -26,6 +26,15 @@ AppRestore-Setup-*.zip
 AppRestore-Setup-*.exe
 X.STORE-Restore-Setup-*.exe
 
+# NAGA VPN brand dumps (runtime copies live in app/assets/brand)
+naga beh/
+NAGA VPN — Brand Launch Pack (5)/
+NAGA VPN — Brand Launch Pack (7)/
+
+# Python
+__pycache__/
+*.pyc
+
 # OS / editor
 .DS_Store
 Thumbs.db
@@ -45,8 +54,19 @@ Thumbs.db
 research/canary-work/
 research/raw/*.ipa
 
+# Core / GUI build
+core/bin/
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/linux/flutter/ephemeral/
+
+
 # Сырые ответы входа: ipatool-rs печатает в них passwordToken, DSID и
 # сам пароль открытым текстом. Ignore по всем расширениям, не только .json.
 research/raw/auth-*
 research/raw/download-*
 research/raw/*.log
+research/raw/probe-*.bin
+research/raw/avail/

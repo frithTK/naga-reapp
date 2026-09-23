@@ -1,0 +1,5 @@
+<key>failureType</key><string></string>
+<key>customerMessage</key><string>MZFinance.BadLogin.Configurator_message</string>
+<key>m-allowed</key><false/>
+
+Error: login rejected; check your password and 2FA code

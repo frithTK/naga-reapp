@@ -1,0 +1,138 @@
+package devices
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"strings"
+	"time"
+
+	"restore/core/env"
+	rerr "restore/core/errors"
+	"restore/core/execx"
+	ipa "restore/core/package"
+)
+
+type InstallResult struct {
+	OK      bool   `json:"ok"`
+	Bundle  string `json:"bundle_id,omitempty"`
+	Version string `json:"version,omitempty"`
+	Name    string `json:"name,omitempty"`
+}
+
+func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string) (*InstallResult, error) {
+	if udid == "" {
+		return nil, rerr.New(rerr.DeviceNotFound, "не выбран телефон")
+	}
+	if ipaPath == "" {
+		return nil, rerr.New(rerr.InvalidPath, "не указан путь к пакету")
+	}
+	st, err := os.Stat(ipaPath)
+	if err != nil || st.IsDir() {
+		return nil, rerr.New(rerr.InvalidPath, "файл пакета не найден").WithRaw(ipaPath)
+	}
+
+	info, err := ipa.Inspect(ipaPath)
+	if err != nil {
+		return nil, err
+	}
+
+	devs, err := c.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var deviceOS string
+	found := false
+	for _, d := range devs {
+		if d.UDID == udid {
+			found = true
+			deviceOS = d.ProductVersion
+			break
+		}
+	}
+	if !found {
+		return nil, rerr.New(rerr.DeviceNotFound, "этот телефон сейчас не на кабеле")
+	}
+	if err := compatGate(info.MinimumOS, deviceOS); err != nil {
+		return nil, err
+	}
+
+	installPath := ipaPath
+	if env.HasNonASCII(ipaPath) {
+		copied, cleanup, err := env.LatinCopy(ipaPath, c.IPADir)
+		if err != nil {
+			return nil, rerr.New(rerr.InvalidPath, "не удалось скопировать пакет в латинский путь").
+				WithHint("освободите место или сохраните пакет в каталог латиницей").
+				WithRaw(err.Error())
+		}
+		defer cleanup()
+		installPath = copied
+	}
+
+	var res execx.Result
+	_ = c.Queue.Do(ctx, func() error {
+		res = execx.Run(ctx, c.Bin, []string{"install", "--path=" + installPath, "--udid=" + udid}, execx.Options{
+			Timeout: 10 * time.Minute,
+			OnStderr: func(line string) {
+				if c.Emit == nil {
+					return
+				}
+				red := rerr.Redact(line)
+				if strings.Contains(strings.ToLower(line), `"level":"warn"`) {
+					return
+				}
+				params := map[string]any{"message": red}
+				var m map[string]any
+				if json.Unmarshal([]byte(line), &m) == nil {
+					params["raw"] = m
+					if msg, ok := m["msg"].(string); ok {
+						params["message"] = rerr.Redact(msg)
+					}
+				}
+				c.Emit("install.progress", params)
+			},
+		})
+		return nil
+	})
+
+	if err := deviceErr(res); err != nil {
+		if c.Log != nil {
+			code, msg := rerr.Internal, err.Error()
+			if e, ok := err.(*rerr.E); ok {
+				code, msg = e.Code, e.Message
+			}
+			c.Log.Error("install failed",
+				"udid", udid,
+				"ipa", ipaPath,
+				"code", code,
+				"msg", msg,
+				"raw", rerr.Redact(res.Combined()),
+			)
+		}
+		return nil, err
+	}
+	apps, err := c.Apps(ctx, udid, false)
+	if err != nil {
+		return &InstallResult{OK: true}, nil
+	}
+	out := &InstallResult{OK: true}
+	if expectBundle != "" {
+		for _, a := range apps {
+			if a.BundleID == expectBundle {
+				out.Bundle = a.BundleID
+				out.Version = a.Version
+				out.Name = a.Name
+				break
+			}
+		}
+	}
+	return out, nil
+}
+
+func compatGate(minOS, deviceOS string) error {
+	if ipa.TooNew(minOS, deviceOS) {
+		return rerr.New(rerr.IncompatibleOS, "эта версия требует iOS "+minOS+", на телефоне "+deviceOS).
+			WithHint("выберите более старую версию")
+	}
+	return nil
+}

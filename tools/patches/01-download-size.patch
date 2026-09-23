@@ -1,0 +1,14 @@
+diff --git a/crates/ipatool-core/src/api/download.rs b/crates/ipatool-core/src/api/download.rs
+index 522dcae..096c589 100644
+--- a/crates/ipatool-core/src/api/download.rs
++++ b/crates/ipatool-core/src/api/download.rs
+@@ -227,6 +227,9 @@ pub async fn download_file(
+     }
+ 
+     let total_size = resp.content_length().map(|cl| cl + existing_size);
++    if let Some(n) = total_size {
++        eprintln!("Download size: {n}");
++    }
+ 
+     let mut file = tokio::fs::OpenOptions::new()
+         .create(true)

@@ -1,0 +1,4 @@
+Error: login rejected; check your password, or rerun with --auth-code <code> if Apple is asking for two-factor authentication
+
+Caused by:
+    failed to read 2FA code: os error 6

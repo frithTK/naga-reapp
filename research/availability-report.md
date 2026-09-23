@@ -74,56 +74,158 @@ Saved to research/raw/ipa/VK-887160195.ipa    # 437 МБ
 `unexpected response: empty songList`. То есть доля внутри группы «удалённые» не
 равна ни 0%, ни 100%, и её ещё предстоит измерить.
 
-## Второй режим отказа: `empty songList`
+## Второй режим отказа: `empty songList` — разобран 2026-09-20
 
-Отдельный от `5002` и от `NO_LICENSE` код, которого нет в плане фазы. Приходит
-на `version list` и означает пустую историю версий при существующем приложении.
-Наблюдался и на удалённых (Яндекс Музыка), и на живых в витрине TR приложениях.
-Природа пока не установлена: транзиторный отказ, признак отсутствия лицензии или
-особенность конкретных приложений. **Обязателен к разбору**: сейчас он неотличим
-от «приложение недоступно», а значит будет источником вранья пользователю.
+Это не код Apple и не `failureType`. `volumeStoreDownloadProduct` отвечает
+HTTP 200, `status=0`, `jingleDocType=purchaseSuccess`, `authorized=false`,
+`songList=[]`. ipatool-rs трактует пустой массив как
+`UnexpectedResponse("empty songList")` и **не повторяет** запрос (ретраи только
+на просроченный токен).
 
-Список приложений, давших `empty songList` при первом прогоне: LinkedIn,
-ChatGPT, Spotify, Clash Royale, Amazon, Tuya, Control D, AmneziaVPN, Streisand,
-Happ, Net Analyzer. Прогон делался по bundle id при неверной витрине, поэтому
-его надо **повторить по числовым id в витрине TR**, прежде чем делать выводы.
+Сырой plist: `research/raw/probe-yandex-music-volumeStore-dsid.bin`.
 
-Скрипты:
+### Транзиторность: нет
 
-- `scripts/availability.sh research/test-set.csv`
-- `scripts/transient-5002.sh <app-id>`
+20 вызовов подряд, пауза 1,5 с:
 
-Категории результата: `OK` / `FLAKY` / `NO_LICENSE` / `GONE` / `AUTH_FAIL`.
-`AUTH_FAIL` отдельно, иначе проблемы сессии станут «недоступностью».
+| Приложение | app_id | EMPTY | другое |
+| --- | --- | --- | --- |
+| Яндекс Музыка (удалена из TR) | 520797969 | **20/20** | 0 |
+| ChatGPT (живёт в TR) | 6448311069 | **20/20** | 0 |
 
-## Сводка (заполнить после прогона)
+CSV: `research/raw/transient-emptysonglist-520797969.csv`,
+`transient-emptysonglist-6448311069.csv`.
 
-| Группа | N | OK | FLAKY | NO_LICENSE | GONE | AUTH_FAIL | OK+FLAKY % |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| removed_by_apple | | | | | | | |
-| pulled_by_dev | | | | | | | |
-| live | | | | | | | |
-| long_history | | | | | | | |
-| large | | | | | | | |
-| stub_sample (10–12) | | | | | | | |
+Перепроверка 11 приложений из первого прогона **по числовому id** ничего не
+сняла: все 11 по-прежнему EMPTY. VK (удалён глобально) — 520 версий. CamHi —
+116 версий. YouTube — `5002` / `license already exists` (см. ниже).
 
-## Развилка
+### Гипотеза расхождения витрин — отклонена
 
-- `removed_by_apple` OK+FLAKY **> 50%** — исходная концепция
-- **10–50%** — проверка доступности отдельной функцией, каталог показывает статус
-- **< 10%** — центр тяжести на автоподбор версии
+VK отсутствует в lookup TR, но volumeStore отдаёт 520 версий. ChatGPT в lookup
+TR есть, volumeStore отдаёт пустой список. Для «лицензия из прежней витрины»
+картина обратная. В `iTunesMetadata.plist` VK поле `s = 143441` (US), тогда как
+аккаунт на `143480` (TR) — и загрузка при этом прошла. Даты установки в
+`ios apps` нет, проверять «давние vs недавние» по устройству нечем.
+
+### `redownloadProduct` — не спасает с сессией ipatool
+
+| Куда | Результат |
+| --- | --- |
+| `MZFinance.woa/wa/redownloadProduct` | **HTTP 404** `[newNullResponse]` — пути нет |
+| bag `downloaddispatch.itunes.apple.com/r/redownload` | HTTP 200, `customerMessage`: «No Longer Available», `dialog.explanation`: «The developer has removed this app from the App Store» — **на YouTube, VK и Яндекс Музыке одинаково** |
+| bag | `serverDrivenAuthForRedownloadEnabled = true` |
+
+Значит dispatch без GSA/server-driven auth отвечает заглушкой. Сессии магазина
+(куки `mz_at_ssl`, `X-Dsid`, `passwordToken`) недостаточно. Число, измеренное
+через ipatool, — **нижняя граница того, что отдаёт VPP-эндпоинт**, а не
+потребительская доступность.
+
+Скрипт: `scripts/store-probe.py`.
+
+### Как ipatool врёт про `5002`
+
+В [`error.rs`](../tools/src/ipatool-rs/crates/ipatool-core/src/error.rs):
+`"5002" => LicenseAlreadyExists`. Сырой ответ YouTube:
+
+```
+failureType = 5002
+customerMessage = An unknown error has occurred
+```
+
+В отчёте availability это поле `LICENSE_EXISTS` (YouTube, Maps, Zoom). Для Error
+Translator **нельзя** показывать «лицензия уже есть»: Apple так не говорит.
+Сообщество считало 5002 транзиторным; на одном живом приложении он приходил
+то как 5002, то как LICENSE_EXISTS — это один и тот же код, пропущенный через
+маппинг инструмента.
+
+## Измерение доступности 2026-09-20
+
+Скрипт: `scripts/availability.sh`. Ходит только в `version list -i`. Загрузка
+пакетов выключена (`AVAIL_DOWNLOAD=0`), чтобы не сжечь аккаунт A.
+
+### Группа `gone_from_store` (9 на устройстве)
+
+Числовые id восстановлены для 4 из 9: VK и Я.Музыка из каталога конкурента,
+Яндекс Пэй `1634422317` и Toast/`com.toastmaster.app` `6774629936` — по
+`version meta` bundle id совпал с устройством (версии 0.234.4 и 2.0.1).
+
+Пять без id: `Онлайн`, v2RayTun, GarageT, OpenFlux, Temperology. Lookup в
+us/ru/kz/am/ge/ua/az/by/tr/ae/de/gb пуст. AFC `/Purchases` — рингтоны,
+`--container` требует `UIFileSharingEnabled`. GarageT и Temperology ещё и
+`license=other`.
+
+| app_id | bundle | 3 попытки |
+| --- | --- | --- |
+| 564177498 | com.vk.vkclient | **OK / OK / OK** (520 версий, пакет ставится) |
+| 1634422317 | com.yandex.fintech.bank-app | **OK / OK / OK** (170 версий) |
+| 6774629936 | com.toastmaster.app | **OK / OK / OK** (3 версии) |
+| 520797969 | ru.yandex.mobile.music | EMPTY / EMPTY / EMPTY |
+
+Среди **own + известный id**: 3 OK / 1 EMPTY → **75%**. Выборка маленькая, но
+это не ноль и не «ниже 10%». Исходная концепция по развилке фазы **жива**, с
+оговоркой: статус надо показывать честно, Я.Музыка — контрпример.
+
+### Группа `live` (84 приложения, 1 попытка)
+
+| Исход | N | доля |
+| --- | --- | --- |
+| OK (непустой songList) | 26 | 31,0% |
+| EMPTY_SONGLIST | 54 | 64,3% |
+| LICENSE_EXISTS (= raw 5002) | 3 | 3,6% |
+| NO_LICENSE | 1 (Threads, `license=other`) | 1,2% |
+
+**Главный вывод измерения:** `empty songList` — доминирующий ответ volumeStore
+даже на приложениях, которые сейчас в витрине TR и лицензированы аккаунтом A.
+Это не маркер «удалено Apple». Продукт, который скажет «приложение недоступно»
+по пустому списку версий, будет врать примерно двум из трёх живых приложений.
+
+OK на volumeStore, примеры: CamHi, Hiddify, AdGuard, AnyDesk, Steam, VLC,
+WireGuard, Authenticator, Яндекс Карты, QIWI, iikoDashboard.
+
+EMPTY, примеры: Instagram, WhatsApp, Telegram, Spotify, ChatGPT, Gmail,
+TikTok, Госуслуги, OZON.
+
+### Развилка фазы
+
+- Удалённые с лицензией и известным id: **75% OK** на volumeStore → исходная
+  концепция не мертва.
+- Живые: только **31% OK** на том же эндпоинте → проверка доступности обязана
+  быть отдельной функцией, и она не может опираться только на volumeStore.
+- Центр тяжести на автоподбор версии **не** сдвигается из-за удалённых; он
+  сдвигается потому, что MinimumOSVersion нет в meta и нужен бинарный поиск.
 
 ## Транзиторный 5002
 
-20 вызовов `version list` на заведомо живом приложении. Ожидание сообщества:
-~1 из 8, чаще на первом вызове.
+Отдельный прогон 20× на живом приложении не ставился: YouTube уже дал 5002 на
+сыром запросе и LICENSE_EXISTS через ipatool. 20× EMPTY на ChatGPT/Я.Музыке
+показали, что пустой songList от 5002 отличается и стабилен.
 
-| N | отказов | доля | первый вызов |
-| --- | --- | --- | --- |
-| 20 | | | |
+| Наблюдение | Факт |
+| --- | --- |
+| 5002 raw | YouTube, `An unknown error has occurred` |
+| маппинг ipatool | `LicenseAlreadyExists` |
+| EMPTY | 20/20, другой plist |
 
 ## `--version-id`
 
-Скачать с явным id и сверить фактическую версию пакета с запрошенной.
-В Go-ipatool неверный ключ молча игнорировался. Проверить, что в ipatool-rs
-ловушки нет. Статус: не проверено.
+`download -i 564177498 --version-id 1` → ipatool: `version id 1 was not found`.
+Сырой plist — тот же `purchaseSuccess` + пустой songList. Неверный ключ **не**
+молча отдаёт свежую версию (в отличие от того, что писали про Go-ipatool).
+Ловушка закрыта в ipatool-rs 0.1.8.
+
+## Range-чтение Info.plist — работает
+
+`scripts/range-info-plist.py`, алгоритм ipatool-rs `partial_zip.rs`.
+
+| Источник | размер IPA | запросов | скачано | MinimumOSVersion |
+| --- | --- | --- | --- | --- |
+| локальный VK | 437 МБ | 4 | 854 КБ (0,20%) | 17.6 |
+| CDN CamHi (свежий URL, HTTP 206) | 67 МБ | 5 | 146 КБ (0,22%) | 12.0 |
+
+Префикс 2 МБ валидным zip не является. URL с CDN подписан и протухает: брать
+непосредственно перед Range. Цена шага бинарного поиска — сотни КБ + один
+volumeStore за свежий URL, не сотни МБ.
+
+Артефакт: `research/version-metadata-fields.md`.
+

@@ -1,0 +1,9 @@
+Requesting download info...
+Downloading version id: 874939077
+Downloading to /home/frith/.local/state/naga-restore/ipa.ipa.tmp
+Download size: 843675734
+Patching IPA...
+Error: failed to patch IPA
+
+Caused by:
+    Is a directory (os error 21)

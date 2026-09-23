@@ -1,0 +1,266 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../core/models.dart';
+import '../theme.dart';
+import '../widgets/app_icon.dart';
+import '../widgets/auth_dialog.dart';
+import '../widgets/error_card.dart';
+import '../widgets/naga_button.dart';
+import '../widgets/naga_mascot.dart';
+import '../widgets/naga_panel.dart';
+import '../widgets/naga_tabs.dart';
+import '../widgets/version_dialog.dart';
+
+class AppsScreen extends StatefulWidget {
+  const AppsScreen({super.key, required this.state});
+  final AppState state;
+
+  @override
+  State<AppsScreen> createState() => _AppsScreenState();
+}
+
+class _AppsScreenState extends State<AppsScreen> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  List<CatalogApp> _phoneApps() {
+    final s = widget.state;
+    final q = _q.text.trim().toLowerCase();
+    final out = <CatalogApp>[];
+    for (final a in s.installed) {
+      if (q.isNotEmpty &&
+          !a.name.toLowerCase().contains(q) &&
+          !a.bundleId.toLowerCase().contains(q)) {
+        continue;
+      }
+      final cat = s.catalog[a.bundleId];
+      out.add(CatalogApp(
+        name: a.name.isNotEmpty ? a.name : (cat?.name ?? a.bundleId),
+        bundleId: a.bundleId,
+        appId: cat?.appId ?? 0,
+        version: a.version,
+        iconPath: cat?.iconPath,
+        installed: true,
+      ));
+    }
+    return out;
+  }
+
+  List<CatalogApp> _goneApps() {
+    final q = _q.text.trim().toLowerCase();
+    return widget.state.gone.where((a) {
+      if (q.isEmpty) return true;
+      return a.name.toLowerCase().contains(q) ||
+          a.original.toLowerCase().contains(q) ||
+          a.bundleId.toLowerCase().contains(q) ||
+          '${a.appId}'.contains(q);
+    }).toList();
+  }
+
+  Future<void> _submit(String raw) async {
+    final s = widget.state;
+    final id = s.parseQueryId(raw);
+    if (id != null) {
+      await s.lookup(id);
+      if (s.storeHits.length == 1 && mounted) {
+        await showVersionDialog(context, s, s.storeHits.first);
+        return;
+      }
+    }
+    if (s.appsTab == AppsTab.store || id != null || raw.contains('.')) {
+      await s.lookup(raw);
+    } else {
+      setState(() {});
+    }
+  }
+
+  Future<void> _open(CatalogApp a) async {
+    var app = a;
+    if (app.appId == 0 && app.bundleId.isNotEmpty) {
+      await widget.state.lookup(app.bundleId);
+      if (widget.state.storeHits.isNotEmpty) {
+        app = widget.state.storeHits.first;
+      }
+    }
+    if (!mounted) return;
+    if (app.appId == 0) return;
+    await showVersionDialog(context, widget.state, app);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 28, 32, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Приложения', style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _q,
+            decoration: const InputDecoration(
+              hintText: 'Название, ссылка на App Store или идентификатор',
+              prefixIcon: Icon(Icons.search, color: NagaColors.ink),
+            ),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: _submit,
+          ),
+          const SizedBox(height: 18),
+          NagaTabs<AppsTab>(
+            value: s.appsTab,
+            onChanged: s.setAppsTab,
+            tabs: const [
+              NagaTab(AppsTab.phone, 'На телефоне'),
+              NagaTab(AppsTab.gone, 'Удалённые'),
+              NagaTab(AppsTab.store, 'Магазин'),
+            ],
+          ),
+          if (s.bannerError != null && s.section == Section.apps) ...[
+            const SizedBox(height: 12),
+            ErrorCard(
+              state: s,
+              code: s.bannerError!.code,
+              message: s.bannerError!.message,
+              raw: s.bannerError!.raw,
+              onRetry: () => _submit(_q.text),
+              onLogin: () => showAuthDialog(context, s),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Expanded(child: _body(s)),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(AppState s) {
+    if (s.appsTab == AppsTab.phone) {
+      if (s.active == null) {
+        return const NagaEmpty(
+          mascot: NagaMascot(pose: NagaPose.wait, height: 160),
+          text: 'Подключите iPhone, чтобы увидеть его приложения',
+        );
+      }
+      if (s.appsListBusy && s.installed.isEmpty) {
+        return const Center(child: SizedBox(width: 240, child: NagaBusy()));
+      }
+      final apps = _phoneApps();
+      if (apps.isEmpty) {
+        final q = _q.text.trim();
+        return NagaEmpty(
+          mascot: const NagaMascot(pose: NagaPose.question, height: 160),
+          text: 'На телефоне ничего не нашлось',
+          action: q.isEmpty
+              ? null
+              : NagaButton(label: 'Искать в App Store: $q', kind: NagaButtonKind.ghost, onPressed: () => _submit(q)),
+        );
+      }
+      return _grid(apps);
+    }
+    if (s.appsTab == AppsTab.gone) {
+      final apps = _goneApps();
+      if (apps.isEmpty) {
+        return const NagaEmpty(
+          mascot: NagaMascot(pose: NagaPose.empty, height: 160),
+          text: 'В каталоге удалённых пока пусто',
+        );
+      }
+      return _grid(apps);
+    }
+    if (s.searchBusy) {
+      return const Center(child: SizedBox(width: 240, child: NagaBusy()));
+    }
+    if (s.storeHits.isEmpty) {
+      return const NagaEmpty(
+        mascot: NagaMascot(pose: NagaPose.phone, height: 160),
+        text: 'Apple не отдаёт данные об удалённых приложениях. Поищите во вкладке Удалённые или введите идентификатор.',
+      );
+    }
+    return _grid(s.storeHits);
+  }
+
+  Widget _grid(List<CatalogApp> apps) {
+    return GridView.builder(
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 208,
+        childAspectRatio: 0.62,
+        crossAxisSpacing: 16,
+        mainAxisSpacing: 16,
+      ),
+      itemCount: apps.length,
+      itemBuilder: (context, i) {
+        final a = apps[i];
+        final canOpen = !(a.appId == 0 && a.bundleId.isEmpty);
+        final showOriginal = a.original.isNotEmpty && a.original.toLowerCase() != a.name.toLowerCase();
+        final canDelete = a.installed && a.bundleId.isNotEmpty;
+        return NagaPanel(
+          onTap: canOpen ? () => _open(a) : null,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              AppGlyph(app: a, size: 64),
+              const SizedBox(height: 10),
+              Text(
+                a.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+              if (showOriginal)
+                Text(
+                  a.original,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11, color: NagaColors.muted),
+                ),
+              if (a.version.isNotEmpty)
+                Text(a.version, style: const TextStyle(fontSize: 11, color: NagaColors.muted)),
+              if (canDelete) ...[
+                const Spacer(),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _confirmUninstall(a),
+                  child: const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Удалить',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: NagaColors.azureDeep),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmUninstall(CatalogApp a) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierColor: NagaColors.ice.withValues(alpha: 0.72),
+      builder: (ctx) => AlertDialog(
+        backgroundColor: NagaColors.paper,
+        title: Text(a.name),
+        content: const Text('Приложение и его данные на телефоне будут удалены.'),
+        actions: [
+          NagaButton(label: 'Нет', kind: NagaButtonKind.ghost, onPressed: () => Navigator.pop(ctx, false)),
+          NagaButton(label: 'Удалить', onPressed: () => Navigator.pop(ctx, true)),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      await widget.state.uninstallApp(a);
+    }
+  }
+}

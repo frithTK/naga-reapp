@@ -1,0 +1,64 @@
+diff --git a/crates/ipatool-cli/src/commands/version.rs b/crates/ipatool-cli/src/commands/version.rs
+index 78a9746..912b121 100644
+--- a/crates/ipatool-cli/src/commands/version.rs
++++ b/crates/ipatool-cli/src/commands/version.rs
+@@ -141,6 +141,9 @@ pub async fn meta(
+             if let Some(ref v) = result.release_date {
+                 println!("Release Date:  {v}");
+             }
++            if let Some(ref v) = result.minimum_os_version {
++                println!("Minimum OS:    {v}");
++            }
+         }
+         OutputFormat::Json => output::print_json(&result),
+     }
+diff --git a/crates/ipatool-core/src/api/versions.rs b/crates/ipatool-core/src/api/versions.rs
+index 48d12ad..f3ed3f7 100644
+--- a/crates/ipatool-core/src/api/versions.rs
++++ b/crates/ipatool-core/src/api/versions.rs
+@@ -26,6 +26,8 @@ pub struct VersionMetadata {
+     pub bundle_short_version: Option<String>,
+     pub bundle_version: Option<String>,
+     pub release_date: Option<String>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub minimum_os_version: Option<String>,
+     pub extra: HashMap<String, plist::Value>,
+ }
+ 
+@@ -216,12 +218,17 @@ fn version_metadata_from_info_plist(
+         &["CFBundleShortVersionString", "bundleShortVersionString"],
+     );
+     let bundle_version = first_metadata_string(info, &["CFBundleVersion", "bundleVersion"]);
++    let minimum_os_version = first_metadata_string(
++        info,
++        &["MinimumOSVersion", "LSMinimumSystemVersion"],
++    );
+     let release_date = release_date_from_info_plist(info, modified)?;
+ 
+     Ok(VersionMetadata {
+         bundle_short_version,
+         bundle_version,
+         release_date,
++        minimum_os_version,
+         extra,
+     })
+ }
+@@ -376,6 +383,10 @@ mod tests {
+             plist::Value::String("2.0".into()),
+         );
+         info.insert("CFBundleVersion".into(), plist::Value::String("200".into()));
++        info.insert(
++            "MinimumOSVersion".into(),
++            plist::Value::String("17.6".into()),
++        );
+         info.insert(
+             "releaseDate".into(),
+             plist::Value::String("2024-04-02T12:00:00Z".into()),
+@@ -385,6 +396,7 @@ mod tests {
+ 
+         assert_eq!(out.bundle_short_version.as_deref(), Some("2.0"));
+         assert_eq!(out.bundle_version.as_deref(), Some("200"));
++        assert_eq!(out.minimum_os_version.as_deref(), Some("17.6"));
+         assert_eq!(out.release_date.as_deref(), Some("2024-04-02T12:00:00Z"));
+         assert_eq!(
+             out.extra.get("releaseDate").and_then(|v| v.as_string()),

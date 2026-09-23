@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Naga Reapp
+Comment=Возврат приложений из вашего Apple ID
+Exec=naga-reapp
+Icon=naga-reapp
+StartupWMClass=com.naga.reapp
+Terminal=false
+Categories=Utility;
+StartupNotify=true

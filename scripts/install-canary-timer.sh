@@ -10,4 +10,4 @@ systemctl --user daemon-reload
 systemctl --user enable --now restore-canary.timer
 systemctl --user list-timers restore-canary.timer --no-pager
 echo "лог: $ROOT/research/canary-log.csv"
-echo "слот задаётся RESTORE_CANARY_SLOT в ~/.config/restore/accounts.env (C, иначе B, иначе A раз в 6ч)"
+echo "слот задаётся RESTORE_CANARY_SLOT (по умолчанию A). Для A таймер = 6 часов."

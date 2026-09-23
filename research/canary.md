@@ -1,21 +1,26 @@
 # Canary
 
-Статус: скрипт и systemd user timer готовы, **не запущены** — нет успешного входа.
+Статус 2026-09-20 14:11: **запущен** на слоте A, интервал 6 часов.
 
 ```
-scripts/auth-login.sh C          # или B, иначе A
 scripts/install-canary-timer.sh
+systemctl --user list-timers restore-canary.timer
 ```
 
-Порядок отхода по аккаунтам:
+Следующий тик: 20:11 MSK. Слотов B/C нет — критерий «успешность > 95% на 280
+точках» ослаблен (~48 точек за 12 дней). `--purchase` выключен.
 
-1. C работает → слот C, раз в 2 часа, можно `--purchase` на маленьком бесплатном.
-2. C нет, B есть → слот B.
-3. оба нет → слот A, `OnUnitActiveSec=6h`, без `--purchase`, только уже
-   лицензированное приложение. Это крупный продуктовый вывод: свежий аккаунт
-   пользователя не заработает без онбординга на устройстве.
+Контрольное приложение: CamHi `979100289` (лицензия A, ~67 МБ). Facebook
+`284882215` использовать нельзя — `NO_LICENSE`.
 
-CSV: `research/canary-log.csv`, поле `stage` обязательно
-(`auth` / `search` / `download` / `cycle`).
+Первый цикл:
 
-Критерий «первые сутки дали статистику» — после запуска таймера.
+```
+A,auth,OK
+A,search,OK,533ms
+A,download,OK,4081ms
+A,cycle,OK
+```
+
+Юнит: `OnUnitActiveSec=6h` в `scripts/systemd/restore-canary.timer`.
+`RESTORE_CANARY_SLOT=A` и `RESTORE_CANARY_APP_ID=979100289` в accounts.env.

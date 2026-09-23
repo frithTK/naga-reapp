@@ -1,0 +1,1538 @@
+{
+  "updated_at": "2026-09-20",
+  "note": "Сводка соответствий: маска в App Store → оригинальный сервис. Не каталог Apple. Фейковые id ≥ 9e9 из AppRestore помечены fake_id. Поставить можно только то, на что у учётки уже есть лицензия.",
+  "sources": [
+    "research/raw/apprestore-catalog.json (2026-09-09, 46 приложений / варианты)",
+    "research/test-set.csv (gone_from_store с телефона)",
+    "itunes lookup tr/ru/us/kz 2026-09-20",
+    "appleinsider.ru 2026-07-20 список AppBank; 2026-09-16 Craftersy / SCB Notes",
+    "sberbank.ru / sostav.ru Семейный Онлайн и Toastmas 2026-06-23",
+    "gazprombank.ru Цифровой сейф 2026-04-13"
+  ],
+  "stats": {
+    "with_app_id": 67,
+    "real_app_id": 64,
+    "fake_app_id": 3,
+    "itunes_live_now": 20,
+    "unresolved_no_id": 17
+  },
+  "id_collisions": [
+    {
+      "app_id": 6636482626,
+      "kept": "Бюджет онлайн (Сбер)",
+      "also_listed_as": "Сбермаркет (выключено у конкурента)"
+    },
+    {
+      "app_id": 6764576497,
+      "kept": "Холдер (Альфа)",
+      "also_listed_as": "Совкомбанк (выключено у конкурента)"
+    },
+    {
+      "app_id": 6769745089,
+      "aliases": [
+        "Сбербанк Онлайн",
+        "Семейный онлайн"
+      ]
+    },
+    {
+      "app_id": 6785551921,
+      "aliases": [
+        "ТБанк",
+        "K8CHEN PRO"
+      ]
+    },
+    {
+      "app_id": 6755534634,
+      "aliases": [
+        "Альфа-Банк",
+        "Альфото"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app_id": 1023263342,
+      "name": "HTX",
+      "aliases": [
+        "HTX"
+      ],
+      "original": "HTX",
+      "bundle_id": "",
+      "version": "1.0",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "HTX"
+    },
+    {
+      "app_id": 6739530834,
+      "name": "MAX",
+      "aliases": [
+        "MAX"
+      ],
+      "original": "MAX",
+      "bundle_id": "ru.oneme.app",
+      "version": "26.17.3",
+      "external_version_id": 886435506,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "MAX"
+    },
+    {
+      "app_id": 6753332416,
+      "name": "Кино.Дом",
+      "aliases": [
+        "Кино.Дом"
+      ],
+      "original": "Movix",
+      "bundle_id": "tv.fimstv.com",
+      "version": "1.0.5",
+      "external_version_id": null,
+      "note": "Movix (Кино.Дом)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru"
+      ],
+      "seller": "NAPA LABS, OOO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/60/c7/c6/60c7c620-1a4c-1635-c72c-5b2aa60411d8/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "Кино.Дом",
+      "itunes_version": "1.0.5",
+      "display_name": "Кино.Дом (Movix)"
+    },
+    {
+      "app_id": 398465290,
+      "name": "OK",
+      "aliases": [
+        "OK"
+      ],
+      "original": "OK",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "OK"
+    },
+    {
+      "app_id": 6773297506,
+      "name": "PianoWave",
+      "aliases": [
+        "PianoWave"
+      ],
+      "original": "Premier",
+      "bundle_id": "com.pianowave.musicgame",
+      "version": "1.2.0",
+      "external_version_id": null,
+      "note": "Premier (PianoWave)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "ANDREAS GEORGIOU",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/0e/38/d00e3824-e758-4f24-9ec9-64ae2e0e1383/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+      "itunes_name": "PianoWave",
+      "itunes_version": "1.2.0",
+      "display_name": "PianoWave (Premier)"
+    },
+    {
+      "app_id": 966511294,
+      "name": "46.6",
+      "aliases": [
+        "46.6"
+      ],
+      "original": "Rutube",
+      "bundle_id": "",
+      "version": "46.6",
+      "external_version_id": 867355616,
+      "note": "Рутуб",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Rutube"
+    },
+    {
+      "app_id": 6766530710,
+      "name": "SlicingDices",
+      "aliases": [
+        "SlicingDices"
+      ],
+      "original": "Rutube",
+      "bundle_id": "com.slicingdice.game",
+      "version": "46.6",
+      "external_version_id": 867355616,
+      "note": "Рутуб",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "Tyler Diaz",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/95/69/24956968-63f0-6fae-0b61-e2b41cae60f8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "SlicingDices",
+      "itunes_version": "1.3.0",
+      "display_name": "SlicingDices (Rutube)"
+    },
+    {
+      "app_id": 6760892177,
+      "name": "Starship Battle: Commander",
+      "aliases": [
+        "Starship Battle: Commander"
+      ],
+      "original": "Rutube",
+      "bundle_id": "com.starshipBattle.commander",
+      "version": "46.6",
+      "external_version_id": 867355616,
+      "note": "Рутуб",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "kz"
+      ],
+      "seller": "Adriano Fontana",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/c7/3a/30c73aed-3898-db79-6d01-460ef08506d6/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "Starship Battle: Commander",
+      "itunes_version": "1.5.0",
+      "display_name": "Starship Battle: Commander (Rutube)"
+    },
+    {
+      "app_id": 564177498,
+      "name": "VK",
+      "aliases": [
+        "VK"
+      ],
+      "original": "VK",
+      "bundle_id": "com.vk.vkclient",
+      "version": "8.183.1",
+      "external_version_id": 887160195,
+      "note": "есть на телефоне, в магазине lookup пустой",
+      "sources": [
+        "apprestore-catalog 2026-09-09",
+        "test-set (телефон)"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "VK"
+    },
+    {
+      "app_id": 6444361252,
+      "name": "VK Video Live",
+      "aliases": [
+        "VK Video Live"
+      ],
+      "original": "VK Video Live",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "VK Video Live"
+    },
+    {
+      "app_id": 6447614666,
+      "name": "VK Видео",
+      "aliases": [
+        "VK Видео"
+      ],
+      "original": "VK Видео",
+      "bundle_id": "com.vk.vkvideo.prod",
+      "version": "",
+      "external_version_id": null,
+      "note": "ВК Видео",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "VK Видео"
+    },
+    {
+      "app_id": 6796619816,
+      "name": "Алмазная Миля",
+      "aliases": [
+        "Алмазная Миля"
+      ],
+      "original": "Авиакомпания АЛРОСА",
+      "bundle_id": "com.alrosa",
+      "version": "2.1.39",
+      "external_version_id": null,
+      "note": "Авиакомпания АЛРОСА (Алмазная Миля)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "Ruslan Grigorev",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/eb/d7/4d/ebd74d7e-aede-55d8-fc02-10099ee356a7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "Алмазная Миля",
+      "itunes_version": "2.1.39",
+      "display_name": "Алмазная Миля (Авиакомпания АЛРОСА)"
+    },
+    {
+      "app_id": 1467701468,
+      "name": "Au",
+      "aliases": [
+        "Au"
+      ],
+      "original": "Авито",
+      "bundle_id": "",
+      "version": "200.5",
+      "external_version_id": 874939077,
+      "note": "Без уведомлений",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Au (Авито)"
+    },
+    {
+      "app_id": 417281773,
+      "name": "200.5",
+      "aliases": [
+        "200.5"
+      ],
+      "original": "Авито",
+      "bundle_id": "ru.avito.app",
+      "version": "200.5",
+      "external_version_id": 874939077,
+      "note": "Без уведомлений",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Авито"
+    },
+    {
+      "app_id": 1497865709,
+      "name": "Автодор",
+      "aliases": [
+        "Автодор"
+      ],
+      "original": "Автодор",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Автодор"
+    },
+    {
+      "app_id": 1187815798,
+      "name": "Альфа Инвестиции",
+      "aliases": [
+        "Альфа Инвестиции"
+      ],
+      "original": "Альфа Инвестиции",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Альфа Инвестиции"
+    },
+    {
+      "app_id": 6767516632,
+      "name": "Школа инвестора",
+      "aliases": [
+        "Школа инвестора"
+      ],
+      "original": "Альфа Капитал",
+      "bundle_id": "ru.ainvestorschool",
+      "version": "2.140.1",
+      "external_version_id": null,
+      "note": "Альфа Капитал (Школа инвестора)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "Peter Polak",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/11/a5/f8/11a5f87e-d173-edf8-7971-d000e12b3537/AppIcon-1x_U007epad-0-1-85-220-0.png/100x100bb.jpg",
+      "itunes_name": "Школа инвестора",
+      "itunes_version": "2.140.1",
+      "display_name": "Школа инвестора (Альфа Капитал)"
+    },
+    {
+      "app_id": 6756132649,
+      "name": "HealthFlow",
+      "aliases": [
+        "HealthFlow"
+      ],
+      "original": "Альфа Страхование",
+      "bundle_id": "com.itsportliver.health",
+      "version": "3.71.0",
+      "external_version_id": null,
+      "note": "Альфа Страхование (HealthFlow)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "IT SPORT LIVER, MCHJ",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/23/3d/59/233d5947-934c-293c-e188-eb2c937d1086/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
+      "itunes_name": "HealthFlow - Помощник здоровья",
+      "itunes_version": "3.71.0",
+      "display_name": "HealthFlow (Альфа Страхование)"
+    },
+    {
+      "app_id": 6755510943,
+      "name": "А-Интерьер",
+      "aliases": [
+        "А-Интерьер"
+      ],
+      "original": "Альфа-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "А-Интерьер (Альфа-Банк)"
+    },
+    {
+      "app_id": 6755534634,
+      "name": "Альфото",
+      "aliases": [
+        "Альфа-Банк",
+        "Альфото"
+      ],
+      "original": "Альфа-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Альфото (Альфа-Банк)"
+    },
+    {
+      "app_id": 6774584229,
+      "name": "Апгрейд",
+      "aliases": [
+        "Апгрейд"
+      ],
+      "original": "Альфа-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Апгрейд (Альфа-Банк)"
+    },
+    {
+      "app_id": 6746730236,
+      "name": "Ключ",
+      "aliases": [
+        "Ключ"
+      ],
+      "original": "Альфа-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Ключ (Альфа-Банк)"
+    },
+    {
+      "app_id": 6764576497,
+      "name": "Холдер",
+      "aliases": [
+        "Холдер",
+        "Совкомбанк"
+      ],
+      "original": "Альфа-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": null,
+      "note": "клон Альфы. Тот же id в дампе конкурента числился как «Совкомбанк» (выключен).",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Холдер (Альфа-Банк)"
+    },
+    {
+      "app_id": 6749384265,
+      "name": "Амина",
+      "aliases": [
+        "Амина"
+      ],
+      "original": "Амина",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Амина"
+    },
+    {
+      "app_id": 124788829,
+      "name": "Безумцы",
+      "aliases": [
+        "Безумцы"
+      ],
+      "original": "Безумцы",
+      "bundle_id": "com.playstation.frantics",
+      "version": "1.05",
+      "external_version_id": null,
+      "note": "PlayStation Frantics · удалено из App Store",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Безумцы"
+    },
+    {
+      "app_id": 1054372220,
+      "name": "ВК музыка",
+      "aliases": [
+        "ВК музыка"
+      ],
+      "original": "ВК музыка",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "ВК музыка"
+    },
+    {
+      "app_id": 6749962031,
+      "name": "Сириус ВТБ",
+      "aliases": [
+        "Сириус ВТБ"
+      ],
+      "original": "ВТБ",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Сириус ВТБ"
+    },
+    {
+      "app_id": 6775435476,
+      "name": "GetQuot",
+      "aliases": [
+        "GetQuot"
+      ],
+      "original": "ВТБ Инвестиции",
+      "bundle_id": "pro.smartitservices.getquote",
+      "version": "2.0",
+      "external_version_id": null,
+      "note": "клон ВТБ Инвестиций, appleinsider 2026-07-20 / AppBank",
+      "sources": [
+        "appleinsider + itunes lookup"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru"
+      ],
+      "seller": "Smart It Services SIA",
+      "itunes_name": "GetQuot",
+      "itunes_version": "2.0",
+      "display_name": "GetQuot (ВТБ Инвестиции)"
+    },
+    {
+      "app_id": 6759976509,
+      "name": "BillFO",
+      "aliases": [
+        "BillFO"
+      ],
+      "original": "Газпром Инвестиции",
+      "bundle_id": "ru.billfo.mobile",
+      "version": "1.159.21",
+      "external_version_id": null,
+      "note": "Газпром Инвестиции (BillFO)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "kz"
+      ],
+      "seller": "Evgeniy Pavlichenkov",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6d/05/2c/6d052c43-67a2-f647-c880-235b79832505/AppIconBillfo-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+      "itunes_name": "BillFO",
+      "itunes_version": "1.159.21",
+      "display_name": "BillFO (Газпром Инвестиции)"
+    },
+    {
+      "app_id": 6756371742,
+      "name": "Бак+Бонус",
+      "aliases": [
+        "Бак+Бонус"
+      ],
+      "original": "Газпромнефть",
+      "bundle_id": "ru.bakbonus.appstarter",
+      "version": "1.1.1",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "Artemij Kluchnikov",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0b/ac/e2/0bace201-2eb8-dff2-393b-26c94b51e4b6/AppIcon-0-1x_U007ephone-0-1-0-sRGB-85-220-0.png/100x100bb.jpg",
+      "itunes_name": "Бак+Бонус",
+      "itunes_version": "1.1.1",
+      "display_name": "Бак+Бонус (Газпромнефть)"
+    },
+    {
+      "app_id": 502808508,
+      "name": "Газпромнефть",
+      "aliases": [
+        "Газпромнефть"
+      ],
+      "original": "Газпромнефть",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Газпромнефть"
+    },
+    {
+      "app_id": 6754636283,
+      "name": "ПроСкорость",
+      "aliases": [
+        "ПроСкорость"
+      ],
+      "original": "Дом.РУ",
+      "bundle_id": "kg.mkyp.speedmeasurementapp",
+      "version": "1.2.2",
+      "external_version_id": null,
+      "note": "Дом.РУ (ПроСкорость)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru"
+      ],
+      "seller": "MK YUZHNY PROGRESS, OSOO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d4/f5/00/d4f500ba-f4f1-eb92-90b3-4043ba97a00c/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
+      "itunes_name": "ПроСкорость",
+      "itunes_version": "1.3.0",
+      "display_name": "ПроСкорость (Дом.РУ)"
+    },
+    {
+      "app_id": 6759156206,
+      "name": "Корпоративный кабинет Бизнеса",
+      "aliases": [
+        "Корпоративный кабинет Бизнеса"
+      ],
+      "original": "Дом.ру бизнес",
+      "bundle_id": "com.business.corpcabinet",
+      "version": "1.4.6",
+      "external_version_id": null,
+      "note": "Дом.ру бизнес (Корпоративный кабинет Бизнеса)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru"
+      ],
+      "seller": "Andrei Zinskii",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a3/da/64/a3da6449-b8d7-3235-1bf4-3f6ee9e9d1a1/com.b2bdom.b2bdom-AppIcon-0-1x_U007emarketing-0-11-0-0-GLES2_U002c0-85-220-0.png/100x100bb.jpg",
+      "itunes_name": "Корпоративный кабинет Бизнеса",
+      "itunes_version": "1.4.6",
+      "display_name": "Корпоративный кабинет Бизнеса (Дом.ру бизнес)"
+    },
+    {
+      "app_id": 6789156920,
+      "name": "Лёгко",
+      "aliases": [
+        "Лёгко"
+      ],
+      "original": "Лента",
+      "bundle_id": "com.timofeykozuylichev.legko",
+      "version": "1.0",
+      "external_version_id": null,
+      "note": "Лента (Лёгко)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "Timofey Kozyulichev",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c3/6e/5b/c36e5ba9-ce19-95ef-21ff-af0fe8c21ff3/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+      "itunes_name": "Лёгко",
+      "itunes_version": "1.0",
+      "display_name": "Лёгко (Лента)"
+    },
+    {
+      "app_id": 959900548,
+      "name": "4.11.0",
+      "aliases": [
+        "4.11.0"
+      ],
+      "original": "Лукойл",
+      "bundle_id": "",
+      "version": "4.11.0",
+      "external_version_id": 890003424,
+      "note": "АЗС Лукойл",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Лукойл"
+    },
+    {
+      "app_id": 9800000001,
+      "name": "1.0",
+      "aliases": [
+        "1.0"
+      ],
+      "original": "Лукойл",
+      "bundle_id": "",
+      "version": "1.0",
+      "external_version_id": 811611028,
+      "note": "Архивная версия",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": true,
+      "itunes_live": false,
+      "display_name": "Лукойл"
+    },
+    {
+      "app_id": 9800000002,
+      "name": "3.5.0",
+      "aliases": [
+        "3.5.0"
+      ],
+      "original": "Лукойл",
+      "bundle_id": "",
+      "version": "3.5.0",
+      "external_version_id": 842625908,
+      "note": "Старая версия",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": true,
+      "itunes_live": false,
+      "display_name": "Лукойл"
+    },
+    {
+      "app_id": 6764754827,
+      "name": "LunarCode",
+      "aliases": [
+        "LunarCode"
+      ],
+      "original": "Новикомбанк",
+      "bundle_id": "com.kozunpartners.nightcode",
+      "version": "1.10.7",
+      "external_version_id": null,
+      "note": "Новикомбанк (LunarCode)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "LunarCode (Новикомбанк)"
+    },
+    {
+      "app_id": 1087812169,
+      "name": "О'КЕЙ Гипермаркеты и доставка",
+      "aliases": [
+        "О'КЕЙ Гипермаркеты и доставка"
+      ],
+      "original": "О'КЕЙ / Лента",
+      "bundle_id": "ru.surf.okey",
+      "version": "4.36.1",
+      "external_version_id": null,
+      "note": "Лента (О'КЕЙ Гипермаркеты и доставка)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "O KEI, OOO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/10/7b/10/107b1015-67e6-cbf6-9c84-4f9456671aec/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "О'КЕЙ Гипермаркеты и доставка",
+      "itunes_version": "4.36.1",
+      "display_name": "О'КЕЙ Гипермаркеты и доставка (О'КЕЙ / Лента)"
+    },
+    {
+      "app_id": 511310430,
+      "name": "Почта Mail.ru",
+      "aliases": [
+        "Почта Mail.ru"
+      ],
+      "original": "Почта Mail.ru",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Почта Mail.ru"
+    },
+    {
+      "app_id": 1195015982,
+      "name": "РЖД",
+      "aliases": [
+        "РЖД"
+      ],
+      "original": "РЖД",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "РЖД (Пассажирам ЖД)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "РЖД"
+    },
+    {
+      "app_id": 6761844867,
+      "name": "Тракторный Клуб",
+      "aliases": [
+        "Тракторный Клуб"
+      ],
+      "original": "РСХБ Бизнес",
+      "bundle_id": "com.agro.agriculturalApplication",
+      "version": "1.0.6",
+      "external_version_id": null,
+      "note": "РСХБ Бизнес (Тракторный Клуб)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Тракторный Клуб (РСХБ Бизнес)"
+    },
+    {
+      "app_id": 6746786886,
+      "name": "Календарь: Умный помощник",
+      "aliases": [
+        "Календарь: Умный помощник"
+      ],
+      "original": "Рамблер / Сбер Диск",
+      "bundle_id": "com.sdisk.mcd",
+      "version": "1.3.0",
+      "external_version_id": null,
+      "note": "Рамблер & Сбер Диск (Календарь: Умный помощник)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru"
+      ],
+      "seller": "Irina Ishutkina",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/37/3a/cc373abc-9a30-0603-056b-073d20f5cac3/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "Календарь: Умный помощник",
+      "itunes_version": "1.3.0",
+      "display_name": "Календарь: Умный помощник (Рамблер / Сбер Диск)"
+    },
+    {
+      "app_id": 523105309,
+      "name": "Русский Стандарт Банк",
+      "aliases": [
+        "Русский Стандарт Банк"
+      ],
+      "original": "Русский Стандарт Банк",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Русский Стандарт Банк"
+    },
+    {
+      "app_id": 6448322800,
+      "name": "Здоровье и страхование",
+      "aliases": [
+        "Здоровье и страхование"
+      ],
+      "original": "СОГАЗ",
+      "bundle_id": "kz.origon.empapp",
+      "version": "3.12.0",
+      "external_version_id": null,
+      "note": "СОГАЗ (Здоровье и страхование)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "KAZROSGROUP, TOO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/28/70/c6/2870c649-d227-2dc5-6449-aa1de75978b6/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+      "itunes_name": "Здоровье и страхование",
+      "itunes_version": "3.12.0",
+      "display_name": "Здоровье и страхование (СОГАЗ)"
+    },
+    {
+      "app_id": 6760995523,
+      "name": "1.0.1",
+      "aliases": [
+        "1.0.1"
+      ],
+      "original": "СберМобайл",
+      "bundle_id": "",
+      "version": "1.0.1",
+      "external_version_id": 884721985,
+      "note": "Сбермобайл",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "СберМобайл"
+    },
+    {
+      "app_id": 9800000003,
+      "name": "1.0.0",
+      "aliases": [
+        "1.0.0"
+      ],
+      "original": "СберМобайл",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 883654145,
+      "note": "Первая версия",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": true,
+      "itunes_live": false,
+      "display_name": "СберМобайл"
+    },
+    {
+      "app_id": 6446776885,
+      "name": "SBOL",
+      "aliases": [
+        "SBOL"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "SBOL (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6742457200,
+      "name": "Активы онлайн",
+      "aliases": [
+        "Активы онлайн"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Активы онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6636482626,
+      "name": "Бюджет онлайн",
+      "aliases": [
+        "Бюджет онлайн",
+        "Сбермаркет"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "клон Сбера. Тот же id в дампе конкурента числился как «Сбермаркет» (выключен).",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Бюджет онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 1631810724,
+      "name": "СБОЛ",
+      "aliases": [
+        "СБОЛ"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "СБОЛ (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6443619924,
+      "name": "СБОЛ 2",
+      "aliases": [
+        "СБОЛ 2"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "СБОЛ 2 (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6769745089,
+      "name": "Семейный онлайн",
+      "aliases": [
+        "Сбербанк Онлайн",
+        "Семейный онлайн"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "17.6.1",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Семейный онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6478108541,
+      "name": "Умный Онлайн",
+      "aliases": [
+        "Умный Онлайн"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Умный Онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6473541769,
+      "name": "Учёт Онлайн",
+      "aliases": [
+        "Учёт Онлайн"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Учёт Онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6749261529,
+      "name": "Финансы онлайн",
+      "aliases": [
+        "Финансы онлайн"
+      ],
+      "original": "Сбербанк Онлайн",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 887019421,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Финансы онлайн (Сбербанк Онлайн)"
+    },
+    {
+      "app_id": 6781311617,
+      "name": "Ярмарка Дома",
+      "aliases": [
+        "Ярмарка Дома"
+      ],
+      "original": "Своё | Родное",
+      "bundle_id": "com.housefair.app",
+      "version": "2.35.1",
+      "external_version_id": null,
+      "note": "Своё | Родное (Ярмарка Дома)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "Anton Mozloev",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/19/c4/2e/19c42ed1-4c1a-170b-1727-38be1cba7f3e/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/100x100bb.jpg",
+      "itunes_name": "Ярмарка Дома",
+      "itunes_version": "2.35.1",
+      "display_name": "Ярмарка Дома (Своё | Родное)"
+    },
+    {
+      "app_id": 6776650255,
+      "name": "Черника Онлайн",
+      "aliases": [
+        "Черника Онлайн"
+      ],
+      "original": "Сургутнефтегазбанк",
+      "bundle_id": "BlueBR",
+      "version": "1.0",
+      "external_version_id": null,
+      "note": "СургутНефтеГазБанк (Черника Онлайн)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "Bogdan Yarmonov",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8f/40/c7/8f40c7c3-deec-ba1b-fb8b-4aa8f2797389/AppIcon-0-1x_U007ephone-0-1-0-0-85-220-0.png/100x100bb.jpg",
+      "itunes_name": "Черника Онлайн",
+      "itunes_version": "1.0",
+      "display_name": "Черника Онлайн (Сургутнефтегазбанк)"
+    },
+    {
+      "app_id": 6778332772,
+      "name": "Air Pilot Log",
+      "aliases": [
+        "Air Pilot Log"
+      ],
+      "original": "Т-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 889952487,
+      "note": "Работают уведомления",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Air Pilot Log (Т-Банк)"
+    },
+    {
+      "app_id": 6760469916,
+      "name": "Drive Transit",
+      "aliases": [
+        "Drive Transit"
+      ],
+      "original": "Т-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 889952487,
+      "note": "Работают уведомления",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Drive Transit (Т-Банк)"
+    },
+    {
+      "app_id": 6785551921,
+      "name": "K8CHEN PRO",
+      "aliases": [
+        "ТБанк",
+        "K8CHEN PRO"
+      ],
+      "original": "Т-Банк",
+      "bundle_id": "",
+      "version": "3.1.1",
+      "external_version_id": 889952487,
+      "note": "Работают уведомления",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "K8CHEN PRO (Т-Банк)"
+    },
+    {
+      "app_id": 6774629936,
+      "name": "Toastmas",
+      "aliases": [
+        "Toastmas"
+      ],
+      "original": "Т-Банк",
+      "bundle_id": "com.toastmaster.app",
+      "version": "2.0.1",
+      "external_version_id": 889952487,
+      "note": "есть на телефоне, в магазине lookup пустой",
+      "sources": [
+        "apprestore-catalog 2026-09-09",
+        "test-set (телефон)"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Toastmas (Т-Банк)"
+    },
+    {
+      "app_id": 6476151601,
+      "name": "Т-Старт",
+      "aliases": [
+        "Т-Старт"
+      ],
+      "original": "Т-Банк",
+      "bundle_id": "",
+      "version": "1.0.0",
+      "external_version_id": 889952487,
+      "note": "Работают уведомления",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Т-Старт (Т-Банк)"
+    },
+    {
+      "app_id": 6763549416,
+      "name": "Т-Инвестиции",
+      "aliases": [
+        "Т-Инвестиции"
+      ],
+      "original": "Т-Инвестиции",
+      "bundle_id": "",
+      "version": "",
+      "external_version_id": null,
+      "note": "",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Т-Инвестиции"
+    },
+    {
+      "app_id": 6754563452,
+      "name": "РУбли",
+      "aliases": [
+        "РУбли"
+      ],
+      "original": "УБРиР",
+      "bundle_id": "ru.coinsplit.m",
+      "version": "5.18.0",
+      "external_version_id": null,
+      "note": "УБРиР (РУбли)",
+      "sources": [
+        "apprestore-catalog 2026-09-09"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "tr",
+        "ru",
+        "us",
+        "kz"
+      ],
+      "seller": "Olesya Fedotova",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fd/b0/fa/fdb0fa25-f2cc-0e0a-f72a-12c8a248b214/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+      "itunes_name": "РУбли",
+      "itunes_version": "5.18.0",
+      "display_name": "РУбли (УБРиР)"
+    },
+    {
+      "app_id": 520797969,
+      "name": "Яндекс Музыка",
+      "aliases": [
+        "Яндекс Музыка",
+        "Я.Музыка"
+      ],
+      "original": "Я.Музыка",
+      "bundle_id": "ru.yandex.mobile.music",
+      "version": "8.05",
+      "external_version_id": null,
+      "note": "есть на телефоне, в магазине lookup пустой",
+      "sources": [
+        "apprestore-catalog 2026-09-09",
+        "test-set (телефон)"
+      ],
+      "fake_id": false,
+      "itunes_live": true,
+      "live_storefronts": [
+        "ru",
+        "kz"
+      ],
+      "seller": "DIRECT CURSUS COMPUTER SYSTEMS TRADING LLC",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/41/e0/b941e0a0-b7cc-6f20-1d42-f0fbbfd753cb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/100x100bb.jpg",
+      "itunes_name": "Yandex Music: музыка, книги",
+      "itunes_version": "8.08",
+      "display_name": "Яндекс Музыка (Я.Музыка)"
+    },
+    {
+      "app_id": 1634422317,
+      "name": "Яндекс Пэй",
+      "aliases": [
+        "Яндекс Пэй"
+      ],
+      "original": "Яндекс Пэй",
+      "bundle_id": "com.yandex.fintech.bank-app",
+      "version": "0.234.4",
+      "external_version_id": null,
+      "note": "есть на телефоне, в магазине lookup пустой",
+      "sources": [
+        "apprestore-catalog 2026-09-09",
+        "test-set (телефон)"
+      ],
+      "fake_id": false,
+      "itunes_live": false,
+      "display_name": "Яндекс Пэй"
+    }
+  ],
+  "unresolved_no_numeric_id": [
+    {
+      "name": "Craftersy",
+      "original": "Т-Банк",
+      "note": "актуальный клон на 2026-09-16, appleinsider; числовой id в открытых статьях не опубликован"
+    },
+    {
+      "name": "SCB Notes",
+      "original": "Совкомбанк",
+      "note": "актуальный клон на 2026-09-16, appleinsider; id не опубликован"
+    },
+    {
+      "name": "Синоптик+",
+      "original": "Совкомбанк",
+      "note": "предыдущая маска Совкомбанка, appleinsider"
+    },
+    {
+      "name": "Цифровой сейф",
+      "original": "Газпромбанк",
+      "note": "официальный пресс-релиз ГПБ 2026-04-13; id не опубликован"
+    },
+    {
+      "name": "Цифровой след",
+      "original": "Газпромбанк",
+      "note": "упоминается в новостях как следующая маска; id не опубликован"
+    },
+    {
+      "name": "MySaveSpot",
+      "original": "Зенит Банк",
+      "note": "список AppBank / appleinsider 2026-07-20; в lookup 2026-09-20 не найден"
+    },
+    {
+      "name": "SilentFund",
+      "original": "Т-Инвестиции",
+      "note": "список AppBank / appleinsider 2026-07-20; в lookup не найден"
+    },
+    {
+      "name": "Как Жить",
+      "original": "Т-Учебник",
+      "note": "список AppBank / appleinsider 2026-07-20; в lookup не найден"
+    },
+    {
+      "name": "BFinance",
+      "original": "БКС Банк",
+      "note": "TestFlight, не App Store id",
+      "channel": "testflight"
+    },
+    {
+      "name": "Цифровая аналитика",
+      "original": "Хлынов Банк",
+      "note": "TestFlight",
+      "channel": "testflight"
+    },
+    {
+      "name": "Fora Walk",
+      "original": "Фора Банк",
+      "note": "TestFlight",
+      "channel": "testflight"
+    },
+    {
+      "name": "Почта Mail.ru",
+      "original": "Почта Mail.ru",
+      "app_id": 511310430,
+      "note": "в дампе конкурента как stub; appleinsider указывает TestFlight"
+    }
+  ],
+  "gone_on_phone_without_id": [
+    {
+      "name": "Онлайн",
+      "bundle_id": "com.assetsonline.ios",
+      "version": "16.13.0",
+      "note": "на телефоне нет Apple id"
+    },
+    {
+      "name": "v2RayTun",
+      "bundle_id": "com.databridges.privacy.v2RayTun",
+      "version": "2.4.7",
+      "note": "на телефоне нет Apple id"
+    },
+    {
+      "name": "GarageT",
+      "bundle_id": "com.garagebrief.ai",
+      "version": "3.0.1",
+      "note": "на телефоне нет Apple id"
+    },
+    {
+      "name": "OpenFlux",
+      "bundle_id": "com.p1neapplexpress-saharev.openflux",
+      "version": "1.0.0",
+      "note": "на телефоне нет Apple id"
+    },
+    {
+      "name": "Temperology",
+      "bundle_id": "com.temperology.app",
+      "version": "1.4.1",
+      "note": "на телефоне нет Apple id"
+    }
+  ]
+}

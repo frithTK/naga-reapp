@@ -1,0 +1,158 @@
+package errors
+
+import (
+	"regexp"
+	"strings"
+)
+
+type AppleHint struct {
+	HadAuthCode bool
+	IsLogin     bool
+}
+
+var (
+	reFailureType = regexp.MustCompile(`(?i)failureType(?:</key>\s*<string>|\s*=\s*)"?(\d+|-?\d+)"?`)
+	reCustomer    = regexp.MustCompile(`(?i)customerMessage(?:</key>\s*<string>|\s*=\s*)"?([^<\n"]+)"?`)
+)
+
+// MapApple classifies ipatool stdout+stderr. Prefer failureType/customerMessage
+// from --verbose over the tool's own English sentence: ipatool maps 5002 to
+// "license already exists", which Apple does not say.
+func MapApple(out string, hint AppleHint) *E {
+	raw := Redact(StripProgress(out))
+	lower := strings.ToLower(out)
+
+	if strings.Contains(lower, "failed to read 2fa") || strings.Contains(lower, "os error 6") {
+		if hint.IsLogin && !hint.HadAuthCode {
+			return loginRejected(hint, raw)
+		}
+		return New(Internal, "не удалось открыть терминал для ввода пароля").
+			WithHint("pty не поднялся").
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "password required in non-interactive") ||
+		strings.Contains(lower, "failed to read password") {
+		if hint.IsLogin {
+			return New(Internal, "вход не принял пароль").
+				WithHint("повторите вход из окна приложения").
+				WithRaw(raw)
+		}
+		return New(Internal, "не удалось открыть терминал для ввода пароля").
+			WithHint("pty не поднялся").
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "failed to patch ipa") {
+		msg := "пакет скачался, но не удалось сохранить файл"
+		if strings.Contains(lower, "is a directory") || strings.Contains(lower, "os error 21") {
+			msg = "пакет скачался, но путь сохранения оказался папкой"
+		}
+		return New(Internal, msg).WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "empty songlist") {
+		return New(OwnedButNotServed, "лицензия есть, Apple не отдаёт пакет").
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "license not found") || strings.Contains(out, "9610") {
+		return New(AppNotOwned, "у этого Apple Account нет лицензии на приложение").
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "app not found") {
+		return New(AppUnavailable, "приложение не найдено в витрине аккаунта").
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "password token expired") ||
+		strings.Contains(lower, "sign-in required") ||
+		strings.Contains(lower, "token expired") {
+		return New(SessionExpired, "сессия магазина истекла").
+			WithHint("войдите в Apple Account снова").
+			WithRetry().
+			WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "not logged in") {
+		return New(NotLoggedIn, "вход в Apple Account не выполнен").
+			WithHint("откройте экран «Аккаунт» и войдите").
+			WithRaw(raw)
+	}
+
+	ft := findSub(reFailureType, out)
+	msg := findSub(reCustomer, out)
+
+	if ft == "5002" {
+		if strings.Contains(strings.ToLower(msg), "no longer available") {
+			return New(AppUnavailable, "разработчик снял приложение с витрины").
+				WithRaw(raw)
+		}
+		// "An unknown error has occurred" and anything else under 5002.
+		return New(TransientStoreError, "магазин ответил неизвестной ошибкой").
+			WithRetry().
+			WithRaw(raw)
+	}
+
+	switch ft {
+	case "2034", "2042":
+		return New(SessionExpired, "сессия магазина истекла").
+			WithHint("войдите в Apple Account снова").
+			WithRetry().
+			WithRaw(raw)
+	case "1008":
+		return New(SessionExpired, "Apple просит подтвердить устройство").
+			WithRetry().
+			WithRaw(raw)
+	case "9610":
+		return New(AppNotOwned, "у этого Apple Account нет лицензии на приложение").
+			WithRaw(raw)
+	case "-5000":
+		return loginRejected(hint, raw)
+	}
+
+	if strings.Contains(msg, "BadLogin") || strings.Contains(msg, "MZFinance.BadLogin") ||
+		strings.Contains(lower, "login rejected") || strings.Contains(lower, "authcoderequired") ||
+		strings.Contains(lower, "two-factor") {
+		return loginRejected(hint, raw)
+	}
+
+	// ipatool's own sentence is untrustworthy; never show "license already exists".
+	if strings.Contains(lower, "license already exists") {
+		return New(TransientStoreError, "магазин ответил неизвестной ошибкой").
+			WithRetry().
+			WithRaw(raw)
+	}
+
+	if strings.TrimSpace(out) == "" {
+		return New(AppleServiceChanged, "инструмент магазина не вернул ни ответа, ни ошибки").
+			WithRaw(raw)
+	}
+
+	return New(AppleServiceChanged, "магазин ответил так, как ядро ещё не умеет разбирать").
+		WithRaw(raw)
+}
+
+func loginRejected(hint AppleHint, raw string) *E {
+	if hint.HadAuthCode {
+		return New(BadCredentials, "Apple отклонила вход. Если пришёл код — проверьте его; если кода нет — проверьте пароль.").
+			WithRaw(raw)
+	}
+	return New(Needs2FA, "Apple отклонила вход. Если пришёл код — введите его; если кода нет — проверьте пароль.").
+		WithRaw(raw)
+}
+
+func findSub(re *regexp.Regexp, s string) string {
+	m := re.FindStringSubmatch(s)
+	if len(m) < 2 {
+		return ""
+	}
+	return strings.TrimSpace(m[1])
+}
+
+// IsTransient5002 reports whether MapApple would retry this output.
+func IsTransient5002(err error) bool {
+	e, ok := err.(*E)
+	return ok && e.Code == TransientStoreError
+}

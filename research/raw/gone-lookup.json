@@ -1,0 +1,68 @@
+{
+  "ru.yandex.mobile.music": [
+    {
+      "country": "ru",
+      "trackId": 520797969,
+      "trackName": "Яндекс Музыка, книги, подкасты",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "kz",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "am",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "ge",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "az",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "by",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "ae",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    },
+    {
+      "country": "gb",
+      "trackId": 520797969,
+      "trackName": "Yandex Music: музыка, книги",
+      "version": "8.08",
+      "minimumOsVersion": "17.0",
+      "fileSizeBytes": "304665600"
+    }
+  ]
+}

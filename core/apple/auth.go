@@ -1,0 +1,156 @@
+package apple
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	rerr "restore/core/errors"
+	"restore/core/execx"
+)
+
+type loginSession struct {
+	email    string
+	password string
+	cancel   context.CancelFunc
+}
+
+type LoginStart struct {
+	State string `json:"state"` // "needs_2fa" | "logged_in"
+	*Account
+}
+
+func (c *Client) Login(ctx context.Context, email, password string) (*LoginStart, error) {
+	if email == "" || password == "" {
+		return nil, rerr.New(rerr.BadCredentials, "нужны почта и пароль")
+	}
+	c.mu.Lock()
+	if c.login != nil {
+		c.mu.Unlock()
+		return nil, rerr.New(rerr.Internal, "вход уже выполняется")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	c.login = &loginSession{email: email, password: password, cancel: cancel}
+	c.mu.Unlock()
+
+	c.emit("auth.stage", map[string]any{
+		"stage":   "sap",
+		"message": "тянем библиотеки подписи Apple, это нормально",
+	})
+	if c.Log != nil {
+		c.Log.Info("auth.login started")
+	}
+
+	start, err := c.loginAttempt(ctx, email, password, "")
+	if err != nil || (start != nil && start.State == "logged_in") {
+		c.finishLogin()
+	}
+	if start != nil && start.State == "needs_2fa" {
+		c.emit("auth.needs_2fa", map[string]any{
+			"message": "Apple отклонила вход. Если пришёл код — введите его; если кода нет — проверьте пароль.",
+		})
+	}
+	return start, err
+}
+
+func (c *Client) SubmitCode(ctx context.Context, code string) (*Account, error) {
+	code = strings.TrimSpace(code)
+	if code == "" {
+		return nil, rerr.New(rerr.Needs2FA, "нужен код из сообщения Apple")
+	}
+	c.mu.Lock()
+	sess := c.login
+	c.mu.Unlock()
+	if sess == nil || sess.email == "" || sess.password == "" {
+		return nil, rerr.New(rerr.Internal, "нет активного входа, ожидающего код")
+	}
+
+	start, err := c.loginAttempt(ctx, sess.email, sess.password, code)
+	if err != nil {
+		return nil, err
+	}
+	c.finishLogin()
+	if start.Account != nil {
+		return start.Account, nil
+	}
+	return c.Status(ctx)
+}
+
+func (c *Client) loginAttempt(ctx context.Context, email, password, authCode string) (*LoginStart, error) {
+	rest := []string{"auth", "login", "--email", email, "--password", password}
+	if authCode != "" {
+		rest = append(rest, "--auth-code", authCode)
+	}
+	var res execx.Result
+	_ = c.StoreQ.Do(ctx, func() error {
+		res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), execx.Options{
+			Timeout: 10 * time.Minute,
+			OnStderr: func(line string) {
+				c.forwardAuthStage(line)
+			},
+		})
+		return nil
+	})
+	return classifyLogin(res, authCode != "")
+}
+
+func classifyLogin(res execx.Result, hadAuthCode bool) (*LoginStart, error) {
+	combined := res.Combined()
+	if res.Code == 0 {
+		acc, err := parseAccount(res.Stdout)
+		if err != nil || acc == nil {
+			acc, err = parseAccount(combined)
+		}
+		if err != nil || acc == nil {
+			acc = &Account{LoggedIn: true}
+		} else {
+			acc.LoggedIn = acc.Email != ""
+		}
+		return &LoginStart{State: "logged_in", Account: acc}, nil
+	}
+	mapped := rerr.MapApple(combined, rerr.AppleHint{IsLogin: true, HadAuthCode: hadAuthCode})
+	if mapped != nil && mapped.Code == rerr.Needs2FA {
+		return &LoginStart{State: "needs_2fa"}, nil
+	}
+	if mapped == nil {
+		return nil, rerr.New(rerr.AppleServiceChanged, "магазин ответил так, как ядро ещё не умеет разбирать").
+			WithRaw(rerr.Redact(combined))
+	}
+	return nil, mapped
+}
+
+func (c *Client) CancelLogin() {
+	c.mu.Lock()
+	sess := c.login
+	c.login = nil
+	c.mu.Unlock()
+	if sess == nil {
+		return
+	}
+	if sess.cancel != nil {
+		sess.cancel()
+	}
+}
+
+func (c *Client) finishLogin() {
+	c.mu.Lock()
+	sess := c.login
+	c.login = nil
+	c.mu.Unlock()
+	if sess != nil && sess.cancel != nil {
+		sess.cancel()
+	}
+}
+
+func (c *Client) forwardAuthStage(text string) {
+	switch {
+	case strings.Contains(text, "SAP session established"):
+		c.emit("auth.stage", map[string]any{"stage": "sap_done", "message": "подпись SAP готова"})
+	case strings.Contains(text, "using cached Apple SAP"):
+		c.emit("auth.stage", map[string]any{"stage": "sap_cache", "message": "берём кэш библиотек Apple"})
+	case strings.Contains(text, "sending auth request"):
+		c.emit("auth.stage", map[string]any{"stage": "authenticate", "message": "отправляем вход в Apple"})
+	case strings.Contains(text, "Logged in"):
+		c.emit("auth.stage", map[string]any{"stage": "ok", "message": "вход выполнен"})
+	}
+}

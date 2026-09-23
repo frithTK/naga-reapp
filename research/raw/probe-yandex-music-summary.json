@@ -1,0 +1,110 @@
+{
+  "volumeStore-dsid": {
+    "bytes": 809,
+    "failureType": null,
+    "customerMessage": null,
+    "keys": [
+      "authorized",
+      "creditBalance",
+      "creditDisplay",
+      "download-queue-item-count",
+      "dsPersonId",
+      "freeSongBalance",
+      "jingleAction",
+      "jingleDocType",
+      "metrics",
+      "pings",
+      "songList",
+      "status"
+    ],
+    "songList_len": 0,
+    "status": 200,
+    "content_type": "text/xml; charset=UTF-8",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct?guid=40C2BAF01024"
+  },
+  "redownload-mz-dsid": {
+    "bytes": 113,
+    "preview": "<html><head><title>Error</title></head><body>Your request produced an error.  <BR>[newNullResponse]</body></html>",
+    "status": 404,
+    "content_type": "",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/redownloadProduct?guid=40C2BAF01024"
+  },
+  "redownload-mz-noext-dsid": {
+    "bytes": 113,
+    "preview": "<html><head><title>Error</title></head><body>Your request produced an error.  <BR>[newNullResponse]</body></html>",
+    "status": 404,
+    "content_type": "",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/redownloadProduct?guid=40C2BAF01024"
+  },
+  "dispatch-dsid": {
+    "bytes": 1272,
+    "failureType": "",
+    "customerMessage": "“Яндекс Музыка: подкасты, плеер” No Longer Available",
+    "keys": [
+      "customerMessage",
+      "dialog",
+      "failureType",
+      "m-allowed",
+      "metrics",
+      "pings"
+    ],
+    "songList": null,
+    "status": 200,
+    "content_type": "text/xml",
+    "url": "https://downloaddispatch.itunes.apple.com/r/redownload"
+  },
+  "volumeStore-dsid+token+sf": {
+    "bytes": 811,
+    "failureType": null,
+    "customerMessage": null,
+    "keys": [
+      "authorized",
+      "creditBalance",
+      "creditDisplay",
+      "download-queue-item-count",
+      "dsPersonId",
+      "freeSongBalance",
+      "jingleAction",
+      "jingleDocType",
+      "metrics",
+      "pings",
+      "songList",
+      "status"
+    ],
+    "songList_len": 0,
+    "status": 200,
+    "content_type": "text/xml; charset=UTF-8",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct?guid=40C2BAF01024"
+  },
+  "redownload-mz-dsid+token+sf": {
+    "bytes": 113,
+    "preview": "<html><head><title>Error</title></head><body>Your request produced an error.  <BR>[newNullResponse]</body></html>",
+    "status": 404,
+    "content_type": "",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/redownloadProduct?guid=40C2BAF01024"
+  },
+  "redownload-mz-noext-dsid+token+sf": {
+    "bytes": 113,
+    "preview": "<html><head><title>Error</title></head><body>Your request produced an error.  <BR>[newNullResponse]</body></html>",
+    "status": 404,
+    "content_type": "",
+    "url": "https://p9-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/redownloadProduct?guid=40C2BAF01024"
+  },
+  "dispatch-dsid+token+sf": {
+    "bytes": 1226,
+    "failureType": "",
+    "customerMessage": "“Yandex Music: музыка, книги” No Longer Available",
+    "keys": [
+      "customerMessage",
+      "dialog",
+      "failureType",
+      "m-allowed",
+      "metrics",
+      "pings"
+    ],
+    "songList": null,
+    "status": 200,
+    "content_type": "text/xml",
+    "url": "https://downloaddispatch.itunes.apple.com/r/redownload"
+  }
+}

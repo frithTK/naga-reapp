@@ -1,0 +1,4 @@
+failureType = 5002
+customerMessage = An unknown error has occurred
+
+Error: license already exists

@@ -9,7 +9,7 @@ live,1047223162,com.adguard.AdguardExtension,AdGuard,OK,4.5.22,13.0,4.5.22,13.0,
 live,297606951,com.amazon.Amazon,亚马逊购物,OK,27.16.0,18.0,27.16.0,15.0,own
 live,1176131273,com.anydesk.AnyDesk,AnyDesk,OK,8.2.2,18.0,8.2.2,15.6,own
 live,899247664,com.apple.TestFlight,TestFlight,OK,4.3.1,18.0,4.3.1,16.0,own
-gone_from_store,,com.assetsonline.ios,Онлайн,unknown,16.13.0,18.0,,,own
+gone_from_store,,com.assetsonline.ios,Онлайн,no_id,16.13.0,18.0,,,own
 live,1458730835,com.berizaryad,Бери заряд,OK,700.157.0,18.0,700.157.0,16.0,own
 live,6446901002,com.burbn.barcelona,Threads,OK,447.0.0,18.0,447.0,16.3,other
 live,389801252,com.burbn.instagram,Instagram,OK,447.0.0,18.0,447.0.0,16.3,own
@@ -18,11 +18,11 @@ live,1493268178,com.cesoftware.dmss,DMSS,OK,2.6.21,18.0,2.6.21,13.0,own
 live,1135064690,com.cisco.anyconnect,AnyConnect,OK,5.1.16264,18.0,5.1.16.264,13.0,own
 live,1518799460,com.controld.mobile,Control D,OK,1.5.7,13.0,1.5.7,13.0,own
 live,681752345,com.ctrip.EBooking,Trip.com,OK,8.57.2,18.0,8.57.2,15.0,own
-gone_from_store,,com.databridges.privacy.v2RayTun,v2RayTun,unknown,2.4.7,18.0,,,own
+gone_from_store,,com.databridges.privacy.v2RayTun,v2RayTun,no_id,2.4.7,18.0,,,own
 live,576773404,com.deftapps.ping,Ping,OK,2.3.0,26.0,2.3.0,15.0,own
 live,6450819523,com.dns.DNSShop.DNS-SHOP,DNS-SHOP,OK,2.2.0,18.0,2.3.0,15.0,own
 live,6450534064,com.effect.streisand,Streisand,OK,1.6.76,18.0,1.6.76,14.0,own
-gone_from_store,,com.garagebrief.ai,GarageT,unknown,3.0.1,16.0,,,other
+gone_from_store,,com.garagebrief.ai,GarageT,no_id,3.0.1,16.0,,,other
 live,1477376905,com.github.stormbreaker.prod,GitHub,OK,1.277.0,18.0,1.277.0,17.0,own
 live,388497605,com.google.Authenticator,Authenticator,OK,5.0.3,18.0,5.0.3,16.0,own
 live,422689480,com.google.Gmail,Gmail,OK,6.0.260824,18.0,6.0.260907,18.0,own
@@ -44,25 +44,25 @@ live,6760533891,com.nebula.ski,SkiVPN,OK,1.0.1,26.0,1.0.1.209,15,own
 live,300704847,com.ookla.speedtest,Speedtest,OK,7.1.0,18.0,7.1.0,15.0,own
 live,6448311069,com.openai.chat,ChatGPT,OK,1.2026.251,18.0,1.2026.251,18.0,own
 live,527588389,com.ovelin.guitartuna,GuitarTuna,OK,7.101.0,18.0,7.101.0,15.0,own
-gone_from_store,,com.p1neapplexpress-saharev.openflux,OpenFlux,unknown,1.0.0,18.0,,,own
+gone_from_store,,com.p1neapplexpress-saharev.openflux,OpenFlux,no_id,1.0.0,18.0,,,own
 live,1101575679,com.picooc.international,PICOOC,OK,4.3.0,18.0,4.2.9,13.0,own
 live,709482991,com.rapgenius.RapGenius,Genius,OK,7.15.0,18.0,7.15.0,15.0,own
 live,1288339409,com.sixdays.trust,Trust,OK,26.37.29,18.0,26.38.10,15.1,own
 live,336353151,com.soundcloud.TouchApp,SoundCloud,OK,8.78.0,26.0,8.78.0,16.4,own
 live,324684580,com.spotify.client,Spotify,OK,9.1.82,18.0,9.1.84,16.1,own
 live,1053012308,com.supercell.scroll,Clash Royale,OK,16.402.12,18.0,16.402.12,14.0,own
-gone_from_store,,com.temperology.app,Temperology,unknown,1.4.1,15.0,,,other
-gone_from_store,,com.toastmaster.app,T,unknown,2.0.1,18.0,,,own
+gone_from_store,,com.temperology.app,Temperology,no_id,1.4.1,15.0,,,other
+gone_from_store,6774629936,com.toastmaster.app,T,unknown,2.0.1,18.0,,,own
 live,1186159417,com.tplink.aria,Deco,OK,3.10.581,18.0,3.10.645,13.0,own
 live,959001619,com.tripodsocial.apps.tandem,Tandem,OK,7.24.1,26.0,7.25.0,16.0,own
 live,1034649547,com.tuya.smart,Tuya,OK,7.11.4,18.0,7.11.6,14.0,own
 live,1151743540,com.umeye.rview,RView,OK,1.4.7,26.0,1.4.7,8.0,own
 live,495369748,com.valvesoftware.Steam,Steam,OK,3.10.11,18.0,3.10.11,15.1,own
-gone_from_store,,com.vk.vkclient,VK,unknown,8.183,18.0,,,own
+gone_from_store,564177498,com.vk.vkclient,VK,unknown,8.183,18.0,,,own
 live,1441195209,com.wireguard.ios,WireGuard,OK,1.0.16,18.0,1.0.16,15.0,own
 live,957323480,com.xiaomi.mihome,Xiaomi Home,OK,11.7.203,18.0,11.8.203,13.0,own
 live,884006786,com.xiongmai.XMeye,XMEye,OK,3.5.5,18.0,3.5.5,13.0,own
-gone_from_store,,com.yandex.fintech.bank-app,Яндекс Пэй,unknown,0.234.4,18.0,,,own
+gone_from_store,1634422317,com.yandex.fintech.bank-app,Яндекс Пэй,unknown,0.234.4,18.0,,,own
 live,835599320,com.zhiliaoapp.musically,TikTok,OK,46.7.0,18.0,46.9.0,14.0,own
 live,1422471180,dazz.camera.vintagecamera,Dazz Cam,OK,2.17.4,18.0,2.17.4,16.0,own
 live,1606903304,io.emcd.app,EMCD: Coinhold Wallet,OK,2.39.0,18.0,2.40.0,15.6,own
@@ -85,7 +85,7 @@ live,407804998,ru.ozon.OzonStore,OZON,OK,19.35.0,18.0,19.35.0,15.0,own
 live,350905609,ru.qiwi.QIWI,Qplus,OK,26.15.0,18.0,26.15.0,15.1,own
 live,771700826,ru.russianpost.Russian-Post,Почта России,OK,7.8.4,18.0,7.8.5,15.6,own
 live,1401500803,ru.sbcs.store,Самокат,OK,4.16.0,18.0,4.16.0,15.1,own
-gone_from_store,,ru.yandex.mobile.music,Я.Музыка,unknown,807,26.0,,,own
+gone_from_store,520797969,ru.yandex.mobile.music,Я.Музыка,unknown,807,26.0,,,own
 live,584291439,ru.yandex.mobile.translate,Переводчик,OK,2026.15.1,18.0,26.15.1,15.0,own
 live,313877526,ru.yandex.traffic,Яндекс Карты,OK,3021,26.0,30.2.1,16.0,own
 live,472650686,ru.yandex.ytaxi,Яндекс Go,OK,700.158.0,18.0,700.159.1,16.0,own

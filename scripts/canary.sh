@@ -21,11 +21,13 @@ if ! restore_load_accounts; then
   exit 1
 fi
 
-SLOT="${RESTORE_CANARY_SLOT:-C}"
+SLOT="${RESTORE_CANARY_SLOT:-A}"
 email_var="RESTORE_${SLOT}_EMAIL"
 email="${!email_var:-}"
 PASSPHRASE="${RESTORE_KEYCHAIN_PASSPHRASE:-restore-local-keychain}"
-APP_ID="${RESTORE_CANARY_APP_ID:-284882215}"   # Facebook — контрольная группа, маленькая относительно банков
+# Facebook 284882215 на аккаунте A без лицензии — canary врал бы 100% FAIL.
+# CamHi: лицензия A, 67 МБ, 116 версий, version list стабильно OK.
+APP_ID="${RESTORE_CANARY_APP_ID:-979100289}"
 BUNDLE="${RESTORE_CANARY_BUNDLE:-}"
 PURCHASE_FLAG="${RESTORE_CANARY_PURCHASE:-}"    # пусто на аккаунте A
 
@@ -85,7 +87,7 @@ fi
 
 # 2) search
 run_stage search ipatool --format json --keychain-passphrase "$PASSPHRASE" \
-  search --country "${RESTORE_COUNTRY:-RU}" --limit 1 --platform iphone "calculator" \
+  search --country "${RESTORE_COUNTRY:-TR}" --limit 1 --platform iphone "calculator" \
   >/dev/null
 
 # 3) download маленького уже лицензированного приложения

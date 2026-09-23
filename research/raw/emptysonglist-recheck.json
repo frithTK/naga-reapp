@@ -1,0 +1,92 @@
+[
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 288429040,
+    "name": "LinkedIn",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 6448311069,
+    "name": "ChatGPT",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 324684580,
+    "name": "Spotify",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 1053012308,
+    "name": "Clash Royale",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 297606951,
+    "name": "Amazon",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 1034649547,
+    "name": "Tuya",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 1518799460,
+    "name": "Control D",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 1600529900,
+    "name": "AmneziaVPN",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 6450534064,
+    "name": "Streisand",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 6504287215,
+    "name": "Happ",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 562315041,
+    "name": "Net Analyzer",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "EMPTY_SONGLIST",
+    "id": 520797969,
+    "name": "Yandex Music",
+    "detail": "empty songList"
+  },
+  {
+    "cat": "OK",
+    "id": 564177498,
+    "name": "VK",
+    "detail": "520 versions"
+  },
+  {
+    "cat": "FAIL",
+    "id": 544007664,
+    "name": "YouTube",
+    "detail": "Error: failed to list versions  Caused by:     license already exists "
+  },
+  {
+    "cat": "OK",
+    "id": 979100289,
+    "name": "CamHi",
+    "detail": "116 versions"
+  }
+]

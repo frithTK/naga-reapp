@@ -1,0 +1,604 @@
+[
+  {
+    "name": "Air Pilot Log (Т-Банк)",
+    "app_id": 6778332772,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Т-Банк» · в публичном lookup сейчас пусто",
+    "original": "Т-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Au (Авито)",
+    "app_id": 1467701468,
+    "bundle_id": "",
+    "version": "200.5",
+    "note": "клон «Авито» · в публичном lookup сейчас пусто",
+    "original": "Авито",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "BillFO (Газпром Инвестиции)",
+    "app_id": 6759976509,
+    "bundle_id": "ru.billfo.mobile",
+    "version": "1.159.21",
+    "note": "клон «Газпром Инвестиции» · lookup живой (tr,ru,kz)",
+    "seller": "Evgeniy Pavlichenkov",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6d/05/2c/6d052c43-67a2-f647-c880-235b79832505/AppIconBillfo-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "original": "Газпром Инвестиции",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Drive Transit (Т-Банк)",
+    "app_id": 6760469916,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Т-Банк» · в публичном lookup сейчас пусто",
+    "original": "Т-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "GetQuot (ВТБ Инвестиции)",
+    "app_id": 6775435476,
+    "bundle_id": "pro.smartitservices.getquote",
+    "version": "2.0",
+    "note": "клон «ВТБ Инвестиции» · lookup живой (ru)",
+    "seller": "Smart It Services SIA",
+    "original": "ВТБ Инвестиции",
+    "source": "appleinsider + itunes lookup"
+  },
+  {
+    "name": "HealthFlow (Альфа Страхование)",
+    "app_id": 6756132649,
+    "bundle_id": "com.itsportliver.health",
+    "version": "3.71.0",
+    "note": "клон «Альфа Страхование» · lookup живой (tr,ru,us,kz)",
+    "seller": "IT SPORT LIVER, MCHJ",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/23/3d/59/233d5947-934c-293c-e188-eb2c937d1086/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
+    "original": "Альфа Страхование",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "HTX",
+    "app_id": 1023263342,
+    "bundle_id": "",
+    "version": "1.0",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "HTX",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "K8CHEN PRO (Т-Банк)",
+    "app_id": 6785551921,
+    "bundle_id": "",
+    "version": "3.1.1",
+    "note": "клон «Т-Банк» · в публичном lookup сейчас пусто",
+    "original": "Т-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "LunarCode (Новикомбанк)",
+    "app_id": 6764754827,
+    "bundle_id": "com.kozunpartners.nightcode",
+    "version": "1.10.7",
+    "note": "клон «Новикомбанк» · в публичном lookup сейчас пусто",
+    "original": "Новикомбанк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "MAX",
+    "app_id": 6739530834,
+    "bundle_id": "ru.oneme.app",
+    "version": "26.17.3",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "MAX",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "OK",
+    "app_id": 398465290,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "OK",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "PianoWave (Premier)",
+    "app_id": 6773297506,
+    "bundle_id": "com.pianowave.musicgame",
+    "version": "1.2.0",
+    "note": "клон «Premier» · lookup живой (ru,kz)",
+    "seller": "ANDREAS GEORGIOU",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d0/0e/38/d00e3824-e758-4f24-9ec9-64ae2e0e1383/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "original": "Premier",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Rutube",
+    "app_id": 966511294,
+    "bundle_id": "",
+    "version": "46.6",
+    "note": "Рутуб · в публичном lookup сейчас пусто",
+    "original": "Rutube",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "SBOL (Сбербанк Онлайн)",
+    "app_id": 6446776885,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "SlicingDices (Rutube)",
+    "app_id": 6766530710,
+    "bundle_id": "com.slicingdice.game",
+    "version": "1.3.0",
+    "note": "клон «Rutube» · lookup живой (ru,kz)",
+    "seller": "Tyler Diaz",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/24/95/69/24956968-63f0-6fae-0b61-e2b41cae60f8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "original": "Rutube",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Starship Battle: Commander (Rutube)",
+    "app_id": 6760892177,
+    "bundle_id": "com.starshipBattle.commander",
+    "version": "1.5.0",
+    "note": "клон «Rutube» · lookup живой (tr,ru,kz)",
+    "seller": "Adriano Fontana",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/c7/3a/30c73aed-3898-db79-6d01-460ef08506d6/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "original": "Rutube",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Toastmas (Т-Банк)",
+    "app_id": 6774629936,
+    "bundle_id": "com.toastmaster.app",
+    "version": "2.0.1",
+    "note": "клон «Т-Банк» · в публичном lookup сейчас пусто",
+    "original": "Т-Банк",
+    "source": "apprestore-catalog 2026-09-09, test-set (телефон)"
+  },
+  {
+    "name": "VK",
+    "app_id": 564177498,
+    "bundle_id": "com.vk.vkclient",
+    "version": "8.183.1",
+    "note": "есть на телефоне, в магазине lookup пустой · в публичном lookup сейчас пусто",
+    "original": "VK",
+    "source": "apprestore-catalog 2026-09-09, test-set (телефон)"
+  },
+  {
+    "name": "VK Video Live",
+    "app_id": 6444361252,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "VK Video Live",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "VK Видео",
+    "app_id": 6447614666,
+    "bundle_id": "com.vk.vkvideo.prod",
+    "note": "ВК Видео · в публичном lookup сейчас пусто",
+    "original": "VK Видео",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "А-Интерьер (Альфа-Банк)",
+    "app_id": 6755510943,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Альфа-Банк» · в публичном lookup сейчас пусто",
+    "original": "Альфа-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Авито",
+    "app_id": 417281773,
+    "bundle_id": "ru.avito.app",
+    "version": "200.5",
+    "note": "Без уведомлений · в публичном lookup сейчас пусто",
+    "original": "Авито",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Автодор",
+    "app_id": 1497865709,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Автодор",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Активы онлайн (Сбербанк Онлайн)",
+    "app_id": 6742457200,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Алмазная Миля (Авиакомпания АЛРОСА)",
+    "app_id": 6796619816,
+    "bundle_id": "com.alrosa",
+    "version": "2.1.39",
+    "note": "клон «Авиакомпания АЛРОСА» · lookup живой (tr,ru,us,kz)",
+    "seller": "Ruslan Grigorev",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/eb/d7/4d/ebd74d7e-aede-55d8-fc02-10099ee356a7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "original": "Авиакомпания АЛРОСА",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Альфа Инвестиции",
+    "app_id": 1187815798,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Альфа Инвестиции",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Альфото (Альфа-Банк)",
+    "app_id": 6755534634,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Альфа-Банк» · в публичном lookup сейчас пусто",
+    "original": "Альфа-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Амина",
+    "app_id": 6749384265,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Амина",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Апгрейд (Альфа-Банк)",
+    "app_id": 6774584229,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Альфа-Банк» · в публичном lookup сейчас пусто",
+    "original": "Альфа-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Бак+Бонус (Газпромнефть)",
+    "app_id": 6756371742,
+    "bundle_id": "ru.bakbonus.appstarter",
+    "version": "1.1.1",
+    "note": "клон «Газпромнефть» · lookup живой (ru,kz)",
+    "seller": "Artemij Kluchnikov",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0b/ac/e2/0bace201-2eb8-dff2-393b-26c94b51e4b6/AppIcon-0-1x_U007ephone-0-1-0-sRGB-85-220-0.png/100x100bb.jpg",
+    "original": "Газпромнефть",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Безумцы",
+    "app_id": 124788829,
+    "bundle_id": "com.playstation.frantics",
+    "version": "1.05",
+    "note": "PlayStation Frantics · удалено из App Store · в публичном lookup сейчас пусто",
+    "original": "Безумцы",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Бюджет онлайн (Сбербанк Онлайн)",
+    "app_id": 6636482626,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "ВК музыка",
+    "app_id": 1054372220,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "ВК музыка",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Газпромнефть",
+    "app_id": 502808508,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Газпромнефть",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Здоровье и страхование (СОГАЗ)",
+    "app_id": 6448322800,
+    "bundle_id": "kz.origon.empapp",
+    "version": "3.12.0",
+    "note": "клон «СОГАЗ» · lookup живой (ru,kz)",
+    "seller": "KAZROSGROUP, TOO",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/28/70/c6/2870c649-d227-2dc5-6449-aa1de75978b6/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "original": "СОГАЗ",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Календарь: Умный помощник (Рамблер / Сбер Диск)",
+    "app_id": 6746786886,
+    "bundle_id": "com.sdisk.mcd",
+    "version": "1.3.0",
+    "note": "клон «Рамблер / Сбер Диск» · lookup живой (ru)",
+    "seller": "Irina Ishutkina",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/37/3a/cc373abc-9a30-0603-056b-073d20f5cac3/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+    "original": "Рамблер / Сбер Диск",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Кино.Дом (Movix)",
+    "app_id": 6753332416,
+    "bundle_id": "tv.fimstv.com",
+    "version": "1.0.5",
+    "note": "клон «Movix» · lookup живой (ru)",
+    "seller": "NAPA LABS, OOO",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/60/c7/c6/60c7c620-1a4c-1635-c72c-5b2aa60411d8/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+    "original": "Movix",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Ключ (Альфа-Банк)",
+    "app_id": 6746730236,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Альфа-Банк» · в публичном lookup сейчас пусто",
+    "original": "Альфа-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Корпоративный кабинет Бизнеса (Дом.ру бизнес)",
+    "app_id": 6759156206,
+    "bundle_id": "com.business.corpcabinet",
+    "version": "1.4.6",
+    "note": "клон «Дом.ру бизнес» · lookup живой (ru)",
+    "seller": "Andrei Zinskii",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a3/da/64/a3da6449-b8d7-3235-1bf4-3f6ee9e9d1a1/com.b2bdom.b2bdom-AppIcon-0-1x_U007emarketing-0-11-0-0-GLES2_U002c0-85-220-0.png/100x100bb.jpg",
+    "original": "Дом.ру бизнес",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Лукойл",
+    "app_id": 959900548,
+    "bundle_id": "",
+    "version": "4.11.0",
+    "note": "АЗС Лукойл · в публичном lookup сейчас пусто",
+    "original": "Лукойл",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Лёгко (Лента)",
+    "app_id": 6789156920,
+    "bundle_id": "com.timofeykozuylichev.legko",
+    "version": "1.0",
+    "note": "клон «Лента» · lookup живой (ru,kz)",
+    "seller": "Timofey Kozyulichev",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c3/6e/5b/c36e5ba9-ce19-95ef-21ff-af0fe8c21ff3/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "original": "Лента",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "О'КЕЙ Гипермаркеты и доставка (О'КЕЙ / Лента)",
+    "app_id": 1087812169,
+    "bundle_id": "ru.surf.okey",
+    "version": "4.36.1",
+    "note": "клон «О'КЕЙ / Лента» · lookup живой (tr,ru,us,kz)",
+    "seller": "O KEI, OOO",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/10/7b/10/107b1015-67e6-cbf6-9c84-4f9456671aec/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
+    "original": "О'КЕЙ / Лента",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Почта Mail.ru",
+    "app_id": 511310430,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Почта Mail.ru",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "ПроСкорость (Дом.РУ)",
+    "app_id": 6754636283,
+    "bundle_id": "kg.mkyp.speedmeasurementapp",
+    "version": "1.3.0",
+    "note": "клон «Дом.РУ» · lookup живой (ru)",
+    "seller": "MK YUZHNY PROGRESS, OSOO",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d4/f5/00/d4f500ba-f4f1-eb92-90b3-4043ba97a00c/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
+    "original": "Дом.РУ",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "РЖД",
+    "app_id": 1195015982,
+    "bundle_id": "",
+    "note": "РЖД (Пассажирам ЖД) · в публичном lookup сейчас пусто",
+    "original": "РЖД",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "РУбли (УБРиР)",
+    "app_id": 6754563452,
+    "bundle_id": "ru.coinsplit.m",
+    "version": "5.18.0",
+    "note": "клон «УБРиР» · lookup живой (tr,ru,us,kz)",
+    "seller": "Olesya Fedotova",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fd/b0/fa/fdb0fa25-f2cc-0e0a-f72a-12c8a248b214/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/100x100bb.jpg",
+    "original": "УБРиР",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Русский Стандарт Банк",
+    "app_id": 523105309,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Русский Стандарт Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "СберМобайл",
+    "app_id": 6760995523,
+    "bundle_id": "",
+    "version": "1.0.1",
+    "note": "Сбермобайл · в публичном lookup сейчас пусто",
+    "original": "СберМобайл",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "СБОЛ (Сбербанк Онлайн)",
+    "app_id": 1631810724,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "СБОЛ 2 (Сбербанк Онлайн)",
+    "app_id": 6443619924,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Семейный онлайн (Сбербанк Онлайн)",
+    "app_id": 6769745089,
+    "bundle_id": "",
+    "version": "17.6.1",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Сириус (ВТБ)",
+    "app_id": 6749962031,
+    "bundle_id": "",
+    "note": "клон «ВТБ» · в публичном lookup сейчас пусто",
+    "original": "ВТБ",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Т-Инвестиции",
+    "app_id": 6763549416,
+    "bundle_id": "",
+    "note": "в публичном lookup сейчас пусто",
+    "original": "Т-Инвестиции",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Т-Старт (Т-Банк)",
+    "app_id": 6476151601,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Т-Банк» · в публичном lookup сейчас пусто",
+    "original": "Т-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Тракторный Клуб (РСХБ Бизнес)",
+    "app_id": 6761844867,
+    "bundle_id": "com.agro.agriculturalApplication",
+    "version": "1.0.6",
+    "note": "клон «РСХБ Бизнес» · в публичном lookup сейчас пусто",
+    "original": "РСХБ Бизнес",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Умный Онлайн (Сбербанк Онлайн)",
+    "app_id": 6478108541,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Учёт Онлайн (Сбербанк Онлайн)",
+    "app_id": 6473541769,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Финансы онлайн (Сбербанк Онлайн)",
+    "app_id": 6749261529,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Сбербанк Онлайн» · в публичном lookup сейчас пусто",
+    "original": "Сбербанк Онлайн",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Холдер (Альфа-Банк)",
+    "app_id": 6764576497,
+    "bundle_id": "",
+    "version": "1.0.0",
+    "note": "клон «Альфа-Банк» · в публичном lookup сейчас пусто",
+    "original": "Альфа-Банк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Черника Онлайн (Сургутнефтегазбанк)",
+    "app_id": 6776650255,
+    "bundle_id": "BlueBR",
+    "version": "1.0",
+    "note": "клон «Сургутнефтегазбанк» · lookup живой (tr,ru,us,kz)",
+    "seller": "Bogdan Yarmonov",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8f/40/c7/8f40c7c3-deec-ba1b-fb8b-4aa8f2797389/AppIcon-0-1x_U007ephone-0-1-0-0-85-220-0.png/100x100bb.jpg",
+    "original": "Сургутнефтегазбанк",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Школа инвестора (Альфа Капитал)",
+    "app_id": 6767516632,
+    "bundle_id": "ru.ainvestorschool",
+    "version": "2.140.1",
+    "note": "клон «Альфа Капитал» · lookup живой (tr,ru,us,kz)",
+    "seller": "Peter Polak",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/11/a5/f8/11a5f87e-d173-edf8-7971-d000e12b3537/AppIcon-1x_U007epad-0-1-85-220-0.png/100x100bb.jpg",
+    "original": "Альфа Капитал",
+    "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Яндекс Музыка",
+    "app_id": 520797969,
+    "bundle_id": "ru.yandex.mobile.music",
+    "version": "8.08",
+    "note": "клон «Я.Музыка» · lookup живой (ru,kz)",
+    "seller": "DIRECT CURSUS COMPUTER SYSTEMS TRADING LLC",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/41/e0/b941e0a0-b7cc-6f20-1d42-f0fbbfd753cb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/100x100bb.jpg",
+    "original": "Я.Музыка",
+    "source": "apprestore-catalog 2026-09-09, test-set (телефон)"
+  },
+  {
+    "name": "Яндекс Пэй",
+    "app_id": 1634422317,
+    "bundle_id": "com.yandex.fintech.bank-app",
+    "version": "0.234.4",
+    "note": "есть на телефоне, в магазине lookup пустой · в публичном lookup сейчас пусто",
+    "original": "Яндекс Пэй",
+    "source": "apprestore-catalog 2026-09-09, test-set (телефон)"
+  },
+  {
+    "name": "Ярмарка Дома (Своё | Родное)",
+    "app_id": 6781311617,
+    "bundle_id": "com.housefair.app",
+    "version": "2.35.1",
+    "note": "клон «Своё | Родное» · lookup живой (tr,ru,us,kz)",
+    "seller": "Anton Mozloev",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/19/c4/2e/19c42ed1-4c1a-170b-1727-38be1cba7f3e/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/100x100bb.jpg",
+    "original": "Своё | Родное",
+    "source": "apprestore-catalog 2026-09-09"
+  }
+]

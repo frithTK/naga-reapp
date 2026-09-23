@@ -1,0 +1,8 @@
+{
+  "resultCount": 3,
+  "results": [
+    {"trackId": 389801252, "bundleId": "com.burbn.instagram", "trackName": "Instagram", "artworkUrl512": "https://example.com/ig.png", "fileSizeBytes": "603428864", "sellerName": "Instagram, Inc.", "currentVersionReleaseDate": "2026-09-01T00:00:00Z", "primaryGenreName": "Photo & Video", "version": "447.0.0"},
+    {"trackId": 310633997, "bundleId": "net.whatsapp.WhatsApp", "trackName": "WhatsApp Messenger", "artworkUrl100": "https://example.com/wa.png", "fileSizeBytes": "200000000", "sellerName": "WhatsApp Inc.", "version": "26.36.74"},
+    {"trackId": 284882215, "bundleId": "com.facebook.Facebook", "trackName": "Facebook", "artworkUrl60": "https://example.com/fb.png", "fileSizeBytes": "100"}
+  ]
+}

@@ -84,14 +84,24 @@ MZFinance. Токен магазина (`passwordToken`), которым про�
 
 Натурно на старой iOS не проверяется, пока нет устройства (см. `old-ios-device.md`).
 
-## 8.3 Range-чтение Info.plist
+## 8.3 Range-чтение Info.plist — закрыто
 
-CDN OS X-пакета отвечает 206 на Range — подход живой.
-Для IPA: `scripts/range-info-plist.py --file <ipa>` и `--url <cdn>`.
+См. `research/version-metadata-fields.md`. CDN отвечает 206, хвост архива
+читается, `MinimumOSVersion` извлекается. Префикс 2 МБ не работает.
 
-ZIP хранит центральный каталог в конце, поэтому «первые 2 МБ» часто **не** дают
-валидный ZipFile. Нужно либо искать локальные file header `PK\x03\x04` по имени
-`Info.plist`, либо забирать хвост архива вторым Range. Это и есть эксперимент.
+## redownloadProduct (2026-09-20)
+
+`ipatool-rs` 0.1.8 эндпоинт **не реализует** (поиск по исходникам — ноль
+упоминаний). Ручной прогон `scripts/store-probe.py`:
+
+- `MZFinance.woa/wa/redownloadProduct` → HTTP 404
+- bag URL `https://downloaddispatch.itunes.apple.com/r/redownload` → 200, но
+  «No Longer Available» / «developer has removed this app» на YouTube, VK и
+  Яндекс Музыке. `serverDrivenAuthForRedownloadEnabled=true` в bag.
+
+Сессии ipatool недостаточно. Fallback volumeStore → redownload в Phase 1
+требует либо GSA/anisette, либо чужой формат тела, которого мы ещё не сняли
+с трафика. До тех пор измеренная доступность — нижняя граница VPP-пути.
 
 ## 8.4 Запас по SAP
 

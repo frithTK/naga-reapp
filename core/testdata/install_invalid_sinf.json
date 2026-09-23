@@ -1,0 +1,1 @@
+{"time":"2026-09-20T17:20:38.510630562+03:00","level":"ERROR","msg":"failed writing","err":"failed installing: 'InvalidSinf' errorDescription:'The SINF provided for the bundle at /private/var/containers/Temp/Bundle/Application/5E8B2736-1C87-464E-A108-43EDE6B29C60/Avito.app is not valid so this application will not run.'"}
