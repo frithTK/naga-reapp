@@ -657,10 +657,13 @@ class AppState extends ChangeNotifier {
         notifyListeners();
         final wait = Completer<String>();
         _downloadWait = wait;
-        final started = await rpc.call('download.start', {
+        final params = <String, dynamic>{
           'app_id': app.appId,
           'version_id': version.externalVersionId,
-        }) as Map<String, dynamic>;
+        };
+        final expect = version.metaLabel.isNotEmpty ? version.metaLabel : version.versionString;
+        if (expect.isNotEmpty) params['expect_version'] = expect;
+        final started = await rpc.call('download.start', params) as Map<String, dynamic>;
         job!.jobId = started['job_id'] as String? ?? '';
         path = await wait.future.timeout(const Duration(minutes: 30));
         job!.path = path;

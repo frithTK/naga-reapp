@@ -9,6 +9,23 @@ import (
 	plist "howett.net/plist"
 )
 
+func TestExpectedShort(t *testing.T) {
+	path := writeIPA(t, xmlInfoPlist("com.naga.demo", "2.0", "2", "12.0"), false, false)
+	if err := ExpectedShort(path, "1.0"); err == nil {
+		t.Fatal("expected mismatch")
+	}
+	if err := ExpectedShort(path, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := ExpectedShort(path, "1.2"); err == nil {
+		t.Fatal("1.2 must not match 2.0")
+	}
+	path12 := writeIPA(t, xmlInfoPlist("com.naga.demo", "1.2.0", "3", "12.0"), false, false)
+	if err := ExpectedShort(path12, "1.2"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestInspectTinyIPA(t *testing.T) {
 	path := writeIPA(t, xmlInfoPlist("com.naga.demo", "1.0", "1", "12.0"), true, true)
 	info, err := Inspect(path)

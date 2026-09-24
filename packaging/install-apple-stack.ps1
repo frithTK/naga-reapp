@@ -17,7 +17,7 @@ if (-not $Amps) {
   $Dest = Join-Path $env:TEMP "naga-itunes-extract"
   if (Test-Path $Dest) { Remove-Item -Recurse -Force $Dest }
   New-Item -ItemType Directory -Path $Dest | Out-Null
-  $proc = Start-Process -FilePath $Setup -ArgumentList "/extract", $Dest -Wait -PassThru
+  $proc = Start-Process -FilePath $Setup -ArgumentList "/extract", $Dest -Wait -PassThru -WindowStyle Hidden
   if ($proc.ExitCode -ne 0) { throw "extract завершился с кодом $($proc.ExitCode)" }
   $msis = Get-ChildItem -Path $Dest -Recurse -Filter *.msi
   if (-not $msis) { throw "в установщике iTunes не нашлось MSI" }
@@ -34,7 +34,7 @@ if (-not $Amps) {
     if ($picked.FullName -notcontains $msi.FullName) { $picked += $msi }
   }
   foreach ($msi in $picked) {
-    $install = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait -PassThru
+    $install = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait -PassThru -WindowStyle Hidden
     if ($install.ExitCode -ne 0 -and $install.ExitCode -ne 3010) {
       throw "msiexec $($msi.Name) код $($install.ExitCode)"
     }

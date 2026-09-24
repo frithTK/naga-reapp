@@ -10,3 +10,5 @@ import (
 func applySetpgid(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 }
+
+func applyNoWindow(cmd *exec.Cmd) {}

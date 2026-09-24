@@ -30,6 +30,7 @@ class _AuthDialogState extends State<AuthDialog> {
   final _email = TextEditingController();
   final _digits = List.generate(6, (_) => TextEditingController());
   final _focus = List.generate(6, (_) => FocusNode());
+  bool _codeFocused = false;
 
   @override
   void initState() {
@@ -64,12 +65,25 @@ class _AuthDialogState extends State<AuthDialog> {
     if (ok && mounted) Navigator.of(context).pop();
   }
 
+  void _armCodeFocus(bool needs2FA) {
+    if (!needs2FA) {
+      _codeFocused = false;
+      return;
+    }
+    if (_codeFocused) return;
+    _codeFocused = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus[0].requestFocus();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
     return ListenableBuilder(
       listenable: s,
       builder: (context, _) {
+        _armCodeFocus(s.needs2FA);
         return Dialog(
           backgroundColor: Colors.transparent,
           child: NagaPanel(

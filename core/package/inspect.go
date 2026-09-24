@@ -21,6 +21,22 @@ type Info struct {
 	HasSinf           bool   `json:"has_sinf"`
 }
 
+func ExpectedShort(path, expect string) error {
+	expect = strings.TrimSpace(expect)
+	if expect == "" {
+		return nil
+	}
+	info, err := Inspect(path)
+	if err != nil {
+		return err
+	}
+	got := strings.TrimSpace(info.ShortVersion)
+	if got == "" || SameRelease(got, expect) {
+		return nil
+	}
+	return rerr.New(rerr.Internal, "скачалась другая сборка")
+}
+
 func Inspect(path string) (*Info, error) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {

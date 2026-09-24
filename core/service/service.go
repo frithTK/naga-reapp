@@ -279,8 +279,9 @@ func (s *Service) appPickCompat(ctx context.Context, params json.RawMessage) (an
 type dlParams struct {
 	AppID     int64  `json:"app_id"`
 	VersionID string `json:"version_id"`
-	OutDir    string `json:"out_dir"`
-	JobID     string `json:"job_id"`
+	OutDir         string `json:"out_dir"`
+	JobID          string `json:"job_id"`
+	ExpectVersion  string `json:"expect_version"`
 }
 
 func (s *Service) downloadStart(ctx context.Context, params json.RawMessage) (any, error) {
@@ -288,7 +289,7 @@ func (s *Service) downloadStart(ctx context.Context, params json.RawMessage) (an
 	if err != nil {
 		return nil, err
 	}
-	return s.Apple.DownloadStart(ctx, p.AppID, p.VersionID, p.OutDir)
+	return s.Apple.DownloadStart(ctx, p.AppID, p.VersionID, p.OutDir, p.ExpectVersion)
 }
 
 func (s *Service) downloadCancel(_ context.Context, params json.RawMessage) (any, error) {

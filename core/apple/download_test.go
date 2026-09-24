@@ -79,7 +79,7 @@ func TestResolveDownloadDirCyrillic(t *testing.T) {
 func TestDownloadStartCyrillicOutDir(t *testing.T) {
 	ascii := t.TempDir()
 	c := New("/bin/false", "", nil, rpc.NewSerial(time.Second), nil, env.Paths{IPADir: ascii})
-	st, err := c.DownloadStart(context.Background(), 1, "2", filepath.Join(os.TempDir(), "кириллица"))
+	st, err := c.DownloadStart(context.Background(), 1, "2", filepath.Join(os.TempDir(), "кириллица"), "")
 	if err != nil {
 		var e *rerr.E
 		if errors.As(err, &e) && e.Code == rerr.InvalidPath {

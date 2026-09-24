@@ -56,54 +56,23 @@ func pickCompat(versions []Version, meta versionMetaFn, deviceOS, beforeVersionI
 		return meta(vers[i].ExternalVersionID)
 	}
 
-	minOS, short, err := probe(latest)
-	if err != nil {
-		return PickResult{}, err
-	}
-	if !ipa.TooNew(minOS, deviceOS) {
-		return PickResult{VersionID: vers[latest].ExternalVersionID, MinimumOS: minOS, BundleShortVersion: short, Steps: steps}, nil
-	}
-
-	best := -1
-	var bestMin, bestShort string
-	lo, hi := 0, latest-1
-	for lo <= hi {
-		mid := (lo + hi) / 2
-		minOS, short, err = probe(mid)
+	for i := latest; i >= 0; i-- {
+		minOS, short, err := probe(i)
 		if err != nil {
 			return PickResult{}, err
 		}
-		if minOS == "" {
-			hi = mid - 1
+		if minOS == "" || ipa.TooNew(minOS, deviceOS) {
 			continue
 		}
-		if ipa.TooNew(minOS, deviceOS) {
-			hi = mid - 1
-			continue
-		}
-		best, bestMin, bestShort = mid, minOS, short
-		lo = mid + 1
+		return PickResult{
+			VersionID:          vers[i].ExternalVersionID,
+			MinimumOS:          minOS,
+			BundleShortVersion: short,
+			Steps:              steps,
+		}, nil
 	}
-	for best >= 0 && ipa.TooNew(bestMin, deviceOS) {
-		best--
-		if best < 0 {
-			break
-		}
-		bestMin, bestShort, err = probe(best)
-		if err != nil {
-			return PickResult{}, err
-		}
-	}
-	if best < 0 {
-		return PickResult{Steps: steps}, rerr.New(rerr.IncompatibleOS, "нет версии, которая встанет на этот iPhone").
-			WithHint("выберите более старую версию")
-	}
-	return PickResult{
-		VersionID:          vers[best].ExternalVersionID,
-		MinimumOS:          bestMin,
-		BundleShortVersion: bestShort,
-		Steps:              steps,
-	}, nil
+	return PickResult{Steps: steps}, rerr.New(rerr.IncompatibleOS, "нет версии, которая встанет на этот iPhone").
+		WithHint("выберите более старую версию")
 }
 
 func allNumericIDs(vers []Version) bool {

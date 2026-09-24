@@ -69,6 +69,36 @@ func TestPickCompatAllTooNew(t *testing.T) {
 	}
 }
 
+func TestPickCompatAllEmptyMinOS(t *testing.T) {
+	vers := []Version{
+		{ExternalVersionID: "1"},
+		{ExternalVersionID: "2", IsLatest: true},
+	}
+	_, err := pickCompat(vers, mapMeta(map[string]string{"1": "", "2": ""}), "17.0", "")
+	if err == nil {
+		t.Fatal("expected INCOMPATIBLE_OS")
+	}
+	if e, ok := err.(*rerr.E); !ok || e.Code != rerr.IncompatibleOS {
+		t.Fatalf("%v", err)
+	}
+}
+
+func TestPickCompatEmptyLatestUsesMiddle(t *testing.T) {
+	vers := []Version{
+		{ExternalVersionID: "10"},
+		{ExternalVersionID: "20"},
+		{ExternalVersionID: "30", IsLatest: true},
+	}
+	mins := map[string]string{"10": "12.0", "20": "15.0", "30": ""}
+	got, err := pickCompat(vers, mapMeta(mins), "17.0", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.VersionID != "20" {
+		t.Fatalf("%+v", got)
+	}
+}
+
 func TestPickCompatSortsNumeric(t *testing.T) {
 	vers := []Version{
 		{ExternalVersionID: "30", IsLatest: true},

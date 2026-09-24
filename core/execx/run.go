@@ -55,6 +55,14 @@ func Run(ctx context.Context, bin string, args []string, opts Options) Result {
 	if opts.Setpgid {
 		applySetpgid(cmd)
 	}
+	applyNoWindow(cmd)
+
+	stdin, err := os.Open(os.DevNull)
+	if err != nil {
+		return Result{Err: err, Code: -1}
+	}
+	defer stdin.Close()
+	cmd.Stdin = stdin
 
 	var stdout, stderr bytes.Buffer
 	if opts.OnStdout != nil {
@@ -74,7 +82,7 @@ func Run(ctx context.Context, bin string, args []string, opts Options) Result {
 	if opts.OnProcess != nil && cmd.Process != nil {
 		opts.OnProcess(cmd.Process)
 	}
-	err := cmd.Wait()
+	err = cmd.Wait()
 	res := Result{Stdout: stdout.String(), Stderr: stderr.String(), Err: err}
 	if cmd.ProcessState != nil {
 		res.Code = cmd.ProcessState.ExitCode()

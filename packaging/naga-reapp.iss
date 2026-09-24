@@ -12,6 +12,10 @@ AppVersion={#MyAppVersion}
 DefaultDirName={autopf}\Naga Reapp
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
+DisableWelcomePage=yes
+DisableDirPage=yes
+DisableReadyPage=yes
+DisableFinishedPage=yes
 OutputDir=..\dist
 OutputBaseFilename=NagaReappSetup
 Compression=lzma2
@@ -19,23 +23,63 @@ SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-UninstallDisplayIcon={app}\{#MyAppExe}
-WizardStyle=modern
-AlwaysRestart=yes
+SetupIconFile=..\app\windows\runner\resources\app_icon.ico
+UninstallDisplayIcon={app}\naga-reapp.ico
+WizardStyle=modern dynamic hidebevels
+WizardBackColor=#EEF3F7
+WizardImageFile=
+AlwaysRestart=no
+
+[Languages]
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Files]
 Source: "..\dist\naga-reapp-windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\app\windows\runner\resources\app_icon.ico"; DestDir: "{app}"; DestName: "naga-reapp.ico"; Flags: ignoreversion
+Source: "..\dist\naga-setup-ui.zip"; DestDir: "{tmp}"; DestName: "naga-setup-ui.zip"; Flags: dontcopy
+Source: "extract-setup-ui.ps1"; Flags: dontcopy
 Source: "..\vendor\windows-dist\iTunes64Setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 Source: "install-apple-stack.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall
 Source: "defender.ps1"; Flags: dontcopy
 
 [Icons]
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; IconFilename: "{app}\naga-reapp.ico"
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{tmp}\install-apple-stack.ps1"" ""{tmp}\iTunes64Setup.exe"""; StatusMsg: "Стек Apple USB"; Flags: waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{tmp}\install-apple-stack.ps1"" ""{tmp}\iTunes64Setup.exe"""; StatusMsg: "Стек Apple USB"; Flags: runhidden waituntilterminated
 
 [Code]
+function InitializeSetup(): Boolean;
+var
+  ResultCode: Integer;
+  Zip: String;
+  Dest: String;
+  SetupUi: String;
+begin
+  if WizardSilent then
+  begin
+    Result := True;
+    Exit;
+  end;
+  { UI lives in TEMP. Inno deletes its own tmp when this function returns False. }
+  ExtractTemporaryFile('naga-setup-ui.zip');
+  ExtractTemporaryFile('extract-setup-ui.ps1');
+  Zip := ExpandConstant('{tmp}\naga-setup-ui.zip');
+  Dest := ExpandConstant('{%TEMP}\naga-reapp-setup-ui');
+  SetupUi := Dest + '\naga-setup.exe';
+  Exec('powershell.exe',
+    '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\extract-setup-ui.ps1') + '" -Zip "' + Zip + '" -Dest "' + Dest + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if (ResultCode = 0) and FileExists(SetupUi) then
+  begin
+    Exec(SetupUi, '"' + ExpandConstant('{srcexe}') + '"', Dest, SW_SHOWNORMAL, ewNoWait, ResultCode);
+    Result := False;
+    Exit;
+  end;
+  MsgBox('Не удалось открыть окно установки Naga Reapp.', mbError, MB_OK);
+  Result := False;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
@@ -45,7 +89,7 @@ begin
     ForceDirectories(ExpandConstant('{app}'));
     ExtractTemporaryFile('defender.ps1');
     Exec('powershell.exe',
-      '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\defender.ps1') + '" add "' + ExpandConstant('{app}') + '"',
+      '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\defender.ps1') + '" add "' + ExpandConstant('{app}') + '"',
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
 end;
@@ -57,7 +101,7 @@ begin
   if CurUninstallStep = usUninstall then
   begin
     Exec('powershell.exe',
-      '-NoProfile -ExecutionPolicy Bypass -Command "try { Remove-MpPreference -ExclusionPath ''' + ExpandConstant('{app}') + ''' } catch {}"',
+      '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command "try { Remove-MpPreference -ExclusionPath ''' + ExpandConstant('{app}') + ''' } catch {}"',
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
 end;

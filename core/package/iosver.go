@@ -27,6 +27,12 @@ func Parse(s string) Triple {
 	return t
 }
 
+func SameRelease(a, b string) bool {
+	pa := Parse(a)
+	pb := Parse(b)
+	return !pa.Less(pb) && !pb.Less(pa)
+}
+
 func (a Triple) Less(b Triple) bool {
 	if a.Major != b.Major {
 		return a.Major < b.Major

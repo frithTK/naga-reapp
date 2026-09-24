@@ -3,7 +3,19 @@
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location (Join-Path $Root "app")
-flutter build windows --release
+
+flutter build windows --release --target lib/installer_main.dart
+if ($LASTEXITCODE -ne 0) { throw "installer flutter failed" }
+$Ui = Join-Path $Root "dist\naga-setup-ui"
+if (Test-Path $Ui) { Remove-Item -Recurse -Force $Ui }
+Copy-Item -Recurse -Force (Join-Path $Root "app\build\windows\x64\runner\Release") $Ui
+Move-Item -Force (Join-Path $Ui "naga-reapp.exe") (Join-Path $Ui "naga-setup.exe")
+$Zip = Join-Path $Root "dist\naga-setup-ui.zip"
+if (Test-Path $Zip) { Remove-Item -Force $Zip }
+Compress-Archive -Path (Join-Path $Ui "*") -DestinationPath $Zip -CompressionLevel Fastest
+
+flutter build windows --release --target lib/main.dart
+if ($LASTEXITCODE -ne 0) { throw "app flutter failed" }
 Set-Location $Root
 & (Join-Path $Root "scripts\assemble-windows.ps1")
 $Iscc = @(

@@ -31,6 +31,10 @@ func MapApple(out string, hint AppleHint) *E {
 			WithRaw(raw)
 	}
 
+	if hint.IsLogin && !hint.HadAuthCode && codeReadAborted(lower) {
+		return loginRejected(hint, raw)
+	}
+
 	if strings.Contains(lower, "password required in non-interactive") ||
 		strings.Contains(lower, "failed to read password") {
 		if hint.IsLogin {
@@ -132,6 +136,12 @@ func MapApple(out string, hint AppleHint) *E {
 
 	return New(AppleServiceChanged, "магазин ответил так, как ядро ещё не умеет разбирать").
 		WithRaw(raw)
+}
+
+func codeReadAborted(lower string) bool {
+	return strings.Contains(lower, "unexpected end of file") ||
+		strings.Contains(lower, "unexpected eof") ||
+		strings.Contains(lower, "failed to fill whole buffer")
 }
 
 func loginRejected(hint AppleHint, raw string) *E {

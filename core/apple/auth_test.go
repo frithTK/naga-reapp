@@ -42,6 +42,17 @@ func TestClassifyLoginBadCode(t *testing.T) {
 	}
 }
 
+func TestClassifyLoginCodeEOFIs2FA(t *testing.T) {
+	res := execx.Result{Stderr: testdata("code_eof.txt"), Code: 1}
+	got, err := classifyLogin(res, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.State != "needs_2fa" {
+		t.Fatalf("state %s", got.State)
+	}
+}
+
 func TestClassifyLoginOsError6Is2FA(t *testing.T) {
 	res := execx.Result{Stderr: testdata("os_error_6.txt"), Code: 1}
 	got, err := classifyLogin(res, false)

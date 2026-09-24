@@ -21,6 +21,7 @@ type downloadJob struct {
 	cmd     *os.Process
 	tmpPath string
 	dest    string
+	expect  string
 	paused  bool
 	done    chan struct{}
 }
@@ -37,7 +38,7 @@ type DownloadResult struct {
 	AppID    int64  `json:"app_id"`
 }
 
-func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, outDir string) (*DownloadStart, error) {
+func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, outDir, expectVersion string) (*DownloadStart, error) {
 	outDir = c.resolveDownloadDir(outDir)
 	if err := os.MkdirAll(outDir, 0o700); err != nil {
 		return nil, rerr.New(rerr.Internal, "не удалось создать каталог загрузки").WithRaw(err.Error())
@@ -60,7 +61,7 @@ func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, o
 	dest := destIPAPath(outDir, appID, versionID)
 	jobID := "dl-" + strconv.FormatInt(time.Now().UnixMilli(), 10)
 	ctx, cancel := context.WithCancel(parent)
-	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
+	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, expect: strings.TrimSpace(expectVersion), tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
 	c.mu.Lock()
 	c.downloads[jobID] = job
 	c.mu.Unlock()
@@ -104,6 +105,9 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 
 	// Reuse a complete IPA of this version_id. Fail tmp is left on disk for Range.
 	if existingValidIPA(dest) {
+		if !c.acceptIPA(job, dest, appID, versionID) {
+			return
+		}
 		c.finishDownload(job, dest, appID, versionID)
 		return
 	}
@@ -187,7 +191,24 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 	c.mu.Lock()
 	path := job.dest
 	c.mu.Unlock()
+	if !c.acceptIPA(job, path, appID, versionID) {
+		return
+	}
 	c.finishDownload(job, path, appID, versionID)
+}
+
+func (c *Client) acceptIPA(job *downloadJob, path string, appID int64, versionID string) bool {
+	err := ipa.ExpectedShort(path, job.expect)
+	if err == nil {
+		return true
+	}
+	_ = os.Remove(path)
+	mapped, ok := err.(*rerr.E)
+	if !ok {
+		mapped = rerr.New(rerr.InvalidPath, "это не пакет приложения")
+	}
+	c.failDownload(job, appID, versionID, mapped)
+	return false
 }
 
 func (c *Client) failDownload(job *downloadJob, appID int64, versionID string, mapped *rerr.E) {
