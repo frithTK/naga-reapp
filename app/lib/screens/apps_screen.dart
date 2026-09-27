@@ -24,6 +24,12 @@ class _AppsScreenState extends State<AppsScreen> {
   final _q = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    widget.state.loadPurchases();
+  }
+
+  @override
   void dispose() {
     _q.dispose();
     super.dispose();
@@ -102,6 +108,10 @@ class _AppsScreenState extends State<AppsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Приложения', style: Theme.of(context).textTheme.headlineSmall),
+          if (s.purchasesNote.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(s.purchasesNote, style: const TextStyle(color: NagaColors.muted)),
+          ],
           const SizedBox(height: 16),
           TextField(
             controller: _q,

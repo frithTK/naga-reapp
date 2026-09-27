@@ -133,6 +133,8 @@ class CatalogApp {
     this.seller = '',
     this.original = '',
     this.installed = false,
+    this.price = 0,
+    this.priceKnown = false,
   });
 
   final String name;
@@ -146,6 +148,8 @@ class CatalogApp {
   final String seller;
   final String original;
   final bool installed;
+  final double price;
+  final bool priceKnown;
 
   factory CatalogApp.fromJson(Map<String, dynamic> j) => CatalogApp(
         name: j['name'] as String? ?? '',
@@ -158,6 +162,8 @@ class CatalogApp {
         sizeBytes: (j['size_bytes'] as num?)?.toInt() ?? 0,
         seller: j['seller'] as String? ?? '',
         original: j['original'] as String? ?? '',
+        price: (j['price'] as num?)?.toDouble() ?? 0,
+        priceKnown: j['price_known'] as bool? ?? false,
       );
 
   CatalogApp copyWith({String? iconPath, String? version, bool? installed, int? appId, String? name}) => CatalogApp(
@@ -172,6 +178,8 @@ class CatalogApp {
         seller: seller,
         original: original,
         installed: installed ?? this.installed,
+        price: price,
+        priceKnown: priceKnown,
       );
 }
 
@@ -184,6 +192,8 @@ class AppHit {
     this.artworkUrl,
     this.sizeBytes = 0,
     this.seller = '',
+    this.price = 0,
+    this.priceKnown = false,
   });
 
   final String name;
@@ -193,6 +203,8 @@ class AppHit {
   final String? artworkUrl;
   final int sizeBytes;
   final String seller;
+  final double price;
+  final bool priceKnown;
 
   CatalogApp toCatalog() => CatalogApp(
         name: name,
@@ -202,6 +214,8 @@ class AppHit {
         artworkUrl: artworkUrl,
         sizeBytes: sizeBytes,
         seller: seller,
+        price: price,
+        priceKnown: priceKnown,
       );
 
   factory AppHit.fromJson(Map<String, dynamic> j) => AppHit(
@@ -212,6 +226,8 @@ class AppHit {
         artworkUrl: j['artwork_url'] as String?,
         sizeBytes: (j['size_bytes'] as num?)?.toInt() ?? 0,
         seller: j['seller'] as String? ?? '',
+        price: (j['price'] as num?)?.toDouble() ?? 0,
+        priceKnown: j['price_known'] as bool? ?? false,
       );
 }
 
@@ -225,6 +241,7 @@ class AppVersion {
     this.releaseDate = '',
     this.minimumOs = '',
     this.metaLoaded = false,
+    this.fitReason = '',
   });
 
   final int index;
@@ -235,6 +252,7 @@ class AppVersion {
   String releaseDate;
   String minimumOs;
   bool metaLoaded;
+  String fitReason;
 
   factory AppVersion.fromJson(Map<String, dynamic> j) => AppVersion(
         index: (j['index'] as num?)?.toInt() ?? 0,
@@ -256,6 +274,7 @@ class DownloadItem {
     this.versionId = '',
     this.name = '',
     this.iconPath,
+    this.email = '',
   });
 
   final String path;
@@ -268,6 +287,7 @@ class DownloadItem {
   final String versionId;
   final String name;
   final String? iconPath;
+  final String email;
 
   String get title => name.isNotEmpty ? name : (bundleId.isNotEmpty ? bundleId : fileName);
 
@@ -282,6 +302,7 @@ class DownloadItem {
         versionId: j['version_id'] as String? ?? '',
         name: j['name'] as String? ?? '',
         iconPath: j['icon_path'] as String?,
+        email: j['email'] as String? ?? '',
       );
 }
 
@@ -322,6 +343,7 @@ class InstallJob {
   bool cancelling = false;
   bool paused = false;
   bool updating = false;
+  bool interrupted = false;
 }
 
 class RpcErrorRef {

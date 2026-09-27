@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -13,12 +14,16 @@ import (
 )
 
 type Info struct {
-	BundleID          string `json:"bundle_id"`
-	ShortVersion      string `json:"bundle_short_version"`
-	BundleVersion     string `json:"bundle_version"`
-	MinimumOS         string `json:"minimum_os_version"`
-	HasITunesMetadata bool   `json:"has_itunes_metadata"`
-	HasSinf           bool   `json:"has_sinf"`
+	BundleID             string   `json:"bundle_id"`
+	DisplayName          string   `json:"display_name,omitempty"`
+	ShortVersion         string   `json:"bundle_short_version"`
+	BundleVersion        string   `json:"bundle_version"`
+	MinimumOS            string   `json:"minimum_os_version"`
+	DeviceFamilies       []string `json:"device_families,omitempty"`
+	RequiredCapabilities []string `json:"required_capabilities,omitempty"`
+	Size                 int64    `json:"size,omitempty"`
+	HasITunesMetadata    bool     `json:"has_itunes_metadata"`
+	HasSinf              bool     `json:"has_sinf"`
 }
 
 func ExpectedShort(path, expect string) error {
@@ -75,6 +80,9 @@ func Inspect(path string) (*Info, error) {
 	if err := decodeInfoPlist(raw, out); err != nil {
 		return nil, err
 	}
+	if st, err := os.Stat(path); err == nil {
+		out.Size = st.Size()
+	}
 	return out, nil
 }
 
@@ -96,10 +104,95 @@ func decodeInfoPlist(raw []byte, out *Info) error {
 		}
 	}
 	out.BundleID = strVal(m, "CFBundleIdentifier")
+	out.DisplayName = strVal(m, "CFBundleDisplayName")
+	if out.DisplayName == "" {
+		out.DisplayName = strVal(m, "CFBundleName")
+	}
 	out.ShortVersion = strVal(m, "CFBundleShortVersionString")
 	out.BundleVersion = strVal(m, "CFBundleVersion")
 	out.MinimumOS = strVal(m, "MinimumOSVersion")
+	out.DeviceFamilies = deviceFamilies(m["UIDeviceFamily"])
+	out.RequiredCapabilities = requiredCaps(m["UIRequiredDeviceCapabilities"])
 	return nil
+}
+
+func deviceFamilies(v any) []string {
+	var nums []any
+	switch t := v.(type) {
+	case nil:
+		return nil
+	case []any:
+		nums = t
+	default:
+		nums = []any{t}
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, n := range nums {
+		name := ""
+		switch x := n.(type) {
+		case uint64:
+			name = familyNum(int(x))
+		case int64:
+			name = familyNum(int(x))
+		case int:
+			name = familyNum(x)
+		case float64:
+			name = familyNum(int(x))
+		case string:
+			name = familyNum(atoi(x))
+		}
+		if name != "" && !seen[name] {
+			seen[name] = true
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+func familyNum(n int) string {
+	switch n {
+	case 1:
+		return "iphone"
+	case 2:
+		return "ipad"
+	default:
+		return ""
+	}
+}
+
+func atoi(s string) int {
+	n := 0
+	for _, r := range strings.TrimSpace(s) {
+		if r < '0' || r > '9' {
+			return 0
+		}
+		n = n*10 + int(r-'0')
+	}
+	return n
+}
+
+func requiredCaps(v any) []string {
+	switch t := v.(type) {
+	case []any:
+		var out []string
+		for _, item := range t {
+			if s, ok := item.(string); ok && s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+	case map[string]any:
+		var out []string
+		for k, val := range t {
+			if on, ok := val.(bool); ok && on && k != "" {
+				out = append(out, k)
+			}
+		}
+		return out
+	default:
+		return nil
+	}
 }
 
 func strVal(m map[string]any, key string) string {

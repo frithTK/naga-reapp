@@ -185,13 +185,51 @@ class _AccountPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: PopupMenuButton<String>(
         onSelected: (v) async {
-          if (v == 'probe') await state.probeAccount();
-          if (v == 'out') await state.logout();
+          if (v == 'probe') {
+            await state.probeAccount();
+            return;
+          }
+          if (v == 'out') {
+            await state.logout();
+            return;
+          }
+          if (v == 'other') {
+            state.emailDraft = '';
+            showAuthDialog(context, state);
+            return;
+          }
+          if (v.startsWith('mail:')) {
+            final email = v.substring(5);
+            if (email.toLowerCase() == a.email.trim().toLowerCase()) return;
+            state.emailDraft = email;
+            showAuthDialog(context, state);
+          }
         },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'probe', child: Text('Проверить связь с Apple')),
-          PopupMenuItem(value: 'out', child: Text('Выйти')),
-        ],
+        itemBuilder: (_) {
+          final seen = <String>{};
+          final mails = <String>[];
+          void add(String raw) {
+            final email = raw.trim();
+            if (email.isEmpty) return;
+            final key = email.toLowerCase();
+            if (!seen.add(key)) return;
+            mails.add(email);
+          }
+          add(a.email);
+          for (final email in state.emails) {
+            add(email);
+          }
+          return [
+            for (final email in mails)
+              PopupMenuItem(
+                value: 'mail:$email',
+                child: Text(email.toLowerCase() == a.email.trim().toLowerCase() ? '$email · текущая' : email),
+              ),
+            const PopupMenuItem(value: 'other', child: Text('Другая почта')),
+            const PopupMenuItem(value: 'probe', child: Text('Проверить связь с Apple')),
+            const PopupMenuItem(value: 'out', child: Text('Выйти')),
+          ];
+        },
         child: NagaPanel(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Column(
@@ -202,6 +240,8 @@ class _AccountPill extends StatelessWidget {
                 a.country.isEmpty ? 'витрина неизвестна' : 'витрина ${a.country}',
                 style: const TextStyle(fontSize: 12, color: NagaColors.muted),
               ),
+              if (state.probeLine.isNotEmpty)
+                Text(state.probeLine, style: const TextStyle(fontSize: 12, color: NagaColors.muted)),
             ],
           ),
         ),

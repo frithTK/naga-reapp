@@ -116,6 +116,10 @@ func MapApple(out string, hint AppleHint) *E {
 		return loginRejected(hint, raw)
 	}
 
+	if ft != "5002" && ft != "9610" && (strings.Contains(lower, "403 forbidden") || strings.Contains(lower, "status code: 403") || strings.Contains(lower, "http 403")) {
+		return New(StoreForbidden, "магазин ответил 403").WithRaw(raw)
+	}
+
 	if strings.Contains(msg, "BadLogin") || strings.Contains(msg, "MZFinance.BadLogin") ||
 		strings.Contains(lower, "login rejected") || strings.Contains(lower, "authcoderequired") ||
 		strings.Contains(lower, "two-factor") {

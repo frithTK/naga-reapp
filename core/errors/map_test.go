@@ -127,3 +127,14 @@ func TestEJSONUsesWireKeys(t *testing.T) {
 		t.Fatalf("want message, got %s", s)
 	}
 }
+
+func TestMapApple403IsNot5002(t *testing.T) {
+	got := rerr.MapApple("unexpected status code: 403", rerr.AppleHint{})
+	if got.Code != rerr.StoreForbidden {
+		t.Fatalf("403: %s", got.Code)
+	}
+	owned := rerr.MapApple("failureType = 9610", rerr.AppleHint{})
+	if owned.Code != rerr.AppNotOwned {
+		t.Fatalf("9610: %s", owned.Code)
+	}
+}

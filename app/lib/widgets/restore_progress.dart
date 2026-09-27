@@ -123,6 +123,32 @@ class RestoreProgress extends StatelessWidget {
   }
 
   Widget _fail(BuildContext context, InstallJob job) {
+    if (job.interrupted) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(job.app.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          const SizedBox(height: 8),
+          const Text('оборвалось'),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                NagaButton(
+                  label: 'Отменить',
+                  kind: NagaButtonKind.ghost,
+                  onPressed: state.cancelDownload,
+                ),
+                NagaButton(label: 'Продолжить', onPressed: state.retryJob),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     final err = job.error;
     final code = err?.code ?? 'INTERNAL';
     final notPurchased = code == 'APP_NOT_OWNED';

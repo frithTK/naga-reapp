@@ -1,9 +1,12 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../core/models.dart';
 import '../theme.dart';
 import '../widgets/app_icon.dart';
+import '../widgets/confirm_line.dart';
+import '../widgets/version_dialog.dart';
 import '../widgets/naga_button.dart';
 import '../widgets/naga_mascot.dart';
 import '../widgets/naga_panel.dart';
@@ -25,6 +28,17 @@ class DownloadsScreen extends StatelessWidget {
             children: [
               Text('Загрузки', style: Theme.of(context).textTheme.headlineSmall),
               const Spacer(),
+              NagaButton(
+                label: 'Открыть IPA',
+                kind: NagaButtonKind.ghost,
+                onPressed: () async {
+                  const group = XTypeGroup(label: 'IPA', extensions: ['ipa']);
+                  final file = await openFile(acceptedTypeGroups: [group]);
+                  if (file == null) return;
+                  await s.importIpa(file.path);
+                },
+              ),
+              const SizedBox(width: 8),
               if (s.core.ipaDir.isNotEmpty)
                 NagaButton(
                   label: 'Открыть папку',
@@ -82,7 +96,14 @@ class DownloadsScreen extends StatelessWidget {
                             ),
                             NagaButton(
                               label: 'Установить',
-                              onPressed: s.active == null ? null : () => s.restoreFromLibrary(item),
+                              onPressed: s.active == null
+                                ? null
+                                : () async {
+                                    final foreign = await s.restoreFromLibrary(item, confirm: (m) => confirmLine(context, m));
+                                    if (foreign != null && context.mounted) {
+                                      await showVersionDialog(context, s, foreign);
+                                    }
+                                  },
                             ),
                             const SizedBox(width: 8),
                             IconButton(

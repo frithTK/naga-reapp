@@ -9,7 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"restore/core/env"
 	rerr "restore/core/errors"
+	ipa "restore/core/package"
 )
 
 type Item struct {
@@ -23,6 +25,7 @@ type Item struct {
 	VersionID string `json:"version_id,omitempty"`
 	Name      string `json:"name,omitempty"`
 	IconPath  string `json:"icon_path,omitempty"`
+	Email     string `json:"email,omitempty"`
 }
 
 type Sidecar struct {
@@ -32,6 +35,7 @@ type Sidecar struct {
 	Name      string `json:"name,omitempty"`
 	Version   string `json:"version,omitempty"`
 	SavedAt   string `json:"saved_at,omitempty"`
+	Email     string `json:"email,omitempty"`
 }
 
 func List(dir string) ([]Item, error) {
@@ -76,6 +80,7 @@ func List(dir string) ([]Item, error) {
 			if sc.Version != "" {
 				item.Version = sc.Version
 			}
+			item.Email = sc.Email
 		}
 		out = append(out, item)
 	}
@@ -102,6 +107,133 @@ func Remove(dir, path string) error {
 	}
 	_ = os.Remove(abs + ".json")
 	return nil
+}
+
+type ImportResult struct {
+	Path     string `json:"path"`
+	Name     string `json:"name"`
+	Version  string `json:"version"`
+	BundleID string `json:"bundle_id"`
+	HasSinf  bool   `json:"has_sinf"`
+}
+
+// AllowInstall reports whether a library IPA may be sent to the phone.
+// An empty saved email is a local import. A saved email with no current session is refused.
+func AllowInstall(saved, current string) bool {
+	saved = strings.TrimSpace(saved)
+	current = strings.TrimSpace(current)
+	if saved == "" {
+		return true
+	}
+	if current == "" {
+		return false
+	}
+	return strings.EqualFold(saved, current)
+}
+
+func Import(dir, src string) (ImportResult, error) {
+	if dir == "" || src == "" {
+		return ImportResult{}, rerr.New(rerr.InvalidPath, "не указан пакет")
+	}
+	st, err := os.Stat(src)
+	if err != nil || st.IsDir() {
+		return ImportResult{}, rerr.New(rerr.InvalidPath, "это не пакет приложения")
+	}
+	info, err := ipa.Inspect(src)
+	if err != nil {
+		return ImportResult{}, err
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ImportResult{}, rerr.New(rerr.Internal, "не удалось создать каталог пакетов").WithRaw(err.Error())
+	}
+	name := importFileName(info)
+	dest := filepath.Join(dir, name)
+	if _, err := os.Stat(dest); err == nil {
+		return ImportResult{}, rerr.New(rerr.InvalidPath, "такой пакет уже в библиотеке")
+	}
+	if err := copyFile(src, dest); err != nil {
+		_ = os.Remove(dest)
+		return ImportResult{}, err
+	}
+	display := info.DisplayName
+	if display == "" {
+		display = info.BundleID
+	}
+	WriteSidecar(dest, Sidecar{
+		BundleID: info.BundleID,
+		Name:     display,
+		Version:  info.ShortVersion,
+	})
+	return ImportResult{
+		Path:     dest,
+		Name:     display,
+		Version:  info.ShortVersion,
+		BundleID: info.BundleID,
+		HasSinf:  info.HasSinf,
+	}, nil
+}
+
+func importFileName(info *ipa.Info) string {
+	bundle := info.BundleID
+	if bundle == "" || env.HasNonASCII(bundle) {
+		bundle = "import"
+	}
+	ver := info.ShortVersion
+	if ver == "" || env.HasNonASCII(ver) {
+		ver = "0"
+	}
+	return sanitizeFilePart(bundle) + "_" + sanitizeFilePart(ver) + ".ipa"
+}
+
+func sanitizeFilePart(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch r {
+		case '/', '\\', ':', '*', '?', '"', '<', '>', '|':
+			return '_'
+		default:
+			return r
+		}
+	}, s)
+}
+
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return rerr.New(rerr.InvalidPath, "это не пакет приложения").WithRaw(err.Error())
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return rerr.New(rerr.Internal, "не удалось скопировать пакет").WithRaw(err.Error())
+	}
+	_, copyErr := io.Copy(out, in)
+	closeErr := out.Close()
+	if copyErr != nil || closeErr != nil {
+		_ = os.Remove(dst)
+		if copyErr != nil {
+			return copyErr
+		}
+		return closeErr
+	}
+	return nil
+}
+
+func InspectCopy(path string) (ImportResult, error) {
+	info, err := ipa.Inspect(path)
+	if err != nil {
+		return ImportResult{}, err
+	}
+	display := info.DisplayName
+	if display == "" {
+		display = info.BundleID
+	}
+	return ImportResult{
+		Path:     path,
+		Name:     display,
+		Version:  info.ShortVersion,
+		BundleID: info.BundleID,
+		HasSinf:  info.HasSinf,
+	}, nil
 }
 
 func WriteSidecar(ipaPath string, sc Sidecar) {

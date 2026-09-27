@@ -16,6 +16,7 @@ vendor/windows-dist/*.exe
 vendor/windows-dist/*.msix*
 vendor/windows-dist/*.appx*
 *.ipa
+*.ipa.tmp
 *.pkg
 sap-cache/
 unicorn-cache/

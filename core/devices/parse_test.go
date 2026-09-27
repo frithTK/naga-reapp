@@ -39,6 +39,23 @@ func TestParseListUdidPascalCase(t *testing.T) {
 	}
 }
 
+func TestParseInfoFamily(t *testing.T) {
+	info, err := parseInfo(`{"DeviceClass":"iPhone","ProductType":"iPad14,1","ProductVersion":"17.0"}`, "u")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Family != "iphone" {
+		t.Fatalf("family %q", info.Family)
+	}
+	bare, err := parseInfo(`{"ProductType":"iPhone15,4","ProductVersion":"27.0"}`, "u")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bare.Family != "" {
+		t.Fatalf("product type must not imply family, got %q", bare.Family)
+	}
+}
+
 func TestParseBatteryPascalCase(t *testing.T) {
 	info := &Info{}
 	parseBattery(`{"BatteryCurrentCapacity":77,"BatteryIsCharging":true}`, info)

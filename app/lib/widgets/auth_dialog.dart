@@ -172,6 +172,28 @@ class _AuthDialogState extends State<AuthDialog> {
             onChanged: s.setUseSlotPassword,
           ),
         ],
+        if (s.emails.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final email in s.emails)
+                NagaButton(
+                  label: email,
+                  kind: NagaButtonKind.ghost,
+                  onPressed: () {
+                    _email.text = email;
+                    _password.clear();
+                    for (final digit in _digits) {
+                      digit.clear();
+                    }
+                    s.emailDraft = email;
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         TextField(
           controller: _email,
           decoration: const InputDecoration(labelText: 'Почта Apple ID'),

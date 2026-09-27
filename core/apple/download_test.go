@@ -1,8 +1,10 @@
 package apple
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,6 +15,81 @@ import (
 	rerr "restore/core/errors"
 	"restore/core/rpc"
 )
+
+func TestParseSearchPriceKnown(t *testing.T) {
+	free := parseSearch(`[{"id":1,"price":0,"bundleId":"a.free"}]`)
+	if len(free) != 1 || !free[0].PriceKnown || free[0].Price != 0 {
+		t.Fatalf("free %+v", free)
+	}
+	missing := parseSearch(`[{"id":2,"bundleId":"a.gone"}]`)
+	if len(missing) != 1 || missing[0].PriceKnown || missing[0].Price != 0 {
+		t.Fatalf("missing %+v", missing)
+	}
+	paid := parseSearch(`[{"id":3,"price":4.99}]`)
+	if len(paid) != 1 || !paid[0].PriceKnown || paid[0].Price != 4.99 {
+		t.Fatalf("paid %+v", paid)
+	}
+}
+
+func TestClaimLicenseRefusesPaidAndUnknown(t *testing.T) {
+	c := New("/bin/false", "x", nil, rpc.NewSerial(time.Second), nil, env.Paths{})
+	ctx := context.Background()
+	for _, tc := range []struct {
+		known  bool
+		price  float64
+		bundle string
+	}{
+		{true, 4.99, "a.paid"},
+		{false, 0, "a.unknown"},
+		{true, 0, ""},
+	} {
+		err := c.ClaimLicense(ctx, 1, tc.bundle, tc.known, tc.price)
+		if err == nil || !strings.Contains(err.Error(), "нужна прежняя покупка") {
+			t.Fatalf("%+v %v", tc, err)
+		}
+	}
+}
+
+func TestClaimLicensePurchaseArgs(t *testing.T) {
+	dir := t.TempDir()
+	logPath := filepath.Join(dir, "args.log")
+	bin := writeTool(t, "#!/bin/sh\necho \"$@\" >> "+logPath+"\nexit 0\n")
+	c := New(bin, "x", nil, rpc.NewSerial(time.Second), nil, env.Paths{})
+	if err := c.ClaimLicense(context.Background(), 9, "com.naga.free", true, 0); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(logPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := string(b)
+	if !strings.Contains(line, "purchase") || !strings.Contains(line, "--bundle-identifier") || !strings.Contains(line, "com.naga.free") {
+		t.Fatalf("args %s", line)
+	}
+	if strings.Contains(line, "download") || strings.Contains(line, "--purchase") {
+		t.Fatalf("must not download %s", line)
+	}
+}
+
+func TestClaimLicenseAlreadyOwned(t *testing.T) {
+	bin := writeTool(t, "#!/bin/sh\necho 'license already exists' >&2\nexit 1\n")
+	c := New(bin, "x", nil, rpc.NewSerial(time.Second), nil, env.Paths{})
+	if err := c.ClaimLicense(context.Background(), 9, "com.naga.free", true, 0); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestClaimLicense5002IsNotOwned(t *testing.T) {
+	bin := writeTool(t, "#!/bin/sh\necho 'failureType 5002 license already exists' >&2\nexit 1\n")
+	c := New(bin, "x", nil, rpc.NewSerial(time.Second), nil, env.Paths{})
+	err := c.ClaimLicense(context.Background(), 9, "com.naga.free", true, 0)
+	if err == nil {
+		t.Fatal("5002 must stay an error")
+	}
+	if strings.Contains(strings.ToLower(err.Error()), "license already exists") {
+		t.Fatal(err)
+	}
+}
 
 func TestDestIPAPathIsFileInsideDir(t *testing.T) {
 	out := "/home/frith/.local/state/naga-restore/ipa"
@@ -103,4 +180,128 @@ func TestDownloadStartCyrillicOutDir(t *testing.T) {
 		t.Fatalf("dest %s not under %s", dest, ascii)
 	}
 	_ = c.DownloadCancel(st.JobID)
+}
+
+func writeTool(t *testing.T, body string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "tool.sh")
+	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func waitFile(t *testing.T, path string) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if st, err := os.Stat(path); err == nil && st.Size() > 0 {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("missing %s", path)
+}
+
+func TestPauseKeepsTmp(t *testing.T) {
+	dir := t.TempDir()
+	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
+	c := New(bin, "x", nil, rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
+	st, err := c.DownloadStart(context.Background(), 9, "8", dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmp := tmpIPAPath(destIPAPath(dir, 9, "8"))
+	waitFile(t, tmp)
+	if err := c.DownloadPause(st.JobID); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(tmp)
+	if err != nil || string(b) != "aaaa" {
+		t.Fatalf("tmp %q %v", b, err)
+	}
+	n := 0
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		if strings.Contains(e.Name(), "9_8") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("files %d", n)
+	}
+	_ = c.DownloadCancel(st.JobID)
+}
+
+func TestCancelKeepsFinishedIPA(t *testing.T) {
+	dir := t.TempDir()
+	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
+	c := New(bin, "x", nil, rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
+	st, err := c.DownloadStart(context.Background(), 9, "8", dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dest := destIPAPath(dir, 9, "8")
+	tmp := tmpIPAPath(dest)
+	waitFile(t, tmp)
+	if err := os.WriteFile(dest, []byte("finished-ipa"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.DownloadCancel(st.JobID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(tmp); !os.IsNotExist(err) {
+		t.Fatal("tmp left")
+	}
+	b, err := os.ReadFile(dest)
+	if err != nil || string(b) != "finished-ipa" {
+		t.Fatalf("ipa %q %v", b, err)
+	}
+}
+
+func TestRetryUsesSameOutput(t *testing.T) {
+	dir := t.TempDir()
+	logPath := filepath.Join(dir, "args.log")
+	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\necho \"$@\" >> "+logPath+"\nexit 1\n")
+	var buf bytes.Buffer
+	c := New(bin, "x", slog.New(slog.NewTextHandler(&buf, nil)), rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
+	if _, err := c.DownloadStart(context.Background(), 9, "8", dir, ""); err != nil {
+		t.Fatal(err)
+	}
+	want := destIPAPath(dir, 9, "8")
+	deadline := time.Now().Add(4 * time.Second)
+	var lines []string
+	for time.Now().Before(deadline) {
+		b, _ := os.ReadFile(logPath)
+		lines = strings.FieldsFunc(string(b), func(r rune) bool { return r == '\n' })
+		if strings.Contains(buf.String(), "качаем заново") && len(lines) >= 2 {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !strings.Contains(buf.String(), "качаем заново") {
+		t.Fatalf("log %s", buf.String())
+	}
+	if len(lines) < 2 {
+		t.Fatalf("attempts %d", len(lines))
+	}
+	for _, line := range lines {
+		out := argValue(line, "-o")
+		if out != want {
+			t.Fatalf("output %s", out)
+		}
+		if strings.HasSuffix(out, ".ipa.tmp") {
+			t.Fatal("tmp passed as -o")
+		}
+	}
+}
+
+func argValue(line, name string) string {
+	parts := strings.Fields(line)
+	for i, p := range parts {
+		if p == name && i+1 < len(parts) {
+			return parts[i+1]
+		}
+	}
+	return ""
 }

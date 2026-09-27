@@ -152,6 +152,8 @@ Options:
       --keychain-passphrase <KEYCHAIN_PASSPHRASE>  
   -h, --help                                       Print help
 
+Флага --sms и другого явного имени для SMS нет. Кнопки «Прислать SMS» в окне нет.
+
 ===== ipatool auth info --help =====
 Usage: ipatool auth info [OPTIONS]
 

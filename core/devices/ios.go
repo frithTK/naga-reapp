@@ -37,6 +37,7 @@ type Info struct {
 	BatteryCharging   *bool  `json:"battery_charging,omitempty"`
 	DiskTotal         *int64 `json:"disk_total,omitempty"`
 	DiskFree          *int64 `json:"disk_free,omitempty"`
+	Family            string `json:"family,omitempty"`
 }
 
 type App struct {
@@ -185,6 +186,9 @@ func parseInfo(stdout, udid string) (*Info, error) {
 		d.UDID = udid
 	}
 	info := &Info{Device: d}
+	if className, ok := strVal(m, "DeviceClass", "deviceClass"); ok {
+		info.Family = familyFromClass(className)
+	}
 	info.ActivationState, _ = strVal(m, "ActivationState")
 	if v, ok := m["PasswordProtected"]; ok {
 		switch t := v.(type) {
@@ -231,6 +235,17 @@ func parseApps(stdout string) []App {
 		out = append(out, a)
 	}
 	return out
+}
+
+func familyFromClass(s string) string {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "iphone":
+		return "iphone"
+	case "ipad":
+		return "ipad"
+	default:
+		return ""
+	}
 }
 
 func deviceFromMap(m map[string]any) Device {

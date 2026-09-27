@@ -16,14 +16,16 @@ import (
 )
 
 type downloadJob struct {
-	id      string
-	cancel  context.CancelFunc
-	cmd     *os.Process
-	tmpPath string
-	dest    string
-	expect  string
-	paused  bool
-	done    chan struct{}
+	id           string
+	cancel       context.CancelFunc
+	cmd          *os.Process
+	tmpPath      string
+	dest         string
+	expect       string
+	accountEmail string
+	paused       bool
+	done         chan struct{}
+	interrupted  bool
 }
 
 type DownloadStart struct {
@@ -38,6 +40,27 @@ type DownloadResult struct {
 	AppID    int64  `json:"app_id"`
 }
 
+// ClaimLicense takes a free app's license without downloading a build.
+// A missing price is not free. A paid app is refused before any store command.
+func (c *Client) ClaimLicense(ctx context.Context, appID int64, bundleID string, priceKnown bool, price float64) error {
+	if !priceKnown || price != 0 || strings.TrimSpace(bundleID) == "" {
+		return rerr.New(rerr.AppNotOwned, "нужна прежняя покупка")
+	}
+	res := c.storeRun(ctx, false, 2*time.Minute, "purchase", "--bundle-identifier", bundleID)
+	if res.Code == 0 || alreadyLicensed(res.Combined()) {
+		return nil
+	}
+	return rerr.MapApple(res.Combined(), rerr.AppleHint{})
+}
+
+func alreadyLicensed(out string) bool {
+	lower := strings.ToLower(out)
+	if strings.Contains(lower, "5002") {
+		return false
+	}
+	return strings.Contains(lower, "license already exists")
+}
+
 func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, outDir, expectVersion string) (*DownloadStart, error) {
 	outDir = c.resolveDownloadDir(outDir)
 	if err := os.MkdirAll(outDir, 0o700); err != nil {
@@ -47,21 +70,32 @@ func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, o
 		return nil, err
 	}
 
+	accountEmail := ""
+	if acc, err := c.Status(parent); err == nil && acc != nil {
+		accountEmail = strings.TrimSpace(acc.Email)
+	}
+
 	c.DownloadMu.Lock()
 	c.mu.Lock()
-	for _, j := range c.downloads {
-		if j != nil {
-			c.mu.Unlock()
-			c.DownloadMu.Unlock()
-			return nil, rerr.New(rerr.Internal, "уже идёт другая загрузка")
+	for id, j := range c.downloads {
+		if j == nil {
+			delete(c.downloads, id)
+			continue
 		}
+		if j.interrupted {
+			delete(c.downloads, id)
+			continue
+		}
+		c.mu.Unlock()
+		c.DownloadMu.Unlock()
+		return nil, rerr.New(rerr.Internal, "уже идёт другая загрузка")
 	}
 	c.mu.Unlock()
 
 	dest := destIPAPath(outDir, appID, versionID)
 	jobID := "dl-" + strconv.FormatInt(time.Now().UnixMilli(), 10)
 	ctx, cancel := context.WithCancel(parent)
-	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, expect: strings.TrimSpace(expectVersion), tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
+	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, expect: strings.TrimSpace(expectVersion), accountEmail: accountEmail, tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
 	c.mu.Lock()
 	c.downloads[jobID] = job
 	c.mu.Unlock()
@@ -91,7 +125,9 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 	defer func() {
 		close(job.done)
 		c.mu.Lock()
-		delete(c.downloads, job.id)
+		if !job.interrupted {
+			delete(c.downloads, job.id)
+		}
 		c.mu.Unlock()
 		c.DownloadMu.Unlock()
 	}()
@@ -119,73 +155,29 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 
 	go c.pollProgress(ctx, job)
 
-	var res execx.Result
-	for attempt := 0; attempt <= 2; attempt++ {
-		if attempt > 0 {
-			c.emit("download.stage", map[string]any{"job": job.id, "stage": "retry", "attempt": attempt})
-			select {
-			case <-ctx.Done():
-			case <-time.After(time.Duration(2+attempt) * time.Second):
-			}
-			if ctx.Err() != nil {
-				c.cleanupTmp(job)
-				c.emit("download.cancelled", map[string]any{"job": job.id})
-				return
-			}
-		}
-		res = execx.Run(ctx, c.Bin, args, execx.Options{
-			Setpgid: true,
-			OnProcess: func(p *os.Process) {
-				c.mu.Lock()
-				job.cmd = p
-				c.mu.Unlock()
-			},
-			OnStderr: func(line string) {
-				if strings.Contains(line, "\r") {
-					return
-				}
-				red := rerr.Redact(line)
-				switch {
-				case strings.Contains(line, "Requesting download info"):
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "info", "message": red})
-				case strings.Contains(line, "Downloading version id"):
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "version", "message": red})
-				case strings.HasPrefix(strings.TrimSpace(line), "Download size:"):
-					n := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Download size:"))
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "size", "total": atoi64(n)})
-				case strings.HasPrefix(strings.TrimSpace(line), "Downloading to "):
-					c.mu.Lock()
-					job.tmpPath = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Downloading to "))
-					c.mu.Unlock()
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "file", "path": job.tmpPath})
-				case strings.Contains(line, "Patching IPA"):
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "patch", "message": red})
-				case strings.HasPrefix(strings.TrimSpace(line), "Saved to "):
-					c.mu.Lock()
-					job.dest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Saved to "))
-					c.mu.Unlock()
-					c.emit("download.stage", map[string]any{"job": job.id, "stage": "saved", "path": job.dest})
-				}
-			},
-		})
-		if ctx.Err() != nil {
-			c.cleanupTmp(job)
-			c.emit("download.cancelled", map[string]any{"job": job.id})
-			return
-		}
-		if res.Code == 0 {
-			break
-		}
-		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
-		if !shouldRetryDownload(mapped.Code, res.Combined()) {
-			c.failDownload(job, appID, versionID, mapped)
-			return
-		}
+	sizeBefore := fileSize(tmp)
+	res := c.runDownloadAttempts(ctx, job, args)
+	if ctx.Err() != nil {
+		return
 	}
 	if res.Code != 0 {
 		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
-		c.failDownload(job, appID, versionID, mapped)
-		return
+		if keepPartial(mapped.Code) || fileSize(tmp) > sizeBefore {
+			c.failDownload(job, appID, versionID, mapped)
+			return
+		}
+		if c.Log != nil {
+			c.Log.Info("качаем заново", "job", job.id)
+		}
+		_ = os.Remove(tmp)
+		res = c.execDownload(ctx, job, args)
+		if ctx.Err() != nil {
+			return
+		}
+		if res.Code != 0 {
+			c.failDownload(job, appID, versionID, rerr.MapApple(res.Combined(), rerr.AppleHint{}))
+			return
+		}
 	}
 
 	c.mu.Lock()
@@ -211,8 +203,98 @@ func (c *Client) acceptIPA(job *downloadJob, path string, appID int64, versionID
 	return false
 }
 
+func (c *Client) runDownloadAttempts(ctx context.Context, job *downloadJob, args []string) execx.Result {
+	var res execx.Result
+	for attempt := 0; attempt <= 2; attempt++ {
+		if attempt > 0 {
+			c.emit("download.stage", map[string]any{"job": job.id, "stage": "retry", "attempt": attempt})
+			select {
+			case <-ctx.Done():
+			case <-time.After(time.Duration(2+attempt) * time.Second):
+			}
+			if ctx.Err() != nil {
+				c.cleanupTmp(job)
+				c.emit("download.cancelled", map[string]any{"job": job.id})
+				return res
+			}
+		}
+		res = c.execDownload(ctx, job, args)
+		if ctx.Err() != nil {
+			c.cleanupTmp(job)
+			c.emit("download.cancelled", map[string]any{"job": job.id})
+			return res
+		}
+		if res.Code == 0 {
+			return res
+		}
+		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		if !shouldRetryDownload(mapped.Code, res.Combined()) {
+			return res
+		}
+	}
+	return res
+}
+
+func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []string) execx.Result {
+	return execx.Run(ctx, c.Bin, args, execx.Options{
+		Setpgid: true,
+		OnProcess: func(p *os.Process) {
+			c.mu.Lock()
+			job.cmd = p
+			c.mu.Unlock()
+		},
+		OnStderr: func(line string) {
+			if strings.Contains(line, "\r") {
+				return
+			}
+			red := rerr.Redact(line)
+			switch {
+			case strings.Contains(line, "Requesting download info"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "info", "message": red})
+			case strings.Contains(line, "Downloading version id"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "version", "message": red})
+			case strings.HasPrefix(strings.TrimSpace(line), "Download size:"):
+				n := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Download size:"))
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "size", "total": atoi64(n)})
+			case strings.HasPrefix(strings.TrimSpace(line), "Downloading to "):
+				c.mu.Lock()
+				job.tmpPath = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Downloading to "))
+				c.mu.Unlock()
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "file", "path": job.tmpPath})
+			case strings.Contains(line, "Patching IPA"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "patch", "message": red})
+			case strings.HasPrefix(strings.TrimSpace(line), "Saved to "):
+				c.mu.Lock()
+				job.dest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "Saved to "))
+				c.mu.Unlock()
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "saved", "path": job.dest})
+			}
+		},
+	})
+}
+
+func keepPartial(code string) bool {
+	switch code {
+	case rerr.AppNotOwned, rerr.OwnedButNotServed, rerr.Cancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+func fileSize(path string) int64 {
+	st, err := os.Stat(path)
+	if err != nil || st.IsDir() {
+		return 0
+	}
+	return st.Size()
+}
+
 func (c *Client) failDownload(job *downloadJob, appID int64, versionID string, mapped *rerr.E) {
-	// Leave .ipa.tmp in place so the next download.start can Range-resume.
+	c.mu.Lock()
+	job.interrupted = true
+	c.mu.Unlock()
+	// Leave .ipa.tmp in place so the next download.start can continue it.
 	if c.Log != nil {
 		c.Log.Error("download failed",
 			"job", job.id,
@@ -248,6 +330,7 @@ func (c *Client) finishDownload(job *downloadJob, path string, appID int64, vers
 		VersionID: vid,
 		BundleID:  bundle,
 		Version:   ver,
+		Email:     job.accountEmail,
 	})
 	c.emit("download.done", map[string]any{
 		"job":        job.id,

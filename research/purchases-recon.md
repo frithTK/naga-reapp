@@ -89,6 +89,19 @@ MZFinance. Токен магазина (`passwordToken`), которым про�
 См. `research/version-metadata-fields.md`. CDN отвечает 206, хвост архива
 читается, `MinimumOSVersion` извлекается. Префикс 2 МБ не работает.
 
+## Повтор 2026-09-27
+
+Текущая сессия ipatool. В файл не писались URL, тело и токен.
+
+| Куда | Код | Форма |
+| --- | --- | --- |
+| getPurchasesSrv | 307, затем 403 | списка нет: нет id, названия, bundle id |
+| dt-purchases-page | 403 | пусто |
+| purchaseHistoryUrl | 200 | HTML, не список |
+| redownloadProduct с тем же version-id | 200, XML | failureType 1008, файла нет |
+
+Разбор списка не начинался. Второго пути загрузки в окне нет.
+
 ## redownloadProduct (2026-09-20)
 
 `ipatool-rs` 0.1.8 эндпоинт **не реализует** (поиск по исходникам — ноль

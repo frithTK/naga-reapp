@@ -100,7 +100,11 @@ class _VersionDialogState extends State<VersionDialog> {
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                             ),
                             Text(
-                              notPurchased ? 'На этом Apple Account не куплено' : 'Версии для установки',
+                              notPurchased
+                                  ? (widget.app.priceKnown && widget.app.price == 0 && widget.app.bundleId.isNotEmpty
+                                      ? 'На этом Apple Account не куплено'
+                                      : 'нужна прежняя покупка')
+                                  : 'Версии для установки',
                               style: const TextStyle(fontSize: 13, color: NagaColors.muted),
                             ),
                           ],
@@ -115,18 +119,35 @@ class _VersionDialogState extends State<VersionDialog> {
                       child: NagaBusy(),
                     )
                   else if (failed)
-                    ErrorCard(
-                      state: s,
-                      code: _err!.code,
-                      message: _err!.message,
-                      raw: _err!.raw,
-                      framed: false,
-                      onRetry: notPurchased ? null : _load,
-                      onLogin: () {
-                        final nav = Navigator.of(context);
-                        nav.pop();
-                        showAuthDialog(nav.context, s);
-                      },
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (notPurchased && widget.app.priceKnown && widget.app.price == 0 && widget.app.bundleId.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: NagaButton(
+                              label: 'Получить',
+                              onPressed: () async {
+                                final ok = await s.claimLicense(widget.app);
+                                if (!mounted || !ok) return;
+                                await _load();
+                              },
+                            ),
+                          ),
+                        ErrorCard(
+                          state: s,
+                          code: _err!.code,
+                          message: _err!.message,
+                          raw: _err!.raw,
+                          framed: false,
+                          onRetry: notPurchased ? null : _load,
+                          onLogin: () {
+                            final nav = Navigator.of(context);
+                            nav.pop();
+                            showAuthDialog(nav.context, s);
+                          },
+                        ),
+                      ],
                     )
                   else
                     SizedBox(
@@ -186,7 +207,7 @@ class _VersionDialogState extends State<VersionDialog> {
   Widget _recommend(BuildContext context, AppState s, AppVersion v, String deviceOs) {
     final label = v.metaLabel.isNotEmpty ? v.metaLabel : (v.versionString.isNotEmpty ? v.versionString : 'последняя');
     final date = formatDate(v.releaseDate);
-    final tooNewForDevice = tooNew(v.minimumOs, deviceOs);
+    final tooNewForDevice = v.fitReason.isEmpty && tooNew(v.minimumOs, deviceOs);
     return NagaPanel(
       accent: true,
       child: Column(
@@ -200,12 +221,15 @@ class _VersionDialogState extends State<VersionDialog> {
             const SizedBox(height: 8),
             Text('Требует iOS ${v.minimumOs} и новее'),
           ],
-          if (tooNewForDevice) Text('Может не установиться на iOS $deviceOs', style: const TextStyle(fontSize: 12, color: NagaColors.muted)),
+          if (v.fitReason.isNotEmpty)
+            Text(v.fitReason, style: const TextStyle(fontSize: 12, color: NagaColors.muted))
+          else if (tooNewForDevice)
+            Text('Может не установиться на iOS $deviceOs', style: const TextStyle(fontSize: 12, color: NagaColors.muted)),
           if (s.devMode) Text(v.externalVersionId, style: const TextStyle(fontSize: 12, color: NagaColors.muted)),
           const SizedBox(height: 12),
           NagaButton(
             label: 'Установить',
-            onPressed: tooNewForDevice
+            onPressed: (v.fitReason.isNotEmpty || tooNewForDevice)
                 ? null
                 : () async {
               if (s.confirmInstall) {
@@ -256,7 +280,7 @@ class _VersionDialogState extends State<VersionDialog> {
         ? v.metaLabel
         : (v.versionString.isNotEmpty ? v.versionString : 'Версия № ${v.index} из $total');
     final date = formatDate(v.releaseDate);
-    final tooNewForDevice = tooNew(v.minimumOs, deviceOs);
+    final tooNewForDevice = v.fitReason.isEmpty && tooNew(v.minimumOs, deviceOs);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: NagaPanel(
@@ -273,6 +297,7 @@ class _VersionDialogState extends State<VersionDialog> {
                     [
                       if (date.isNotEmpty) date,
                       if (v.minimumOs.isNotEmpty) 'iOS ${v.minimumOs}+',
+                      if (v.fitReason.isNotEmpty) v.fitReason,
                       if (tooNewForDevice) 'может не установиться',
                       if (s.devMode) v.externalVersionId,
                     ].join(' · '),
@@ -287,7 +312,7 @@ class _VersionDialogState extends State<VersionDialog> {
             NagaButton(
               label: 'Установить',
               kind: NagaButtonKind.ghost,
-              onPressed: tooNewForDevice
+              onPressed: (v.fitReason.isNotEmpty || tooNewForDevice)
                   ? null
                   : () {
                       Navigator.pop(context);

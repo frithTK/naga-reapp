@@ -26,6 +26,27 @@ func TestExpectedShort(t *testing.T) {
 	}
 }
 
+func TestInspectIPadFamily(t *testing.T) {
+	plist := []byte(`<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.naga.ipad</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>MinimumOSVersion</key><string>17.0</string>
+<key>UIDeviceFamily</key><array><integer>2</integer></array>
+</dict></plist>`)
+	path := writeIPA(t, plist, false, false)
+	info, err := Inspect(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(info.DeviceFamilies) != 1 || info.DeviceFamilies[0] != "ipad" {
+		t.Fatalf("families %+v", info.DeviceFamilies)
+	}
+	if info.Size <= 0 {
+		t.Fatal("size")
+	}
+}
+
 func TestInspectTinyIPA(t *testing.T) {
 	path := writeIPA(t, xmlInfoPlist("com.naga.demo", "1.0", "1", "12.0"), true, true)
 	info, err := Inspect(path)

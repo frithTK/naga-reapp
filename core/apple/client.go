@@ -193,7 +193,8 @@ type LookupHit struct {
 	BundleID    string  `json:"bundle_id"`
 	AppID       int64   `json:"app_id"`
 	Version     string  `json:"version,omitempty"`
-	Price       float64 `json:"price,omitempty"`
+	Price       float64 `json:"price"`
+	PriceKnown  bool    `json:"price_known"`
 	ArtworkURL  string  `json:"artwork_url,omitempty"`
 	SizeBytes   int64   `json:"size_bytes,omitempty"`
 	Seller      string  `json:"seller,omitempty"`
@@ -285,8 +286,9 @@ func parseSearch(stdout string) []LookupHit {
 		case string:
 			h.AppID = atoi64(v)
 		}
-		if p, ok := m["price"].(float64); ok {
+		if p, ok := numberAny(m["price"]); ok {
 			h.Price = p
+			h.PriceKnown = true
 		}
 		out = append(out, h)
 	}
@@ -345,6 +347,7 @@ type VersionMeta struct {
 	BundleID           string `json:"bundle_id,omitempty"`
 	ReleaseDate        string `json:"release_date,omitempty"`
 	MinimumOS          string `json:"minimum_os_version,omitempty"`
+	Size               int64  `json:"size,omitempty"`
 	Miss               bool   `json:"miss,omitempty"`
 }
 
@@ -388,6 +391,7 @@ func (c *Client) VersionMeta(ctx context.Context, appID int64, versionID string)
 		if meta.MinimumOS == "" {
 			meta.MinimumOS = str(payload.Extra, "minimumOSVersion", "MinimumOSVersion")
 		}
+		meta.Size = int64From(payload.Extra, "fileSizeBytes")
 	}
 	if c.meta != nil {
 		c.meta.Put(appID, versionID, meta)
@@ -478,6 +482,24 @@ func firstNonEmpty(ss ...string) string {
 		}
 	}
 	return ""
+}
+
+func numberAny(v any) (float64, bool) {
+	switch t := v.(type) {
+	case float64:
+		return t, true
+	case json.Number:
+		f, err := t.Float64()
+		return f, err == nil
+	case string:
+		if t == "" {
+			return 0, false
+		}
+		f, err := strconv.ParseFloat(t, 64)
+		return f, err == nil
+	default:
+		return 0, false
+	}
 }
 
 func int64From(m map[string]any, keys ...string) int64 {

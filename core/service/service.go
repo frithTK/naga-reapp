@@ -14,7 +14,9 @@ import (
 	"restore/core/devices"
 	"restore/core/downloads"
 	"restore/core/env"
+	rerr "restore/core/errors"
 	"restore/core/execx"
+	ipa "restore/core/package"
 	"restore/core/rpc"
 )
 
@@ -45,10 +47,13 @@ func (s *Service) register() {
 	s.RPC.Handle("auth.cancelLogin", s.authCancel)
 	s.RPC.Handle("auth.logout", s.authLogout)
 	s.RPC.Handle("auth.probe", s.authProbe)
+	s.RPC.Handle("account.purchases", s.accountPurchases)
 	s.RPC.Handle("app.lookup", s.appLookup)
+	s.RPC.Handle("app.claimLicense", s.appClaimLicense)
 	s.RPC.Handle("app.versions", s.appVersions)
 	s.RPC.Handle("app.versionMeta", s.appVersionMeta)
 	s.RPC.Handle("app.pickCompat", s.appPickCompat)
+	s.RPC.Handle("app.fit", s.appFit)
 	s.RPC.Handle("catalog.apps", s.catalogApps)
 	s.RPC.Handle("download.start", s.downloadStart)
 	s.RPC.Handle("download.cancel", s.downloadCancel)
@@ -57,6 +62,8 @@ func (s *Service) register() {
 	s.RPC.Handle("install.start", s.installStart)
 	s.RPC.Handle("downloads.list", s.downloadsList)
 	s.RPC.Handle("downloads.remove", s.downloadsRemove)
+	s.RPC.Handle("downloads.import", s.downloadsImport)
+	s.RPC.Handle("downloads.inspect", s.downloadsInspect)
 }
 
 func decode[T any](params json.RawMessage) (T, error) {
@@ -220,9 +227,31 @@ func (s *Service) authProbe(ctx context.Context, _ json.RawMessage) (any, error)
 	return s.Apple.Probe(ctx)
 }
 
+func (s *Service) accountPurchases(context.Context, json.RawMessage) (any, error) {
+	return map[string]any{"items": []any{}, "message": "список не отдан"}, nil
+}
+
 type lookupParams struct {
 	Query string `json:"query"`
 	Kind  string `json:"kind"`
+}
+
+type claimParams struct {
+	AppID      int64   `json:"app_id"`
+	BundleID   string  `json:"bundle_id"`
+	Price      float64 `json:"price"`
+	PriceKnown bool    `json:"price_known"`
+}
+
+func (s *Service) appClaimLicense(ctx context.Context, params json.RawMessage) (any, error) {
+	p, err := decode[claimParams](params)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.Apple.ClaimLicense(ctx, p.AppID, p.BundleID, p.PriceKnown, p.Price); err != nil {
+		return nil, err
+	}
+	return map[string]any{"app_id": p.AppID}, nil
 }
 
 func (s *Service) appLookup(ctx context.Context, params json.RawMessage) (any, error) {
@@ -276,12 +305,72 @@ func (s *Service) appPickCompat(ctx context.Context, params json.RawMessage) (an
 	return s.Apple.PickCompat(ctx, p.AppID, p.DeviceOS, p.BeforeVersionID)
 }
 
+type fitParams struct {
+	UDID       string   `json:"udid"`
+	AppID      int64    `json:"app_id"`
+	VersionIDs []string `json:"version_ids"`
+	VersionID  string   `json:"version_id"`
+	IPAPath    string   `json:"ipa_path"`
+}
+
+func (s *Service) appFit(ctx context.Context, params json.RawMessage) (any, error) {
+	p, err := decode[fitParams](params)
+	if err != nil {
+		return nil, err
+	}
+	info, err := s.Devices.Info(ctx, p.UDID)
+	if err != nil {
+		return nil, err
+	}
+	device := ipa.DeviceFit{
+		ProductVersion: info.ProductVersion,
+		Family:         info.Family,
+		DiskFree:       info.DiskFree,
+	}
+	if p.IPAPath != "" {
+		if !insideDir(s.Paths.IPADir, p.IPAPath) {
+			return nil, rerr.New(rerr.InvalidPath, "пакет не из библиотеки")
+		}
+		pkg, err := ipa.Inspect(p.IPAPath)
+		if err != nil {
+			return nil, err
+		}
+		ok, reason := ipa.Fit(device, *pkg)
+		return map[string]any{"ok": ok, "reason": reason}, nil
+	}
+	ids := p.VersionIDs
+	if len(ids) == 0 && p.VersionID != "" {
+		ids = []string{p.VersionID}
+	}
+	out := make([]map[string]any, 0, len(ids))
+	for _, id := range ids {
+		pkg := ipa.Info{}
+		if meta, err := s.Apple.VersionMeta(ctx, p.AppID, id); err == nil && meta != nil {
+			pkg.MinimumOS = meta.MinimumOS
+			pkg.Size = meta.Size
+		}
+		ok, reason := ipa.Fit(device, pkg)
+		out = append(out, map[string]any{"version_id": id, "ok": ok, "reason": reason})
+	}
+	return map[string]any{"results": out}, nil
+}
+
+func insideDir(root, path string) bool {
+	root = filepath.Clean(root)
+	path = filepath.Clean(path)
+	rel, err := filepath.Rel(root, path)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return false
+	}
+	return true
+}
+
 type dlParams struct {
-	AppID     int64  `json:"app_id"`
-	VersionID string `json:"version_id"`
-	OutDir         string `json:"out_dir"`
-	JobID          string `json:"job_id"`
-	ExpectVersion  string `json:"expect_version"`
+	AppID         int64  `json:"app_id"`
+	VersionID     string `json:"version_id"`
+	OutDir        string `json:"out_dir"`
+	JobID         string `json:"job_id"`
+	ExpectVersion string `json:"expect_version"`
 }
 
 func (s *Service) downloadStart(ctx context.Context, params json.RawMessage) (any, error) {
@@ -378,6 +467,25 @@ func (s *Service) downloadsList(_ context.Context, _ json.RawMessage) (any, erro
 
 type pathParams struct {
 	Path string `json:"path"`
+}
+
+func (s *Service) downloadsImport(_ context.Context, params json.RawMessage) (any, error) {
+	p, err := decode[pathParams](params)
+	if err != nil {
+		return nil, err
+	}
+	return downloads.Import(s.Paths.IPADir, p.Path)
+}
+
+func (s *Service) downloadsInspect(_ context.Context, params json.RawMessage) (any, error) {
+	p, err := decode[pathParams](params)
+	if err != nil {
+		return nil, err
+	}
+	if !insideDir(s.Paths.IPADir, p.Path) {
+		return nil, rerr.New(rerr.InvalidPath, "пакет не из библиотеки")
+	}
+	return downloads.InspectCopy(p.Path)
 }
 
 func (s *Service) downloadsRemove(_ context.Context, params json.RawMessage) (any, error) {

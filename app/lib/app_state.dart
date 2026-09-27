@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import 'core/error_texts.dart';
+import 'core/email_list.dart';
 import 'core/models.dart';
 import 'core/rpc_client.dart';
 
@@ -49,6 +50,10 @@ class AppState extends ChangeNotifier {
   bool needs2FA = false;
   String loginStage = '';
   String emailDraft = '';
+  List<String> emails = [];
+  String probeLine = '';
+  String purchasesNote = '';
+  bool _probeBusy = false;
   bool useSlotPassword = true;
   String selectedSlot = '';
 
@@ -387,18 +392,52 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> probeAccount() async {
+  Future<void> loadPurchases() async {
     try {
-      final r = await rpc.call('auth.probe');
-      account = AccountInfo.fromJson(r as Map<String, dynamic>?);
-      log('info', 'связь с Apple подтверждена');
+      final r = await rpc.call('account.purchases');
+      final map = r as Map<String, dynamic>?;
+      purchasesNote = map?['message'] as String? ?? '';
     } catch (e) {
-      _capture(e, banner: true);
+      purchasesNote = 'список не отдан';
     }
     notifyListeners();
   }
 
+  Future<void> probeAccount() async {
+    if (_probeBusy) return;
+    _probeBusy = true;
+    probeLine = 'проверяем';
+    notifyListeners();
+    try {
+      final r = await rpc.call('auth.probe');
+      account = AccountInfo.fromJson(r as Map<String, dynamic>?);
+      final country = account.country.trim();
+      probeLine = country.isEmpty ? 'связь есть' : 'связь есть, витрина $country';
+      log('info', 'связь с Apple подтверждена');
+    } catch (e) {
+      probeLine = e is RpcError ? e.message : '$e';
+      _capture(e, banner: true);
+    } finally {
+      _probeBusy = false;
+      notifyListeners();
+    }
+  }
+
+  bool get _downloadBlocksLogin {
+    final j = job;
+    if (j == null) return false;
+    return j.stage != JobStage.done && j.stage != JobStage.failed;
+  }
+
   Future<bool> login(String password) async {
+    if (_downloadBlocksLogin) {
+      bannerError = RpcError(code: 'INTERNAL', message: 'дождитесь загрузки');
+      notifyListeners();
+      return false;
+    }
+    if (account.loggedIn) {
+      await logout();
+    }
     loginBusy = true;
     needs2FA = false;
     loginStage = 'тянем библиотеки подписи Apple, это нормально';
@@ -420,6 +459,8 @@ class AppState extends ChangeNotifier {
       needs2FA = false;
       bannerError = null;
       await refreshAccount();
+      emails = rememberEmail(emails, emailDraft);
+      await _saveUiPrefs();
       loginStage = '';
       return true;
     } on RpcError catch (e) {
@@ -448,6 +489,8 @@ class AppState extends ChangeNotifier {
       account = AccountInfo.fromJson(r as Map<String, dynamic>?);
       needs2FA = false;
       bannerError = null;
+      emails = rememberEmail(emails, account.email.isNotEmpty ? account.email : emailDraft);
+      await _saveUiPrefs();
       loginStage = '';
       return true;
     } on RpcError catch (e) {
@@ -590,11 +633,36 @@ class AppState extends ChangeNotifier {
       v.releaseDate = r['release_date'] as String? ?? '';
       v.minimumOs = r['minimum_os_version'] as String? ?? '';
       v.metaLoaded = true;
-      notifyListeners();
+      await refreshFits();
     } catch (e) {
       v.metaLoaded = true;
       notifyListeners();
     }
+  }
+
+  Future<void> refreshFits() async {
+    final phone = active;
+    final app = selectedApp;
+    if (phone == null || phone.udid.isEmpty || app == null) return;
+    final ids = versions.where((v) => v.metaLoaded && v.externalVersionId.isNotEmpty).map((v) => v.externalVersionId).toList();
+    if (ids.isEmpty) return;
+    try {
+      final r = await rpc.call('app.fit', {
+        'udid': phone.udid,
+        'app_id': app.appId,
+        'version_ids': ids,
+      }) as Map<String, dynamic>;
+      final rows = (r['results'] as List?) ?? [];
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final id = '${row['version_id'] ?? ''}';
+        final reason = row['reason'] as String? ?? '';
+        for (final v in versions) {
+          if (v.externalVersionId == id) v.fitReason = reason;
+        }
+      }
+    } catch (_) {}
+    notifyListeners();
   }
 
   Future<void> refreshLibrary() async {
@@ -686,9 +754,19 @@ class AppState extends ChangeNotifier {
       await refreshInstalled();
     } catch (e) {
       job ??= InstallJob(app: app, version: version);
+      final wasDownload = job!.stage == JobStage.downloading || job!.stage == JobStage.verifying;
       job!.stage = JobStage.failed;
       if (e is RpcError) {
-        job!.error = RpcErrorRef(code: e.code, message: e.message, raw: e.raw, hint: e.hint);
+        job!.interrupted = wasDownload &&
+            e.code != 'APP_NOT_OWNED' &&
+            e.code != 'OWNED_BUT_NOT_SERVED' &&
+            e.code != 'CANCELLED';
+        job!.error = RpcErrorRef(
+          code: e.code,
+          message: job!.interrupted ? 'оборвалось' : e.message,
+          raw: e.raw,
+          hint: e.hint,
+        );
         _capture(e);
       } else {
         job!.error = RpcErrorRef(code: 'INTERNAL', message: '$e');
@@ -700,7 +778,105 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> restoreFromLibrary(DownloadItem item) async {
+  Future<bool> claimLicense(CatalogApp app) async {
+    if (!app.priceKnown || app.price != 0 || app.bundleId.isEmpty) return false;
+    try {
+      bannerError = null;
+      await rpc.call('app.claimLicense', {
+        'app_id': app.appId,
+        'bundle_id': app.bundleId,
+        'price': app.price,
+        'price_known': app.priceKnown,
+      });
+      return true;
+    } catch (e) {
+      _capture(e, banner: true);
+      return false;
+    }
+  }
+
+  Future<void> importIpa(String path) async {
+    try {
+      bannerError = null;
+      await rpc.call('downloads.import', {'path': path});
+      await refreshLibrary();
+    } catch (e) {
+      _capture(e, banner: true);
+    }
+    notifyListeners();
+  }
+
+  Future<CatalogApp?> restoreFromLibrary(DownloadItem item, {Future<bool> Function(String message)? confirm}) async {
+    final saved = item.email.trim();
+    final current = account.email.trim();
+    if (saved.isNotEmpty && (current.isEmpty || saved.toLowerCase() != current.toLowerCase())) {
+      bannerError = RpcError(code: 'APP_NOT_OWNED', message: 'скачано другим Apple ID, скачать заново');
+      notifyListeners();
+      if (item.appId > 0) {
+        return CatalogApp(
+          name: item.title,
+          bundleId: item.bundleId,
+          appId: item.appId,
+          version: item.version,
+          iconPath: item.iconPath,
+        );
+      }
+      return null;
+    }
+    if (confirm != null && item.path.isNotEmpty) {
+      try {
+        final info = await rpc.call('downloads.inspect', {'path': item.path}) as Map<String, dynamic>;
+        if (info['has_sinf'] != true) {
+          final ok = await confirm('поставится и не запустится');
+          if (!ok) return null;
+        }
+        final bundle = info['bundle_id'] as String? ?? item.bundleId;
+        if (active != null && bundle.isNotEmpty) {
+          var listFailed = false;
+          var same = false;
+          try {
+            final r = await rpc.call('device.apps', {'udid': active!.udid}) as Map<String, dynamic>;
+            final list = (r['apps'] as List?) ?? [];
+            final next = list.map((e) => InstalledApp.fromJson(e as Map<String, dynamic>)).toList();
+            installed = next;
+            same = next.any((a) => a.bundleId.isNotEmpty && a.bundleId == bundle);
+          } catch (e) {
+            listFailed = true;
+            _capture(e, banner: true);
+          }
+          if (same || listFailed) {
+            final ok = await confirm('поставится заново, данные могут пропасть');
+            if (!ok) return null;
+          }
+        }
+      } catch (e) {
+        _capture(e, banner: true);
+        return null;
+      }
+    }
+    final phone = active;
+    if (phone != null && phone.udid.isNotEmpty && item.path.isNotEmpty) {
+      try {
+        final r = await rpc.call('app.fit', {
+          'udid': phone.udid,
+          'ipa_path': item.path,
+        }) as Map<String, dynamic>;
+        final reason = r['reason'] as String? ?? '';
+        if (reason.isNotEmpty) {
+          job = InstallJob(
+            app: CatalogApp(name: item.title, bundleId: item.bundleId, appId: item.appId, version: item.version, iconPath: item.iconPath),
+            version: AppVersion(index: 0, externalVersionId: item.versionId, versionString: item.version),
+          );
+          job!.stage = JobStage.failed;
+          job!.error = RpcErrorRef(code: 'INSTALL_FAILED', message: reason);
+          notifyListeners();
+          return null;
+        }
+      } catch (e) {
+        _capture(e, banner: true);
+        return null;
+      }
+    }
     final app = CatalogApp(
       name: item.title,
       bundleId: item.bundleId,
@@ -710,6 +886,7 @@ class AppState extends ChangeNotifier {
     );
     final v = AppVersion(index: 0, externalVersionId: item.versionId, versionString: item.version);
     await restore(app, v);
+    return null;
   }
 
   Future<void> tryOlderVersion() async {
@@ -756,8 +933,13 @@ class AppState extends ChangeNotifier {
       if (id.isNotEmpty) {
         await rpc.call('download.cancel', {'job_id': id});
       }
+      if (j.interrupted) {
+        job = null;
+      }
     } catch (e) {
       _capture(e);
+    } finally {
+      notifyListeners();
     }
   }
 
@@ -991,6 +1173,10 @@ class AppState extends ChangeNotifier {
       final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
       devMode = j['dev_mode'] as bool? ?? false;
       confirmInstall = j['confirm_install'] as bool? ?? false;
+      final saved = j['emails'];
+      if (saved is List) {
+        emails = saved.map((e) => '$e'.trim()).where((e) => e.isNotEmpty).toList();
+      }
       final sec = j['section'] as String?;
       if (sec != null && !_sectionTouched) {
         section = Section.values.firstWhere((e) => e.name == sec, orElse: () => Section.overview);
@@ -1012,6 +1198,7 @@ class AppState extends ChangeNotifier {
         'dev_mode': devMode,
         'section': section.name,
         'confirm_install': confirmInstall,
+        'emails': emails,
       }));
     } catch (_) {}
   }

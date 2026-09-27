@@ -6,6 +6,8 @@ import '../theme.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/auth_dialog.dart';
 import '../widgets/error_card.dart';
+import '../widgets/confirm_line.dart';
+import '../widgets/version_dialog.dart';
 import '../widgets/naga_button.dart';
 import '../widgets/naga_lockup.dart';
 import '../widgets/naga_mascot.dart';
@@ -89,7 +91,14 @@ class OverviewScreen extends StatelessWidget {
                           NagaButton(
                             label: 'Установить снова',
                             kind: NagaButtonKind.ghost,
-                            onPressed: s.active == null ? null : () => s.restoreFromLibrary(item),
+                            onPressed: s.active == null
+                            ? null
+                            : () async {
+                                final foreign = await s.restoreFromLibrary(item, confirm: (m) => confirmLine(context, m));
+                                if (foreign != null && context.mounted) {
+                                  await showVersionDialog(context, s, foreign);
+                                }
+                              },
                           ),
                         ],
                       ),
