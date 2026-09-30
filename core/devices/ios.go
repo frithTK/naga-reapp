@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	rerr "restore/core/errors"
@@ -19,6 +20,13 @@ type Client struct {
 	Queue  *rpc.Serial
 	Emit   func(event string, params any)
 	IPADir string
+
+	wifiMu   sync.Mutex
+	wifiDone map[string]struct{}
+	wifiBusy map[string]bool
+
+	bridgeOnce sync.Once
+	bridgeSock string
 }
 
 type Device struct {
@@ -27,6 +35,7 @@ type Device struct {
 	ProductType    string `json:"product_type"`
 	Model          string `json:"model"`
 	ProductVersion string `json:"product_version"`
+	Network        bool   `json:"network"`
 }
 
 type Info struct {
@@ -51,13 +60,29 @@ type App struct {
 func (c *Client) run(ctx context.Context, args []string, timeout time.Duration) execx.Result {
 	var res execx.Result
 	_ = c.Queue.Do(ctx, func() error {
-		res = execx.Run(ctx, c.Bin, args, execx.Options{Timeout: timeout})
+		res = execx.Run(ctx, c.Bin, args, execx.Options{Timeout: timeout, Env: c.iosEnv()})
 		return nil
 	})
 	return res
 }
 
 func (c *Client) List(ctx context.Context) ([]Device, error) {
+	devs, err := c.listOnce(ctx)
+	if isMissingStack(err) {
+		_ = startUsbmuxd(ctx)
+		devs, err = c.listOnce(ctx)
+	}
+	if isMissingStack(err) && !appleUSBPresent() {
+		return []Device{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	c.allowWifi(ctx, devs)
+	return devs, nil
+}
+
+func (c *Client) listOnce(ctx context.Context) ([]Device, error) {
 	res := c.run(ctx, []string{"list", "--details"}, 15*time.Second)
 	if err := deviceErr(res); err != nil {
 		return nil, err
@@ -85,6 +110,7 @@ func (c *Client) Info(ctx context.Context, udid string) (*Info, error) {
 		return nil, rerr.New(rerr.AppleServiceChanged, "не удалось разобрать info устройства").WithRaw(res.Combined())
 	}
 	c.fillExtras(ctx, udid, info)
+	c.allowWifi(ctx, []Device{{UDID: udid, Network: info.Network}})
 	return info, nil
 }
 
@@ -107,6 +133,9 @@ func (c *Client) Apps(ctx context.Context, udid string, system bool) ([]App, err
 	}
 	res := c.run(ctx, args, 30*time.Second)
 	if err := deviceErr(res); err != nil {
+		if e, ok := err.(*rerr.E); ok && e.Code == rerr.InstallFailed {
+			return nil, rerr.New(rerr.Internal, "не удалось прочитать приложения на телефоне").WithRaw(e.Raw)
+		}
 		return nil, err
 	}
 	return parseApps(res.Stdout), nil
@@ -147,15 +176,7 @@ func parseList(stdout, stderr string) ([]Device, error) {
 	}
 	var arr []map[string]any
 	if json.Unmarshal([]byte(raw), &arr) == nil {
-		out := make([]Device, 0, len(arr))
-		for _, m := range arr {
-			d := deviceFromMap(m)
-			if d.UDID == "" {
-				continue
-			}
-			out = append(out, d)
-		}
-		return out, nil
+		return collapseDevices(arr), nil
 	}
 	var obj map[string]any
 	if json.Unmarshal([]byte(raw), &obj) == nil {
@@ -255,7 +276,67 @@ func deviceFromMap(m map[string]any) Device {
 	d.ProductType, _ = strVal(m, "productType", "ProductType")
 	d.ProductVersion, _ = strVal(m, "productVersion", "ProductVersion")
 	d.Model = MarketingName(d.ProductType)
+	if conn, ok := strVal(m, "ConnectionType"); ok {
+		d.Network = connectionIsNetwork(conn)
+	}
 	return d
+}
+
+func connectionIsNetwork(conn string) bool {
+	s := strings.TrimSpace(conn)
+	return s != "" && !strings.EqualFold(s, "USB")
+}
+
+func collapseDevices(arr []map[string]any) []Device {
+	type acc struct {
+		dev   Device
+		usb   bool
+		other bool
+	}
+	order := make([]string, 0, len(arr))
+	by := map[string]*acc{}
+	for _, m := range arr {
+		d := deviceFromMap(m)
+		if d.UDID == "" {
+			continue
+		}
+		a := by[d.UDID]
+		if a == nil {
+			a = &acc{dev: d}
+			by[d.UDID] = a
+			order = append(order, d.UDID)
+		} else {
+			a.dev = fillBlankDevice(a.dev, d)
+		}
+		conn, _ := strVal(m, "ConnectionType")
+		switch {
+		case strings.EqualFold(strings.TrimSpace(conn), "USB"):
+			a.usb = true
+		case strings.TrimSpace(conn) != "":
+			a.other = true
+		}
+	}
+	out := make([]Device, 0, len(order))
+	for _, id := range order {
+		a := by[id]
+		a.dev.Network = a.other && !a.usb
+		out = append(out, a.dev)
+	}
+	return out
+}
+
+func fillBlankDevice(dst, src Device) Device {
+	if dst.Name == "" {
+		dst.Name = src.Name
+	}
+	if dst.ProductType == "" {
+		dst.ProductType = src.ProductType
+		dst.Model = src.Model
+	}
+	if dst.ProductVersion == "" {
+		dst.ProductVersion = src.ProductVersion
+	}
+	return dst
 }
 
 func lookupCI(m map[string]any, key string) (any, bool) {

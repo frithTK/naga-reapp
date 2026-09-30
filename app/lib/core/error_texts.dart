@@ -63,8 +63,8 @@ const errorTexts = <String, ErrorCopy>{
   ),
   'DEVICE_NOT_FOUND': ErrorCopy(
     title: 'Телефон не найден',
-    body: 'На кабеле нет выбранного iPhone.',
-    action: 'Проверьте кабель и разблокируйте экран.',
+    body: 'Выбранный iPhone сейчас не виден.',
+    action: 'Разблокируйте экран. Если кабель вынут, телефон должен быть в той же сети.',
     retryable: true,
   ),
   'DEVICE_LOCKED': ErrorCopy(

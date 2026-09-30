@@ -2,7 +2,7 @@ package rpc
 
 import "encoding/json"
 
-const Version = "0.2.0"
+const Version = "0.2.1"
 
 // Request is one NDJSON line from the client.
 type Request struct {

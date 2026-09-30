@@ -101,7 +101,9 @@ class StatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state;
-    final phone = s.active?.title ?? 'нет телефона';
+    final phone = s.active == null
+        ? 'нет телефона'
+        : (s.active!.network ? '${s.active!.title} по сети' : s.active!.title);
     final acc = s.account.loggedIn ? s.account.email : 'нет входа';
     final core = s.coreUp ? 'ядро ${s.core.version}' : 'ядро не запущено';
     return Container(

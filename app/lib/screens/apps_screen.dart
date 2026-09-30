@@ -166,7 +166,7 @@ class _AppsScreenState extends State<AppsScreen> {
         final q = _q.text.trim();
         return NagaEmpty(
           mascot: const NagaMascot(pose: NagaPose.question, height: 160),
-          text: 'На телефоне ничего не нашлось',
+          text: s.phoneAppsNote.isNotEmpty ? s.phoneAppsNote : 'На телефоне ничего не нашлось',
           action: q.isEmpty
               ? null
               : NagaButton(label: 'Искать в App Store: $q', kind: NagaButtonKind.ghost, onPressed: () => _submit(q)),

@@ -10,6 +10,7 @@ class Phone {
     this.batteryCharging,
     this.diskTotal,
     this.diskFree,
+    this.network = false,
   });
 
   final String udid;
@@ -22,6 +23,7 @@ class Phone {
   final bool? batteryCharging;
   final int? diskTotal;
   final int? diskFree;
+  final bool network;
 
   String get title {
     if (model.isNotEmpty) return model;
@@ -41,6 +43,7 @@ class Phone {
         batteryCharging: j['battery_charging'] as bool?,
         diskTotal: (j['disk_total'] as num?)?.toInt(),
         diskFree: (j['disk_free'] as num?)?.toInt(),
+        network: j['network'] as bool? ?? false,
       );
 
   Phone mergeExtras(Phone other) => Phone(
@@ -54,6 +57,7 @@ class Phone {
         batteryCharging: other.batteryCharging ?? batteryCharging,
         diskTotal: other.diskTotal ?? diskTotal,
         diskFree: other.diskFree ?? diskFree,
+        network: network,
       );
 }
 

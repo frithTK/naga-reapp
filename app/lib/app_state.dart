@@ -35,6 +35,7 @@ class AppState extends ChangeNotifier {
   List<Phone> phones = [];
   Phone? active;
   List<InstalledApp> installed = [];
+  String phoneAppsNote = '';
   String installedFilter = '';
   bool devicesBusy = false;
   bool appsListBusy = false;
@@ -220,8 +221,13 @@ class AppState extends ChangeNotifier {
       final newIds = (next.map((p) => p.udid).toList()..sort()).join('|');
       final idsChanged = oldIds != newIds;
       final prevActiveUdid = active?.udid;
+      final prevNetwork = active?.network ?? false;
 
       phones = next;
+      if (bannerError?.code == 'ENV_MISSING_DEVICE_STACK') {
+        bannerError = null;
+        shouldNotify = true;
+      }
       if (active != null) {
         final still = phones.where((p) => p.udid == active!.udid).toList();
         active = still.isEmpty ? (phones.isEmpty ? null : phones.first) : still.first;
@@ -229,6 +235,7 @@ class AppState extends ChangeNotifier {
         active = phones.first;
       }
       final activeChanged = prevActiveUdid != active?.udid;
+      if ((active?.network ?? false) != prevNetwork) shouldNotify = true;
       _lastDevicePoll = DateTime.now();
 
       if (idsChanged || activeChanged || !quiet) {
@@ -310,13 +317,23 @@ class AppState extends ChangeNotifier {
       final next = list.map((e) => InstalledApp.fromJson(e as Map<String, dynamic>)).toList();
       changed = !_installedSame(installed, next);
       installed = next;
+      phoneAppsNote = '';
       _lastInstalledPoll = DateTime.now();
       final ids = installed.map((a) => a.bundleId).where((b) => b.isNotEmpty).toList();
       if (ids.isNotEmpty) {
         unawaited(_hydrateCatalog(ids));
       }
     } catch (e) {
-      _capture(e, banner: true);
+      if (p.network) {
+        phoneAppsNote = 'По сети список приложений не приходит. Для списка и установки подключите кабель.';
+        if (bannerError?.code == 'INSTALL_FAILED' || bannerError?.code == 'INTERNAL') {
+          bannerError = null;
+        }
+        installed = [];
+      } else {
+        phoneAppsNote = '';
+        _capture(e, banner: true);
+      }
       changed = true;
     } finally {
       if (!quiet) {

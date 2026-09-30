@@ -42,7 +42,7 @@ func (c *Client) Uninstall(ctx context.Context, udid, bundleID string) error {
 		}
 	}
 	if !found {
-		return rerr.New(rerr.DeviceNotFound, "этот телефон сейчас не на кабеле")
+		return rerr.New(rerr.DeviceNotFound, "телефон не подключён")
 	}
 	apps, err := c.Apps(ctx, udid, false)
 	if err != nil {

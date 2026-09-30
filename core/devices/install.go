@@ -51,7 +51,7 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 		}
 	}
 	if !found {
-		return nil, rerr.New(rerr.DeviceNotFound, "этот телефон сейчас не на кабеле")
+		return nil, rerr.New(rerr.DeviceNotFound, "телефон не подключён")
 	}
 	if err := compatGate(info.MinimumOS, deviceOS); err != nil {
 		return nil, err
@@ -73,6 +73,7 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 	_ = c.Queue.Do(ctx, func() error {
 		res = execx.Run(ctx, c.Bin, []string{"install", "--path=" + installPath, "--udid=" + udid}, execx.Options{
 			Timeout: 10 * time.Minute,
+			Env:     c.iosEnv(),
 			OnStderr: func(line string) {
 				if c.Emit == nil {
 					return
