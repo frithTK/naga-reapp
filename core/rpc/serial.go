@@ -10,7 +10,8 @@ import (
 // between them. ipatool processes share cookies.json and the keyring, so
 // store calls must not overlap.
 type Serial struct {
-	mu     sync.Mutex
+	once   sync.Once
+	gate   chan struct{}
 	minGap time.Duration
 	last   time.Time
 }
@@ -20,8 +21,16 @@ func NewSerial(minGap time.Duration) *Serial {
 }
 
 func (s *Serial) Do(ctx context.Context, fn func() error) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.once.Do(func() {
+		s.gate = make(chan struct{}, 1)
+		s.gate <- struct{}{}
+	})
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-s.gate:
+	}
+	defer func() { s.gate <- struct{}{} }()
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -36,6 +45,9 @@ func (s *Serial) Do(ctx context.Context, fn func() error) error {
 			case <-timer.C:
 			}
 		}
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	err := fn()
 	s.last = time.Now()

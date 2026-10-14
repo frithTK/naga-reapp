@@ -98,3 +98,16 @@ func TestParseBatteryPascalCase(t *testing.T) {
 		t.Fatalf("charging %+v", info.BatteryCharging)
 	}
 }
+
+func TestParseGoIOS132DiskspaceFields(t *testing.T) {
+	info := &Info{}
+	parseDisk(`{"BlockSize":4096,"FreeBytes":40000000000,"TotalBytes":128000000000}`, info)
+	if info.DiskFree == nil || *info.DiskFree != 40000000000 || info.DiskTotal == nil || *info.DiskTotal != 128000000000 {
+		t.Fatal("go-ios diskspace byte fields were not recognized")
+	}
+	info = &Info{}
+	parseDisk(`{"AmountDataAvailable":42}`, info)
+	if info.DiskTotal != nil {
+		t.Fatal("free capacity treated as total capacity")
+	}
+}

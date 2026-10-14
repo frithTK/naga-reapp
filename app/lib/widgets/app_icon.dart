@@ -23,20 +23,20 @@ class AppGlyph extends StatefulWidget {
 
 class _AppGlyphState extends State<AppGlyph> {
   static final _ok = <String>{};
-  bool _failed = false;
+  bool _fileFailed = false;
+  bool _networkFailed = false;
 
   @override
   void didUpdateWidget(covariant AppGlyph oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.app.iconPath != widget.app.iconPath || oldWidget.app.artworkUrl != widget.app.artworkUrl) {
-      _failed = false;
-    }
+    if (oldWidget.app.iconPath != widget.app.iconPath) _fileFailed = false;
+    if (oldWidget.app.artworkUrl != widget.app.artworkUrl) _networkFailed = false;
   }
 
   @override
   Widget build(BuildContext context) {
     final path = widget.app.iconPath;
-    if (!_failed && path != null && path.isNotEmpty) {
+    if (!_fileFailed && path != null && path.isNotEmpty) {
       final known = _ok.contains(path);
       if (known || File(path).existsSync()) {
         if (!known) _ok.add(path);
@@ -53,7 +53,7 @@ class _AppGlyphState extends State<AppGlyph> {
               cacheHeight: px,
               filterQuality: FilterQuality.low,
               errorBuilder: (context, error, stack) {
-                _markFailed();
+                _markFailed(local: true);
                 return _letter();
               },
             ),
@@ -63,7 +63,7 @@ class _AppGlyphState extends State<AppGlyph> {
     }
 
     final art = widget.app.artworkUrl;
-    if (!_failed && isMzstaticArtwork(art)) {
+    if (!_networkFailed && isMzstaticArtwork(art)) {
       return _frame(
         ClipRRect(
           borderRadius: BorderRadius.circular(widget.size * 0.22),
@@ -74,7 +74,7 @@ class _AppGlyphState extends State<AppGlyph> {
             fit: BoxFit.cover,
             filterQuality: FilterQuality.low,
             errorBuilder: (context, error, stack) {
-              _markFailed();
+              _markFailed(local: false);
               return _letter();
             },
           ),
@@ -85,10 +85,18 @@ class _AppGlyphState extends State<AppGlyph> {
     return _letter();
   }
 
-  void _markFailed() {
+  void _markFailed({required bool local}) {
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) {
+        setState(() {
+          if (local) {
+            _fileFailed = true;
+          } else {
+            _networkFailed = true;
+          }
+        });
+      }
     });
   }
 

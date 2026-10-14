@@ -1,12 +1,59 @@
 package apple
 
 import (
+	"bytes"
+	"context"
+	"image"
+	"image/color"
+	"image/png"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
+	"restore/core/env"
 	"testing"
 
 	rerr "restore/core/errors"
 )
+
+type catalogTransport func(*http.Request) (*http.Response, error)
+
+func (f catalogTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestCatalogResolvesRegionalRemovalAndCachesLogo(t *testing.T) {
+	folder := t.TempDir()
+	c := NewCatalog(env.Paths{StateDir: folder, IconsDir: filepath.Join(folder, "icons")}, nil)
+	img := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	img.SetNRGBA(0, 0, color.NRGBA{R: 255, A: 255})
+	var icon bytes.Buffer
+	png.Encode(&icon, img)
+	var countries []string
+	c.http = &http.Client{Transport: catalogTransport(func(req *http.Request) (*http.Response, error) {
+		body := icon.Bytes()
+		if req.URL.Hostname() == "itunes.apple.com" {
+			country := req.URL.Query().Get("country")
+			countries = append(countries, country)
+			body = []byte(`{"results":[]}`)
+			if country == "us" {
+				body = []byte(`{"results":[{"trackId":985746746,"bundleId":"com.hammerandchisel.discord","trackName":"Discord","artworkUrl100":"https://is1-ssl.mzstatic.com/discord.png"}]}`)
+			}
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	})}
+	apps, err := c.Apps(context.Background(), nil, []int64{985746746}, "TR")
+	if err != nil || len(apps) != 1 || apps[0].Name != "Discord" || apps[0].IconPath == "" || !reflect.DeepEqual(countries, []string{"tr", "us"}) {
+		t.Fatalf("regional metadata/logo missing: %+v %v %v", apps, countries, err)
+	}
+	if _, err := os.Stat(apps[0].IconPath); err != nil {
+		t.Fatal(err)
+	}
+	c.http.Transport = catalogTransport(func(*http.Request) (*http.Response, error) { t.Fatal("cached icon requested network"); return nil, nil })
+	again, err := c.Apps(context.Background(), nil, []int64{985746746}, "TR")
+	if err != nil || len(again) != 1 || again[0].IconPath != apps[0].IconPath {
+		t.Fatal("offline icon lost", err)
+	}
+}
 
 func TestParseLookupThree(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "testdata", "itunes_lookup_three.json"))

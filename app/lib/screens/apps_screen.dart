@@ -46,14 +46,17 @@ class _AppsScreenState extends State<AppsScreen> {
         continue;
       }
       final cat = s.catalog[a.bundleId];
-      out.add(CatalogApp(
-        name: a.name.isNotEmpty ? a.name : (cat?.name ?? a.bundleId),
-        bundleId: a.bundleId,
-        appId: cat?.appId ?? 0,
-        version: a.version,
-        iconPath: cat?.iconPath,
-        installed: true,
-      ));
+      out.add(
+        CatalogApp(
+          name: a.name.isNotEmpty ? a.name : (cat?.name ?? a.bundleId),
+          bundleId: a.bundleId,
+          appId: cat?.appId ?? 0,
+          version: a.version,
+          iconPath: cat?.iconPath,
+        artworkUrl: cat?.artworkUrl,
+          installed: true,
+        ),
+      );
     }
     return out;
   }
@@ -71,18 +74,15 @@ class _AppsScreenState extends State<AppsScreen> {
 
   Future<void> _submit(String raw) async {
     final s = widget.state;
+    if (raw.trim().isEmpty) return;
     final id = s.parseQueryId(raw);
-    if (id != null) {
-      await s.lookup(id);
-      if (s.storeHits.length == 1 && mounted) {
-        await showVersionDialog(context, s, s.storeHits.first);
-        return;
-      }
-    }
-    if (s.appsTab == AppsTab.store || id != null || raw.contains('.')) {
-      await s.lookup(raw);
-    } else {
-      setState(() {});
+    await s.lookup(raw);
+    if (id != null &&
+        s.searchQuery == id &&
+        !s.searchBusy &&
+        s.storeHits.length == 1 &&
+        mounted) {
+      await showVersionDialog(context, s, s.storeHits.first);
     }
   }
 
@@ -110,14 +110,23 @@ class _AppsScreenState extends State<AppsScreen> {
           Text('Приложения', style: Theme.of(context).textTheme.headlineSmall),
           if (s.purchasesNote.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(s.purchasesNote, style: const TextStyle(color: NagaColors.muted)),
+            Text(
+              s.purchasesNote,
+              style: const TextStyle(color: NagaColors.muted),
+            ),
           ],
           const SizedBox(height: 16),
           TextField(
             controller: _q,
-            decoration: const InputDecoration(
-              hintText: 'Название, ссылка на App Store или идентификатор',
-              prefixIcon: Icon(Icons.search, color: NagaColors.ink),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Название приложения, например Discord',
+              prefixIcon: const Icon(Icons.search, color: NagaColors.ink),
+              suffixIcon: IconButton(
+                tooltip: 'Найти',
+                onPressed: () => _submit(_q.text),
+                icon: const Icon(Icons.arrow_forward),
+              ),
             ),
             onChanged: (_) => setState(() {}),
             onSubmitted: _submit,
@@ -129,7 +138,7 @@ class _AppsScreenState extends State<AppsScreen> {
             tabs: const [
               NagaTab(AppsTab.phone, 'На телефоне'),
               NagaTab(AppsTab.gone, 'Удалённые'),
-              NagaTab(AppsTab.store, 'Магазин'),
+              NagaTab(AppsTab.store, 'Поиск'),
             ],
           ),
           if (s.bannerError != null && s.section == Section.apps) ...[
@@ -166,10 +175,16 @@ class _AppsScreenState extends State<AppsScreen> {
         final q = _q.text.trim();
         return NagaEmpty(
           mascot: const NagaMascot(pose: NagaPose.question, height: 160),
-          text: s.phoneAppsNote.isNotEmpty ? s.phoneAppsNote : 'На телефоне ничего не нашлось',
+          text: s.phoneAppsNote.isNotEmpty
+              ? s.phoneAppsNote
+              : 'На телефоне ничего не нашлось',
           action: q.isEmpty
               ? null
-              : NagaButton(label: 'Искать в App Store: $q', kind: NagaButtonKind.ghost, onPressed: () => _submit(q)),
+              : NagaButton(
+                  label: 'Найти приложение: $q',
+                  kind: NagaButtonKind.ghost,
+                  onPressed: () => _submit(q),
+                ),
         );
       }
       return _grid(apps);
@@ -184,16 +199,23 @@ class _AppsScreenState extends State<AppsScreen> {
       }
       return _grid(apps);
     }
-    if (s.searchBusy) {
+    if (s.searchBusy && s.storeHits.isEmpty) {
       return const Center(child: SizedBox(width: 240, child: NagaBusy()));
     }
     if (s.storeHits.isEmpty) {
-      return const NagaEmpty(
-        mascot: NagaMascot(pose: NagaPose.phone, height: 160),
-        text: 'Apple не отдаёт данные об удалённых приложениях. Поищите во вкладке Удалённые или введите идентификатор.',
+      return NagaEmpty(
+        mascot: const NagaMascot(pose: NagaPose.phone, height: 160),
+        text: s.searchQuery.isEmpty
+            ? 'Введите название приложения и нажмите Enter или кнопку поиска.'
+            : 'Ничего не найдено. Попробуйте другое название. Можно также вставить ссылку на App Store или ID.',
       );
     }
-    return _grid(s.storeHits);
+    return Column(
+      children: [
+        if (s.searchBusy) const LinearProgressIndicator(),
+        Expanded(child: _grid(s.storeHits)),
+      ],
+    );
   }
 
   Widget _grid(List<CatalogApp> apps) {
@@ -208,7 +230,9 @@ class _AppsScreenState extends State<AppsScreen> {
       itemBuilder: (context, i) {
         final a = apps[i];
         final canOpen = !(a.appId == 0 && a.bundleId.isEmpty);
-        final showOriginal = a.original.isNotEmpty && a.original.toLowerCase() != a.name.toLowerCase();
+        final showOriginal =
+            a.original.isNotEmpty &&
+            a.original.toLowerCase() != a.name.toLowerCase();
         final canDelete = a.installed && a.bundleId.isNotEmpty;
         return NagaPanel(
           onTap: canOpen ? () => _open(a) : null,
@@ -222,7 +246,10 @@ class _AppsScreenState extends State<AppsScreen> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
               ),
               if (showOriginal)
                 Text(
@@ -233,7 +260,10 @@ class _AppsScreenState extends State<AppsScreen> {
                   style: const TextStyle(fontSize: 11, color: NagaColors.muted),
                 ),
               if (a.version.isNotEmpty)
-                Text(a.version, style: const TextStyle(fontSize: 11, color: NagaColors.muted)),
+                Text(
+                  a.version,
+                  style: const TextStyle(fontSize: 11, color: NagaColors.muted),
+                ),
               if (canDelete) ...[
                 const Spacer(),
                 GestureDetector(
@@ -243,7 +273,11 @@ class _AppsScreenState extends State<AppsScreen> {
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
                       'Удалить',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: NagaColors.azureDeep),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: NagaColors.azureDeep,
+                      ),
                     ),
                   ),
                 ),
@@ -262,10 +296,19 @@ class _AppsScreenState extends State<AppsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: NagaColors.paper,
         title: Text(a.name),
-        content: const Text('Приложение и его данные на телефоне будут удалены.'),
+        content: const Text(
+          'Приложение и его данные на телефоне будут удалены.',
+        ),
         actions: [
-          NagaButton(label: 'Нет', kind: NagaButtonKind.ghost, onPressed: () => Navigator.pop(ctx, false)),
-          NagaButton(label: 'Удалить', onPressed: () => Navigator.pop(ctx, true)),
+          NagaButton(
+            label: 'Нет',
+            kind: NagaButtonKind.ghost,
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          NagaButton(
+            label: 'Удалить',
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
         ],
       ),
     );

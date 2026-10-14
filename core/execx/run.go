@@ -30,13 +30,15 @@ func (r Result) Combined() string {
 }
 
 type Options struct {
-	Timeout   time.Duration
-	Env       []string
-	Dir       string
-	Setpgid   bool
-	OnStderr  func(line string)
-	OnStdout  func(line string)
-	OnProcess func(*os.Process)
+	Timeout    time.Duration
+	WaitDelay  time.Duration
+	Env        []string
+	Dir        string
+	Setpgid    bool
+	OnStderr   func(line string)
+	OnStdout   func(line string)
+	OnProcess  func(*os.Process)
+	ExtraFiles []*os.File
 }
 
 func Run(ctx context.Context, bin string, args []string, opts Options) Result {
@@ -46,6 +48,8 @@ func Run(ctx context.Context, bin string, args []string, opts Options) Result {
 		defer cancel()
 	}
 	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.ExtraFiles = opts.ExtraFiles
+	cmd.WaitDelay = opts.WaitDelay
 	if opts.Dir != "" {
 		cmd.Dir = opts.Dir
 	}

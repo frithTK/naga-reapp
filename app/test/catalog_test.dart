@@ -12,7 +12,7 @@ void main() {
     final raw = await rootBundle.loadString('assets/catalog/apps.json');
     final list = jsonDecode(raw) as List;
     expect(list, isNotEmpty);
-    expect(list.length, 64);
+    expect(list.length, 65);
     final ids = <int>{};
     for (final e in list) {
       final m = e as Map<String, dynamic>;

@@ -18,6 +18,7 @@ Copy-Item -Force $Core (Join-Path $Payload "naga-core.exe")
 $Tools = Join-Path $Payload "tools\bin"
 New-Item -ItemType Directory -Force -Path $Tools | Out-Null
 Copy-Item -Force (Join-Path $Root "tools\windows\bin\ipatool.exe") (Join-Path $Tools "ipatool.exe")
+Copy-Item -Force (Join-Path $Root "tools\windows\bin\naga-store-auth.exe") (Join-Path $Tools "naga-store-auth.exe")
 Copy-Item -Force (Join-Path $Root "tools\windows\bin\ios.exe") (Join-Path $Tools "ios.exe")
 Copy-Item -Force (Join-Path $Root "packaging\BETA-windows.txt") (Join-Path $Payload "BETA.txt")
 Write-Output "папка: $Payload"

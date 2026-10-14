@@ -25,8 +25,11 @@ type Client struct {
 	wifiDone map[string]struct{}
 	wifiBusy map[string]bool
 
-	bridgeOnce sync.Once
-	bridgeSock string
+	bridgeOnce  sync.Once
+	bridgeSock  string
+	commandEnv  []string
+	boundTarget *Target
+	checkRoute  func(context.Context) error
 }
 
 type Device struct {
@@ -59,10 +62,23 @@ type App struct {
 
 func (c *Client) run(ctx context.Context, args []string, timeout time.Duration) execx.Result {
 	var res execx.Result
-	_ = c.Queue.Do(ctx, func() error {
+	err := c.Queue.Do(ctx, func() error {
+		if c.checkRoute != nil {
+			if err := c.checkRoute(ctx); err != nil {
+				return err
+			}
+		}
 		res = execx.Run(ctx, c.Bin, args, execx.Options{Timeout: timeout, Env: c.iosEnv()})
 		return nil
 	})
+	if err != nil {
+		res.Code = -1
+		if c.boundTarget != nil {
+			res.Err = err
+		} else {
+			res.Err = rerr.New(rerr.Cancelled, "операция с телефоном отменена")
+		}
+	}
 	return res
 }
 
@@ -78,7 +94,9 @@ func (c *Client) List(ctx context.Context) ([]Device, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.allowWifi(ctx, devs)
+	if c.boundTarget == nil {
+		c.allowWifi(ctx, devs)
+	}
 	return devs, nil
 }
 
@@ -110,7 +128,9 @@ func (c *Client) Info(ctx context.Context, udid string) (*Info, error) {
 		return nil, rerr.New(rerr.AppleServiceChanged, "не удалось разобрать info устройства").WithRaw(res.Combined())
 	}
 	c.fillExtras(ctx, udid, info)
-	c.allowWifi(ctx, []Device{{UDID: udid, Network: info.Network}})
+	if c.boundTarget == nil {
+		c.allowWifi(ctx, []Device{{UDID: udid, Network: info.Network}})
+	}
 	return info, nil
 }
 
@@ -142,6 +162,9 @@ func (c *Client) Apps(ctx context.Context, udid string, system bool) ([]App, err
 }
 
 func deviceErr(res execx.Result) error {
+	if err, ok := res.Err.(*rerr.E); ok {
+		return err
+	}
 	combined := res.Combined()
 	if res.Code == 0 {
 		if e := rerr.MapDevice(combined); e != nil && e.Code == rerr.EnvMissingDeviceStack {
@@ -405,13 +428,11 @@ func parseDisk(stdout string, info *Info) {
 	if json.Unmarshal([]byte(raw), &m) != nil {
 		return
 	}
-	if n, ok := numberVal(m, "TotalDataCapacity", "TotalDiskCapacity", "total", "AmountDataAvailable"); ok && n > 0 {
-		if _, has := m["TotalDataCapacity"]; has || m["TotalDiskCapacity"] != nil || m["total"] != nil {
-			v := int64(n)
-			info.DiskTotal = &v
-		}
+	if n, ok := numberVal(m, "TotalDataCapacity", "TotalDiskCapacity", "TotalBytes", "total"); ok && n > 0 {
+		v := int64(n)
+		info.DiskTotal = &v
 	}
-	if n, ok := numberVal(m, "AmountDataAvailable", "free", "Free"); ok {
+	if n, ok := numberVal(m, "AmountDataAvailable", "FreeBytes", "free", "Free"); ok {
 		v := int64(n)
 		info.DiskFree = &v
 	}

@@ -35,7 +35,7 @@ void main() {
     await tester.pump();
 
     final gone = find.byKey(const ValueKey('tab-Удалённые'));
-    final store = find.byKey(const ValueKey('tab-Магазин'));
+    final store = find.byKey(const ValueKey('tab-Поиск'));
     final goneAt = tester.getTopLeft(gone);
     final storeAt = tester.getTopLeft(store);
 

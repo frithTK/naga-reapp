@@ -32,6 +32,8 @@ class RestoreProgress extends StatelessWidget {
                 child: switch (job.stage) {
                   JobStage.done => _done(context, job),
                   JobStage.failed => _fail(context, job),
+                  JobStage.interrupted => _interrupted(context, job),
+                  JobStage.cancelled => _cancelled(context, job),
                   _ => _progress(context, job),
                 },
               ),
@@ -44,7 +46,7 @@ class RestoreProgress extends StatelessWidget {
 
   Widget _progress(BuildContext context, InstallJob job) {
     final total = job.total;
-    final hasTotal = total > 0;
+    final hasTotal = total > 0 && job.stage == JobStage.downloading;
     final value = hasTotal ? (job.downloaded / total).clamp(0.0, 1.0) : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -52,7 +54,11 @@ class RestoreProgress extends StatelessWidget {
       children: [
         const Center(child: NagaMascot(pose: NagaPose.progress, height: 140)),
         const SizedBox(height: 12),
-        Text(job.app.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        Text(
+          job.app.name,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        _target(job),
         const SizedBox(height: 8),
         Text(job.message),
         const SizedBox(height: 16),
@@ -66,10 +72,25 @@ class RestoreProgress extends StatelessWidget {
         Text(
           hasTotal
               ? 'Скачиваем ${formatBytes(job.downloaded)} из ${formatBytes(total)}'
-              : (job.downloaded > 0 ? 'Скачано ${formatBytes(job.downloaded)}' : ''),
+              : (job.stage == JobStage.downloading && job.downloaded > 0
+                    ? 'Скачано ${formatBytes(job.downloaded)}'
+                    : ''),
           style: const TextStyle(color: NagaColors.muted, fontSize: 13),
         ),
-        if (job.speed > 0) Text('${formatBytes(job.speed)}/с', style: const TextStyle(color: NagaColors.muted, fontSize: 13)),
+        if (job.speed > 0 && job.stage == JobStage.downloading)
+          Text(
+            '${formatBytes(job.speed)}/с',
+            style: const TextStyle(color: NagaColors.muted, fontSize: 13),
+          ),
+        if (job.stage == JobStage.installing)
+          Align(
+            alignment: Alignment.centerRight,
+            child: NagaButton(
+              label: job.cancelling ? 'Останавливаем…' : 'Отменить',
+              kind: NagaButtonKind.ghost,
+              onPressed: job.cancelling ? null : state.cancelInstall,
+            ),
+          ),
         if (job.stage == JobStage.downloading)
           Align(
             alignment: Alignment.centerRight,
@@ -83,7 +104,9 @@ class RestoreProgress extends StatelessWidget {
                   kind: NagaButtonKind.ghost,
                   onPressed: job.cancelling
                       ? null
-                      : (job.paused ? state.resumeDownload : state.pauseDownload),
+                      : (job.paused
+                            ? state.resumeDownload
+                            : state.pauseDownload),
                 ),
                 NagaButton(
                   label: 'Отменить',
@@ -103,7 +126,12 @@ class RestoreProgress extends StatelessWidget {
       children: [
         const NagaMascot(pose: NagaPose.success, height: 140),
         const SizedBox(height: 12),
-        Text(job.message, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        _target(job),
+        Text(
+          job.message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -122,13 +150,133 @@ class RestoreProgress extends StatelessWidget {
     );
   }
 
+  Widget _target(InstallJob job) {
+    final phone = job.phone;
+    if (phone == null) {
+      final transport = job.installStatus?.transport;
+      if (transport != 'usb' && transport != 'network') return const SizedBox.shrink();
+      return Text('Соединение: ${transport == 'usb' ? 'USB' : 'Wi-Fi'}',
+          style: const TextStyle(color: NagaColors.muted, fontSize: 13));
+    }
+    final title = phone.model.isNotEmpty
+        ? phone.model
+        : phone.name.isNotEmpty
+        ? phone.name
+        : 'iPhone';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Text(
+        [
+          'На $title',
+          job.transport == 'network' ? 'Wi-Fi' : 'USB',
+          if (job.version.metaLabel.isNotEmpty || job.version.versionString.isNotEmpty)
+            job.version.metaLabel.isNotEmpty ? job.version.metaLabel : job.version.versionString,
+        ].join(' · '),
+        style: const TextStyle(color: NagaColors.muted, fontSize: 13),
+      ),
+    );
+  }
+
+  Widget _cancelled(BuildContext context, InstallJob job) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Операция отменена',
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+      ),
+      _target(job),
+      const SizedBox(height: 16),
+      Align(
+        alignment: Alignment.centerRight,
+        child: NagaButton(label: 'Закрыть', onPressed: state.dismissJob),
+      ),
+    ],
+  );
+
+  Widget _interrupted(BuildContext context, InstallJob job) {
+    final observation = job.installStatus?.observation;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Результат установки не подтверждён',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        _target(job),
+        Text(
+          job.recovered
+              ? 'Подключите исходный iPhone для проверки незавершённой установки. Повторная установка сама не начнётся.'
+              : 'Проверьте приложение на выбранном iPhone. Повторная установка сама не начнётся.',
+        ),
+        if (observation != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            observation['present'] == true
+                ? 'Приложение есть на телефоне${observation['version'] is String ? ', версия ${observation['version']}' : ''}. Проверьте запуск и свои данные.'
+                : 'При проверке приложение на телефоне не найдено.',
+          ),
+        ],
+        if (job.error != null) ...[
+          const SizedBox(height: 8),
+          Text(job.error!.message),
+        ],
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            NagaButton(
+              label: job.checkingStatus || job.recovering
+                  ? 'Проверяем…'
+                  : 'Проверить на iPhone',
+              onPressed:
+                  job.checkingStatus || job.recovering || job.beginPending
+                  ? null
+                  : state.checkInstallResult,
+            ),
+            if (job.requestMissing && !job.recovered)
+              NagaButton(
+                label: 'Повторить запрос',
+                kind: NagaButtonKind.ghost,
+                onPressed:
+                    job.beginPending || job.checkingStatus || job.recovering
+                    ? null
+                    : state.repeatInstallRequest,
+              ),
+            if (job.reconciled) ...[
+              if (!job.recovered)
+                NagaButton(
+                  label: 'Установить заново',
+                  kind: NagaButtonKind.ghost,
+                  onPressed:
+                      job.checkingStatus || job.beginPending || job.recovering
+                      ? null
+                      : state.retryJob,
+                ),
+              NagaButton(
+                label: 'Закрыть',
+                kind: NagaButtonKind.ghost,
+                onPressed: state.dismissJob,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _fail(BuildContext context, InstallJob job) {
     if (job.interrupted) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(job.app.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          Text(
+            job.app.name,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          ),
           const SizedBox(height: 8),
           const Text('оборвалось'),
           const SizedBox(height: 16),
@@ -168,7 +316,9 @@ class RestoreProgress extends StatelessWidget {
           raw: err?.raw,
           framed: false,
           onRetry: notPurchased ? null : state.retryJob,
-          onTryOlder: notPurchased ? null : state.tryOlderVersion,
+          onTryOlder: notPurchased || job.app.appId == 0
+              ? null
+              : state.tryOlderVersion,
           onLogin: () {
             state.dismissJob();
             showAuthDialog(context, state);
@@ -177,7 +327,11 @@ class RestoreProgress extends StatelessWidget {
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerRight,
-          child: NagaButton(label: 'Закрыть', kind: NagaButtonKind.ghost, onPressed: state.dismissJob),
+          child: NagaButton(
+            label: 'Закрыть',
+            kind: NagaButtonKind.ghost,
+            onPressed: state.dismissJob,
+          ),
         ),
       ],
     );

@@ -12,14 +12,15 @@ import (
 )
 
 type Paths struct {
-	Root     string
-	Ipatool  string
-	IOS      string
-	LogFile  string
-	IPADir   string
-	StateDir string
-	IconsDir string
-	MetaDir  string
+	Root        string
+	Ipatool     string
+	IOS         string
+	AppleBridge string
+	LogFile     string
+	IPADir      string
+	StateDir    string
+	IconsDir    string
+	MetaDir     string
 }
 
 func Resolve(ipatoolFlag, iosFlag, logFlag string) Paths {
@@ -29,6 +30,7 @@ func Resolve(ipatoolFlag, iosFlag, logFlag string) Paths {
 	p := Paths{Root: root, StateDir: state}
 	p.Ipatool = firstExisting(append([]string{ipatoolFlag}, toolBeside(root, "ipatool")...)...)
 	p.IOS = firstExisting(append([]string{iosFlag}, toolBeside(root, "ios")...)...)
+	p.AppleBridge = FindAppleBridge(root, "")
 	if logFlag != "" {
 		p.LogFile = logFlag
 	} else {
@@ -45,6 +47,40 @@ func Resolve(ipatoolFlag, iosFlag, logFlag string) Paths {
 	p.IconsDir = filepath.Join(state, "icons")
 	p.MetaDir = filepath.Join(state, "meta")
 	return p
+}
+
+// FindAppleBridge never consults PATH. An explicit development override must
+// resolve on its own; a bad override must not silently run a bundled binary.
+func FindAppleBridge(root, explicit string) string {
+	if explicit == "" {
+		explicit = os.Getenv("NAGA_APPLE_BRIDGE")
+	}
+	candidates := []string{explicit}
+	if explicit == "" {
+		name := "naga-apple-bridge"
+		if runtime.GOOS == "windows" {
+			name += ".exe"
+		}
+		candidates = []string{filepath.Join(root, name), filepath.Join(root, "tools", "bin", name)}
+	}
+	for _, path := range candidates {
+		if path == "" {
+			continue
+		}
+		absolute, err := filepath.Abs(path)
+		if err != nil {
+			continue
+		}
+		info, err := os.Stat(absolute)
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		if runtime.GOOS != "windows" && info.Mode().Perm()&0o111 == 0 {
+			continue
+		}
+		return absolute
+	}
+	return ""
 }
 
 // PlaceIPADir returns an ASCII directory for IPA files. A non-ASCII state

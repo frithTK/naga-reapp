@@ -2,11 +2,57 @@ package downloads
 
 import (
 	"archive/zip"
+	"bytes"
+	"image"
+	"image/color"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestLegacyLibraryReadsDisplayInfoWithoutChangingOwnership(t *testing.T) {
+	folder := t.TempDir()
+	filename := filepath.Join(folder, "979100289_887730215.ipa")
+	writeTinyIPA(t, filename, "com.naga.demo", true)
+	if err := WriteSidecar(filename, Sidecar{AppID: 979100289, VersionID: "887730215", Email: "synthetic@example.invalid"}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(filename + ".json")
+	items, err := List(folder)
+	if err != nil || len(items) != 1 {
+		t.Fatal(err)
+	}
+	item := items[0]
+	if item.Name != "Demo" || item.BundleID != "com.naga.demo" || item.Version != "1.2" || item.AppID != 979100289 || item.Email != "synthetic@example.invalid" {
+		t.Fatalf("legacy package not hydrated: %+v", item)
+	}
+	after, _ := os.ReadFile(filename + ".json")
+	if !bytes.Equal(before, after) {
+		t.Fatal("display refresh changed ownership metadata")
+	}
+}
+
+func TestIconCacheReplacesInvalidDataAndStaysPrivate(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "icons", "9.png")
+	os.MkdirAll(filepath.Dir(filename), 0o700)
+	os.WriteFile(filename, []byte("not an image"), 0o600)
+	if CachedIcon(filename) != "" {
+		t.Fatal("broken icon is treated as cached")
+	}
+	img := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+	img.SetNRGBA(0, 0, color.NRGBA{R: 255, A: 255})
+	var raw bytes.Buffer
+	png.Encode(&raw, img)
+	if StoreIcon(filename, raw.Bytes()) != filename || CachedIcon(filename) != filename {
+		t.Fatal("cache was not repaired")
+	}
+	info, err := os.Stat(filename)
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Fatal("icon cache permissions", err)
+	}
+}
 
 func TestImportRequiresPlist(t *testing.T) {
 	dir := t.TempDir()

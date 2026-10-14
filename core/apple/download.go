@@ -23,6 +23,7 @@ type downloadJob struct {
 	dest         string
 	expect       string
 	accountEmail string
+	lease        *SessionLease
 	paused       bool
 	done         chan struct{}
 	interrupted  bool
@@ -47,10 +48,13 @@ func (c *Client) ClaimLicense(ctx context.Context, appID int64, bundleID string,
 		return rerr.New(rerr.AppNotOwned, "нужна прежняя покупка")
 	}
 	res := c.storeRun(ctx, false, 2*time.Minute, "purchase", "--bundle-identifier", bundleID)
+	if e, ok := res.Err.(*rerr.E); ok {
+		return e
+	}
 	if res.Code == 0 || alreadyLicensed(res.Combined()) {
 		return nil
 	}
-	return rerr.MapApple(res.Combined(), rerr.AppleHint{})
+	return failStore(res)
 }
 
 func alreadyLicensed(out string) bool {
@@ -70,12 +74,24 @@ func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, o
 		return nil, err
 	}
 
-	accountEmail := ""
-	if acc, err := c.Status(parent); err == nil && acc != nil {
-		accountEmail = strings.TrimSpace(acc.Email)
+	lease, err := c.HoldSession(parent, "")
+	if err != nil {
+		return nil, err
 	}
-
-	c.DownloadMu.Lock()
+	started := false
+	defer func() {
+		if !started {
+			lease.Release()
+		}
+	}()
+	if !c.DownloadMu.TryLock() {
+		return nil, rerr.New(rerr.Internal, "уже идёт другая загрузка")
+	}
+	defer func() {
+		if !started {
+			c.DownloadMu.Unlock()
+		}
+	}()
 	c.mu.Lock()
 	for id, j := range c.downloads {
 		if j == nil {
@@ -87,19 +103,36 @@ func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, o
 			continue
 		}
 		c.mu.Unlock()
-		c.DownloadMu.Unlock()
 		return nil, rerr.New(rerr.Internal, "уже идёт другая загрузка")
 	}
 	c.mu.Unlock()
 
 	dest := destIPAPath(outDir, appID, versionID)
+	// Never relabel an existing IPA or resume another account's partial package.
+	if fileSize(dest) > 0 || fileSize(tmpIPAPath(dest)) > 0 {
+		sidecar, err := downloads.ReadInstallSidecar(dest)
+		if err != nil {
+			return nil, err
+		}
+		if sidecar.Email == "" || !downloads.AllowInstall(sidecar.Email, lease.Email()) {
+			return nil, rerr.New("ACCOUNT_MISMATCH_LIBRARY", "готовый или частичный пакет принадлежит другому аккаунту; выберите другой пакет")
+		}
+	}
+	// Publish ownership before ipatool can publish an installable IPA. Failure
+	// must prevent downloading, rather than leave a store package as an import.
+	if !existingValidIPA(dest) {
+		if err := downloads.WriteSidecar(dest, downloads.Sidecar{AppID: appID, VersionID: versionID, Email: lease.Email()}); err != nil {
+			return nil, err
+		}
+	}
 	jobID := "dl-" + strconv.FormatInt(time.Now().UnixMilli(), 10)
 	ctx, cancel := context.WithCancel(parent)
-	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, expect: strings.TrimSpace(expectVersion), accountEmail: accountEmail, tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
+	job := &downloadJob{id: jobID, cancel: cancel, dest: dest, expect: strings.TrimSpace(expectVersion), accountEmail: lease.Email(), lease: lease, tmpPath: tmpIPAPath(dest), done: make(chan struct{})}
 	c.mu.Lock()
 	c.downloads[jobID] = job
 	c.mu.Unlock()
 
+	started = true
 	go c.runDownload(ctx, job, appID, versionID, outDir)
 	return &DownloadStart{JobID: jobID}, nil
 }
@@ -122,14 +155,18 @@ func (c *Client) resolveDownloadDir(outDir string) string {
 }
 
 func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64, versionID, outDir string) {
+	defer job.cancel() // Stop progress polling when the worker has finished.
 	defer func() {
-		close(job.done)
 		c.mu.Lock()
 		if !job.interrupted {
 			delete(c.downloads, job.id)
 		}
 		c.mu.Unlock()
 		c.DownloadMu.Unlock()
+		if job.lease != nil {
+			job.lease.Release()
+		}
+		close(job.done)
 	}()
 
 	dest := destIPAPath(outDir, appID, versionID)
@@ -161,7 +198,11 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 		return
 	}
 	if res.Code != 0 {
-		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		mapped := downloadFailure(res)
+		if stopsDownload(mapped.Code) {
+			c.failDownload(job, appID, versionID, mapped)
+			return
+		}
 		if keepPartial(mapped.Code) || fileSize(tmp) > sizeBefore {
 			c.failDownload(job, appID, versionID, mapped)
 			return
@@ -175,7 +216,7 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 			return
 		}
 		if res.Code != 0 {
-			c.failDownload(job, appID, versionID, rerr.MapApple(res.Combined(), rerr.AppleHint{}))
+			c.failDownload(job, appID, versionID, downloadFailure(res))
 			return
 		}
 	}
@@ -227,7 +268,7 @@ func (c *Client) runDownloadAttempts(ctx context.Context, job *downloadJob, args
 		if res.Code == 0 {
 			return res
 		}
-		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		mapped := downloadFailure(res)
 		if !shouldRetryDownload(mapped.Code, res.Combined()) {
 			return res
 		}
@@ -236,6 +277,11 @@ func (c *Client) runDownloadAttempts(ctx context.Context, job *downloadJob, args
 }
 
 func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []string) execx.Result {
+	if job.lease != nil {
+		if err := job.lease.Check(ctx); err != nil {
+			return execx.Result{Code: -1, Err: err}
+		}
+	}
 	return execx.Run(ctx, c.Bin, args, execx.Options{
 		Setpgid: true,
 		OnProcess: func(p *os.Process) {
@@ -249,6 +295,10 @@ func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []stri
 			}
 			red := rerr.Redact(line)
 			switch {
+			case strings.Contains(line, "Requesting recovery info"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "recovery"})
+			case strings.Contains(line, "Preparing download authorization"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "authorization"})
 			case strings.Contains(line, "Requesting download info"):
 				c.emit("download.stage", map[string]any{"job": job.id, "stage": "info", "message": red})
 			case strings.Contains(line, "Downloading version id"):
@@ -273,6 +323,13 @@ func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []stri
 	})
 }
 
+func downloadFailure(res execx.Result) *rerr.E {
+	if e, ok := res.Err.(*rerr.E); ok {
+		return e
+	}
+	return rerr.MapApple(res.Combined(), rerr.AppleHint{})
+}
+
 func keepPartial(code string) bool {
 	switch code {
 	case rerr.AppNotOwned, rerr.OwnedButNotServed, rerr.Cancelled:
@@ -280,6 +337,16 @@ func keepPartial(code string) bool {
 	default:
 		return false
 	}
+}
+
+func stopsDownload(code string) bool {
+	switch code {
+	case "ACCOUNT_MISMATCH_LIBRARY", rerr.NotLoggedIn, rerr.Cancelled, rerr.SessionExpired,
+		rerr.BadCredentials, rerr.Needs2FA, rerr.AppNotOwned, rerr.OwnedButNotServed, rerr.AppUnavailable,
+		"STORE_RECOVERY_UNAVAILABLE", "STORE_RECOVERY_FAILED", "STORE_TERMS_REQUIRED", "STORE_DEVICE_VERIFICATION_REQUIRED", "STORE_DELIVERY_MISMATCH":
+		return true
+	}
+	return false
 }
 
 func fileSize(path string) int64 {
@@ -318,6 +385,12 @@ func (c *Client) finishDownload(job *downloadJob, path string, appID int64, vers
 		size = st.Size()
 	}
 	bundle, vid, ver := downloads.ParseIPAName(filepath.Base(path))
+	info, err := ipa.Inspect(path)
+	if err != nil {
+		c.failDownload(job, appID, versionID, rerr.New(rerr.InvalidPath, "не удалось проверить скачанный пакет"))
+		return
+	}
+	bundle, ver = info.BundleID, info.ShortVersion
 	if vid == "" {
 		vid = versionID
 	}
@@ -325,13 +398,17 @@ func (c *Client) finishDownload(job *downloadJob, path string, appID int64, vers
 	if c.Paths.IconsDir != "" && appID != 0 {
 		icon = downloads.ExtractIcon(path, filepath.Join(c.Paths.IconsDir, strconv.FormatInt(appID, 10)+".png"))
 	}
-	downloads.WriteSidecar(path, downloads.Sidecar{
+	if err := downloads.WriteSidecar(path, downloads.Sidecar{
 		AppID:     appID,
 		VersionID: vid,
 		BundleID:  bundle,
+		Name:      info.DisplayName,
 		Version:   ver,
 		Email:     job.accountEmail,
-	})
+	}); err != nil {
+		c.failDownload(job, appID, versionID, rerr.New(rerr.InvalidPath, "не удалось сохранить владельца пакета"))
+		return
+	}
 	c.emit("download.done", map[string]any{
 		"job":        job.id,
 		"path":       path,
@@ -354,6 +431,9 @@ func existingValidIPA(path string) bool {
 }
 
 func shouldRetryDownload(code, combined string) bool {
+	if stopsDownload(code) {
+		return false
+	}
 	switch code {
 	case rerr.AppNotOwned, rerr.OwnedButNotServed, rerr.Cancelled, rerr.IncompatibleOS:
 		return false

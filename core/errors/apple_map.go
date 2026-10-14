@@ -21,6 +21,30 @@ var (
 func MapApple(out string, hint AppleHint) *E {
 	raw := Redact(StripProgress(out))
 	lower := strings.ToLower(out)
+	if strings.Contains(lower, "recovery delivery identity mismatch") || strings.Contains(lower, "recovery package identity mismatch") ||
+		strings.Contains(lower, "recovery package version mismatch") {
+		return New("STORE_DELIVERY_MISMATCH", "полученный пакет не совпал с выбранным приложением или версией").WithRaw(raw)
+	}
+
+	if strings.Contains(lower, "download recovery session expired") {
+		return New(SessionExpired, "сессия магазина истекла").WithHint("войдите в Apple Account снова").WithRaw(raw)
+	}
+	if strings.Contains(lower, "download recovery device verification required") {
+		return New("STORE_DEVICE_VERIFICATION_REQUIRED", "Apple просит подтвердить компьютер для загрузки").WithRaw(raw)
+	}
+	if strings.Contains(lower, "download recovery terms acceptance required") {
+		return New("STORE_TERMS_REQUIRED", "Apple просит принять условия магазина").WithRaw(raw)
+	}
+	if strings.Contains(lower, "download recovery helper unavailable") {
+		return New("STORE_RECOVERY_UNAVAILABLE", "в сборке отсутствует компонент повторной загрузки").WithRaw(raw)
+	}
+	if strings.Contains(lower, "download recovery authorization") || strings.Contains(lower, "download recovery helper") ||
+		strings.Contains(lower, "download recovery cache") || strings.Contains(lower, "download recovery identity") {
+		return New("STORE_RECOVERY_FAILED", "не удалось подготовить повторную загрузку").WithRetry().WithRaw(raw)
+	}
+	if strings.Contains(lower, "download recovery apple store error (5002)") {
+		return New(TransientStoreError, "магазин ответил неизвестной ошибкой").WithRetry().WithRaw(raw)
+	}
 
 	if strings.Contains(lower, "failed to read 2fa") || strings.Contains(lower, "os error 6") {
 		if hint.IsLogin && !hint.HadAuthCode {
@@ -56,12 +80,12 @@ func MapApple(out string, hint AppleHint) *E {
 	}
 
 	if strings.Contains(lower, "empty songlist") {
-		return New(OwnedButNotServed, "лицензия есть, Apple не отдаёт пакет").
+		return New(OwnedButNotServed, "Apple не вернула пакет приложения").
 			WithRaw(raw)
 	}
 
 	if strings.Contains(lower, "license not found") || strings.Contains(out, "9610") {
-		return New(AppNotOwned, "у этого Apple Account нет лицензии на приложение").
+		return New(AppNotOwned, "Apple не подтвердила лицензию для этого запроса").
 			WithRaw(raw)
 	}
 
@@ -110,7 +134,7 @@ func MapApple(out string, hint AppleHint) *E {
 			WithRetry().
 			WithRaw(raw)
 	case "9610":
-		return New(AppNotOwned, "у этого Apple Account нет лицензии на приложение").
+		return New(AppNotOwned, "Apple не подтвердила лицензию для этого запроса").
 			WithRaw(raw)
 	case "-5000":
 		return loginRejected(hint, raw)

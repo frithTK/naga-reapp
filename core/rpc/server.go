@@ -52,7 +52,9 @@ func (s *Server) Emit(event string, params any) {
 }
 
 func (s *Server) Serve(in io.Reader, out io.Writer) error {
+	s.mu.Lock()
 	s.out = out
+	s.mu.Unlock()
 	scanner := bufio.NewScanner(in)
 	buf := make([]byte, 0, 64*1024)
 	scanner.Buffer(buf, 4*1024*1024)
@@ -70,8 +72,8 @@ func (s *Server) Serve(in io.Reader, out io.Writer) error {
 			s.handleLine(raw)
 		}(cp)
 	}
-	s.wg.Wait()
 	s.cancel()
+	s.wg.Wait()
 	if err := scanner.Err(); err != nil && err != io.EOF {
 		return err
 	}

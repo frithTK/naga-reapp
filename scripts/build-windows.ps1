@@ -2,6 +2,7 @@
 # из PowerShell, в корне репозитория уже лежит dist\naga-core.exe.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+& (Join-Path $Root 'scripts\build-store-tools.ps1')
 Set-Location (Join-Path $Root "app")
 
 flutter build windows --release --target lib/installer_main.dart

@@ -170,13 +170,13 @@ class CatalogApp {
         priceKnown: j['price_known'] as bool? ?? false,
       );
 
-  CatalogApp copyWith({String? iconPath, String? version, bool? installed, int? appId, String? name}) => CatalogApp(
+  CatalogApp copyWith({String? iconPath, String? artworkUrl, String? bundleId, String? version, bool? installed, int? appId, String? name}) => CatalogApp(
         name: name ?? this.name,
-        bundleId: bundleId,
+        bundleId: bundleId ?? this.bundleId,
         appId: appId ?? this.appId,
         version: version ?? this.version,
         iconPath: iconPath ?? this.iconPath,
-        artworkUrl: artworkUrl,
+        artworkUrl: artworkUrl ?? this.artworkUrl,
         note: note,
         sizeBytes: sizeBytes,
         seller: seller,
@@ -326,17 +326,57 @@ class LogEntry {
   final String? raw;
 }
 
-enum JobStage { downloading, verifying, installing, done, failed }
+enum JobStage {
+  downloading,
+  verifying,
+  installing,
+  done,
+  failed,
+  cancelled,
+  interrupted,
+}
 
 class InstallJob {
   InstallJob({
     required this.app,
-    required this.version,
-  });
+    required AppVersion version,
+    this.phone,
+    this.source,
+    this.recovered = false,
+  }) : version = AppVersion(
+         index: version.index,
+         externalVersionId: version.externalVersionId,
+         versionString: version.versionString,
+         isLatest: version.isLatest,
+         metaLabel: version.metaLabel,
+         releaseDate: version.releaseDate,
+         minimumOs: version.minimumOs,
+         metaLoaded: version.metaLoaded,
+         fitReason: version.fitReason,
+       );
 
   final CatalogApp app;
-  AppVersion version;
-  String jobId = '';
+  final AppVersion version;
+  final Phone? phone;
+  final DownloadItem? source;
+  final bool recovered;
+  String downloadJobId = '';
+  String installJobId = '';
+  InstallStatus? installStatus;
+  bool checkingStatus = false;
+  bool beginPending = false;
+  bool cancelInFlight = false;
+  bool recovering = false;
+  bool reconciled = false;
+  bool requestMissing = false;
+  String get transport => phone?.network == true ? 'network' : 'usb';
+  bool get terminal =>
+      stage == JobStage.done ||
+      stage == JobStage.failed ||
+      stage == JobStage.cancelled ||
+      stage == JobStage.interrupted;
+  bool get canLeave =>
+      terminal && (stage != JobStage.interrupted || reconciled);
   JobStage stage = JobStage.downloading;
   int downloaded = 0;
   int total = 0;
@@ -348,6 +388,40 @@ class InstallJob {
   bool paused = false;
   bool updating = false;
   bool interrupted = false;
+}
+
+class InstallStatus {
+  InstallStatus.fromJson(Map<String, dynamic> j)
+    : jobId = j['job_id'] as String? ?? '',
+      generation = j['generation'] as String? ?? '',
+      revision = (j['revision'] as num?)?.toInt() ?? 0,
+      stage = j['stage'] as String? ?? '',
+      transport = j['transport'] as String? ?? '',
+      effect = j['effect'] as String? ?? '',
+      durable = j['durable'] == true,
+      cancelRequested = j['cancel_requested'] == true,
+      resultOK = (j['result'] as Map?)?['ok'] == true,
+      observation = j['observation'] is Map
+          ? Map<String, dynamic>.from(j['observation'] as Map)
+          : null,
+      error = j['error'] is Map
+          ? RpcErrorRef(
+              code: (j['error'] as Map)['code'] as String? ?? 'INSTALL_FAILED',
+              message:
+                  (j['error'] as Map)['message'] as String? ??
+                  'Установка не выполнена',
+            )
+          : null;
+
+  final String jobId, generation, stage, effect, transport;
+  final int revision;
+  final bool durable, cancelRequested, resultOK;
+  final Map<String, dynamic>? observation;
+  final RpcErrorRef? error;
+  bool get terminal =>
+      const {'done', 'failed', 'cancelled', 'interrupted'}.contains(stage);
+  bool get confirmed =>
+      stage == 'done' && durable && effect == 'confirmed' && resultOK;
 }
 
 class RpcErrorRef {

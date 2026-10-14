@@ -9,9 +9,11 @@ void main() {
     }
   });
 
-  test('empty songList звучит как OWNED_BUT_NOT_SERVED', () {
+  test('empty songList не подтверждает покупку или отсутствие приложения', () {
     final c = copyFor('OWNED_BUT_NOT_SERVED');
-    expect(c.title.toLowerCase(), contains('лицензия'));
+    expect(c.title.toLowerCase(), contains('пакет'));
+    expect(c.title.toLowerCase(), isNot(contains('лицензия есть')));
+    expect(c.body.toLowerCase(), contains('нельзя определить наличие покупки'));
     expect(c.body.toLowerCase(), isNot(contains('нет в магазине')));
   });
 

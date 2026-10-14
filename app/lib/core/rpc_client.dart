@@ -38,12 +38,23 @@ class RpcEvent {
 }
 
 class RpcClient {
+  RpcClient({
+    this.executable,
+    this.arguments = const [],
+    this.installTimeout = const Duration(seconds: 10),
+    this.shutdownTimeout = const Duration(seconds: 3),
+  });
+
+  final String? executable;
+  final List<String> arguments;
+  final Duration installTimeout;
+  final Duration shutdownTimeout;
   Process? _proc;
+  int _epoch = 0;
   int _nextId = 1;
   final _pending = <int, Completer<dynamic>>{};
   final _events = StreamController<RpcEvent>.broadcast();
   final _stderr = StreamController<String>.broadcast();
-  bool _intentionalStop = false;
 
   Stream<RpcEvent> get events => _events.stream;
   Stream<String> get stderr => _stderr.stream;
@@ -51,42 +62,96 @@ class RpcClient {
 
   Future<void> start() async {
     await stop();
-    _intentionalStop = false;
-    final bin = _locateCore();
-    _proc = await Process.start(bin, const [], environment: {
-      ...Platform.environment,
-    });
-    _proc!.stdout
+    final epoch = ++_epoch;
+    final bin = executable ?? _locateCore();
+    final proc = await Process.start(
+      bin,
+      arguments,
+      environment: {...Platform.environment},
+    );
+    if (epoch != _epoch) {
+      proc.kill();
+      return;
+    }
+    _proc = proc;
+    unawaited(
+      proc.stdin.done.then<void>(
+        (_) {},
+        onError: (Object _) => _onProcDone(epoch),
+      ),
+    );
+    proc.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
-        .listen(_onLine, onDone: _onProcDone, onError: (_) => _onProcDone());
-    _proc!.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
-      _stderr.add(line);
+        .listen(
+          (line) {
+            if (epoch == _epoch) _onLine(line);
+          },
+          onDone: () => _onProcDone(epoch),
+          onError: (_) => _onProcDone(epoch),
+        );
+    proc.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen((
+      line,
+    ) {
+      if (epoch == _epoch) _stderr.add(line);
     });
+    unawaited(proc.exitCode.then((_) => _onProcDone(epoch)));
   }
 
   Future<void> stop() async {
-    _intentionalStop = true;
-    _failPending(RpcError(code: 'INTERNAL', message: 'ядро остановлено'));
-    _proc?.kill();
+    final proc = _proc;
     _proc = null;
+    _epoch++;
+    _failPending(RpcError(code: 'CORE_EXITED', message: 'ядро остановлено'));
+    if (proc == null) return;
+    try {
+      await proc.stdin.close().timeout(shutdownTimeout);
+      await proc.exitCode.timeout(shutdownTimeout);
+    } catch (_) {
+      proc.kill();
+      try {
+        await proc.exitCode.timeout(const Duration(seconds: 1));
+      } catch (_) {
+        proc.kill(ProcessSignal.sigkill);
+        await proc.exitCode.timeout(const Duration(seconds: 1));
+      }
+    }
   }
 
   Future<dynamic> call(String method, [Map<String, dynamic>? params]) async {
     final proc = _proc;
     if (proc == null) {
-      throw RpcError(code: 'INTERNAL', message: 'ядро не запущено');
+      throw RpcError(code: 'CORE_EXITED', message: 'ядро не запущено');
     }
     final id = _nextId++;
     final c = Completer<dynamic>();
     _pending[id] = c;
     final msg = <String, dynamic>{'id': id, 'method': method};
     if (params != null) msg['params'] = params;
-    proc.stdin.writeln(jsonEncode(msg));
-    return c.future.timeout(const Duration(minutes: 12), onTimeout: () {
+    final timeout = method.startsWith('install.') && method != 'install.start'
+        ? (method == 'install.reconcile'
+              ? const Duration(seconds: 20)
+              : installTimeout)
+        : const Duration(minutes: 12);
+    final response = c.future.timeout(
+      timeout,
+      onTimeout: () {
+        _pending.remove(id);
+        throw RpcError(
+          code: 'RPC_TIMEOUT',
+          message: 'нет ответа от ядра: $method',
+        );
+      },
+    );
+    try {
+      proc.stdin.writeln(jsonEncode(msg));
+    } catch (_) {
       _pending.remove(id);
-      throw RpcError(code: 'INTERNAL', message: 'нет ответа от ядра: $method');
-    });
+      c.completeError(
+        RpcError(code: 'CORE_EXITED', message: 'связь с ядром прервана'),
+      );
+    }
+    return response;
   }
 
   void _onLine(String line) {
@@ -95,15 +160,17 @@ class RpcClient {
     try {
       j = jsonDecode(line) as Map<String, dynamic>;
     } catch (_) {
-      _stderr.add(line);
+      _stderr.add('некорректный ответ ядра');
       return;
     }
     if (j.containsKey('event')) {
       final params = j['params'];
-      _events.add(RpcEvent(
-        j['event'] as String,
-        params is Map<String, dynamic> ? params : <String, dynamic>{},
-      ));
+      _events.add(
+        RpcEvent(
+          j['event'] as String,
+          params is Map<String, dynamic> ? params : <String, dynamic>{},
+        ),
+      );
       return;
     }
     final id = j['id'];
@@ -115,23 +182,22 @@ class RpcClient {
       c.complete(j['result']);
     } else {
       final err = j['error'];
-      c.completeError(err is Map<String, dynamic>
-          ? RpcError.fromJson(err)
-          : RpcError(code: 'INTERNAL', message: 'ошибка без тела'));
+      c.completeError(
+        err is Map<String, dynamic>
+            ? RpcError.fromJson(err)
+            : RpcError(code: 'INTERNAL', message: 'ошибка без тела'),
+      );
     }
   }
 
-  void _onProcDone() {
-    _failPending(RpcError(
-      code: 'INTERNAL',
-      message: _intentionalStop
-          ? 'ядро остановлено'
-          : 'ядро завершилось. Активная загрузка прервана, если она шла.',
-    ));
+  void _onProcDone(int epoch) {
+    if (epoch != _epoch) return;
+    _epoch++;
+    _failPending(
+      RpcError(code: 'CORE_EXITED', message: 'связь с ядром прервана'),
+    );
     _proc = null;
-    if (!_intentionalStop) {
-      _events.add(RpcEvent('core.died', const {}));
-    }
+    _events.add(RpcEvent('core.died', const {}));
   }
 
   void _failPending(RpcError e) {

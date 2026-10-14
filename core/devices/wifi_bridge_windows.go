@@ -4,4 +4,4 @@ package devices
 
 func (c *Client) ensureBridge() {}
 
-func (c *Client) iosEnv() []string { return nil }
+func (c *Client) iosEnv() []string { return c.commandEnv }

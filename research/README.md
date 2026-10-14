@@ -18,6 +18,12 @@
 | [version-metadata-fields.md](version-metadata-fields.md) | 8.2–8.3 | meta + Range |
 | [sap-artifacts.md](sap-artifacts.md) | 8.4 | SAP |
 | [old-ios-device.md](old-ios-device.md) | пробел | 6s/7/8 |
+| [xtool.md](xtool.md) | источник | установка с Linux, XKit, подпись и GSA |
+| [xtool-plan-review.md](xtool-plan-review.md) | проверка плана | исправления зависимостей, native-кода и приёмки |
+| [xtool-implementation-log.md](xtool-implementation-log.md) | внедрение | выполненный Linux-срез и оставшиеся задачи |
+| [xtool-integration-matrix.md](xtool-integration-matrix.md) | проверки | сборка, RPC, процессы и живой USB |
+| [discord-region-probe.md](discord-region-probe.md) | смена региона | Discord после РФ → Турция, контрольные приложения и границы выводов |
+| [consumer-redownload-probe.md](consumer-redownload-probe.md) | повторная загрузка | production recovery и живой RPC A/TR; Discord скачан, установлен и открыт на iPhone |
 | [decision.md](decision.md) | 9 | Go с оговорками |
 | [raw/](raw/) | — | сырые ответы |
 | [tooling/](tooling/) | 0.4–0.5 | CLI |

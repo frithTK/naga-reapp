@@ -100,6 +100,7 @@ class ErrorCard extends StatelessWidget {
       case 'NEEDS_2FA':
       case 'NOT_LOGGED_IN':
       case 'BAD_CREDENTIALS':
+      case 'ACCOUNT_MISMATCH_LIBRARY':
         return _Act('Войти', onLogin ?? state.clearBanner);
       case 'APP_NOT_OWNED':
         return onLogin != null ? _Act('Войти в другой аккаунт', onLogin!) : null;

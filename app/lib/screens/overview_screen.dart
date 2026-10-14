@@ -73,6 +73,12 @@ class OverviewScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       child: Row(
                         children: [
+                          AppGlyph(
+                            app: CatalogApp(name: item.title, bundleId: item.bundleId,
+                              appId: item.appId, iconPath: item.iconPath),
+                            size: 44,
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

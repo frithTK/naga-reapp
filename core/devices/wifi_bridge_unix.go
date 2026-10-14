@@ -47,6 +47,9 @@ func (c *Client) ensureBridge() {
 }
 
 func (c *Client) iosEnv() []string {
+	if c.commandEnv != nil {
+		return c.commandEnv
+	}
 	c.ensureBridge()
 	if c.bridgeSock == "" {
 		return nil
@@ -70,6 +73,8 @@ func startBridge() (string, error) {
 	return listenBridge(filepath.Join(os.TempDir(), fmt.Sprintf("naga-usbmux-%d.sock", os.Getuid())), "Network")
 }
 
+// Historical userspace-tunnel experiment: this relabels a network phone as USB.
+// Installation must use openTargetMux, which enforces the actual transport.
 func startUSBBridge() (string, error) {
 	return listenBridge(filepath.Join(os.TempDir(), fmt.Sprintf("naga-usbmux-usb-%d.sock", os.Getuid())), "USB")
 }

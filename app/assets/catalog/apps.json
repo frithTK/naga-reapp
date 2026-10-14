@@ -38,6 +38,14 @@
     "source": "apprestore-catalog 2026-09-09"
   },
   {
+    "name": "Discord",
+    "app_id": 985746746,
+    "bundle_id": "com.hammerandchisel.discord",
+    "original": "Дискорд",
+    "note": "Восстановление после смены региона РФ → Турция проверено. Нужна прежняя покупка на своём Apple Account.",
+    "source": "itunes.apple.com/search (US) + собственная проверка восстановления 2026-10-14"
+  },
+  {
     "name": "GetQuot (ВТБ Инвестиции)",
     "app_id": 6775435476,
     "bundle_id": "pro.smartitservices.getquote",

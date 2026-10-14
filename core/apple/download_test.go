@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -15,6 +16,19 @@ import (
 	rerr "restore/core/errors"
 	"restore/core/rpc"
 )
+
+// The download worker logs concurrently with the polling assertion.
+type lockedLogBuffer struct {
+	mu     sync.Mutex
+	buffer bytes.Buffer
+}
+
+func (b *lockedLogBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buffer.Write(p)
+}
+func (b *lockedLogBuffer) String() string { b.mu.Lock(); defer b.mu.Unlock(); return b.buffer.String() }
 
 func TestParseSearchPriceKnown(t *testing.T) {
 	free := parseSearch(`[{"id":1,"price":0,"bundleId":"a.free"}]`)
@@ -155,7 +169,7 @@ func TestResolveDownloadDirCyrillic(t *testing.T) {
 
 func TestDownloadStartCyrillicOutDir(t *testing.T) {
 	ascii := t.TempDir()
-	c := New("/bin/false", "", nil, rpc.NewSerial(time.Second), nil, env.Paths{IPADir: ascii})
+	c := New(downloadTool(t, "#!/bin/sh\nexit 1\n"), "", nil, rpc.NewSerial(time.Second), nil, env.Paths{IPADir: ascii})
 	st, err := c.DownloadStart(context.Background(), 1, "2", filepath.Join(os.TempDir(), "кириллица"), "")
 	if err != nil {
 		var e *rerr.E
@@ -191,6 +205,12 @@ func writeTool(t *testing.T, body string) string {
 	return path
 }
 
+func downloadTool(t *testing.T, body string) string {
+	t.Helper()
+	status := "case \" $* \" in *\" auth info \"*) echo '{\"email\":\"synthetic@example.invalid\"}'; exit 0 ;; esac\n"
+	return writeTool(t, strings.Replace(body, "#!/bin/sh\n", "#!/bin/sh\n"+status, 1))
+}
+
 func waitFile(t *testing.T, path string) {
 	t.Helper()
 	deadline := time.Now().Add(3 * time.Second)
@@ -205,7 +225,7 @@ func waitFile(t *testing.T, path string) {
 
 func TestPauseKeepsTmp(t *testing.T) {
 	dir := t.TempDir()
-	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
+	bin := downloadTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
 	c := New(bin, "x", nil, rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
 	st, err := c.DownloadStart(context.Background(), 9, "8", dir, "")
 	if err != nil {
@@ -213,8 +233,14 @@ func TestPauseKeepsTmp(t *testing.T) {
 	}
 	tmp := tmpIPAPath(destIPAPath(dir, 9, "8"))
 	waitFile(t, tmp)
+	if err := c.Logout(context.Background()); err != ErrAccountBusy {
+		t.Fatal("running download lost its account lock")
+	}
 	if err := c.DownloadPause(st.JobID); err != nil {
 		t.Fatal(err)
+	}
+	if err := c.Logout(context.Background()); err != ErrAccountBusy {
+		t.Fatal("paused download lost its account lock")
 	}
 	b, err := os.ReadFile(tmp)
 	if err != nil || string(b) != "aaaa" {
@@ -227,15 +253,18 @@ func TestPauseKeepsTmp(t *testing.T) {
 			n++
 		}
 	}
-	if n != 1 {
+	if n != 2 { // Partial package and its owner metadata.
 		t.Fatalf("files %d", n)
 	}
 	_ = c.DownloadCancel(st.JobID)
+	if err := c.Logout(context.Background()); err != nil {
+		t.Fatal("cancelled download retained account lock")
+	}
 }
 
 func TestCancelKeepsFinishedIPA(t *testing.T) {
 	dir := t.TempDir()
-	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
+	bin := downloadTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\nout=\nprev=\nfor a in \"$@\"; do\n  if [ \"$prev\" = \"-o\" ]; then out=$a; fi\n  prev=$a\ndone\ntmp=${out%.ipa}.ipa.tmp\nprintf aaaa > \"$tmp\"\necho \"Downloading to $tmp\" >&2\nsleep 60\n")
 	c := New(bin, "x", nil, rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
 	st, err := c.DownloadStart(context.Background(), 9, "8", dir, "")
 	if err != nil {
@@ -262,8 +291,8 @@ func TestCancelKeepsFinishedIPA(t *testing.T) {
 func TestRetryUsesSameOutput(t *testing.T) {
 	dir := t.TempDir()
 	logPath := filepath.Join(dir, "args.log")
-	bin := writeTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\necho \"$@\" >> "+logPath+"\nexit 1\n")
-	var buf bytes.Buffer
+	bin := downloadTool(t, "#!/bin/sh\ncase \" $* \" in *\" download \"*) ;; *) exit 0 ;; esac\necho \"$@\" >> "+logPath+"\nexit 1\n")
+	var buf lockedLogBuffer
 	c := New(bin, "x", slog.New(slog.NewTextHandler(&buf, nil)), rpc.NewSerial(time.Second), func(string, any) {}, env.Paths{IPADir: dir})
 	if _, err := c.DownloadStart(context.Background(), 9, "8", dir, ""); err != nil {
 		t.Fatal(err)

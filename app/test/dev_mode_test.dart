@@ -67,7 +67,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('На этой учётке нет покупки'), findsOneWidget);
+    expect(find.text('Apple не подтвердила покупку'), findsOneWidget);
     expect(find.text('Повторить'), findsNothing);
     expect(find.text('Нет лицензии'), findsNothing);
     expect(find.textContaining('connecting to'), findsNothing);

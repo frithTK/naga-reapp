@@ -1,11 +1,13 @@
 package downloads
 
 import (
-	"archive/zip"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -64,6 +66,10 @@ func List(dir string) ([]Item, error) {
 		}
 		bundle, vid, ver := ParseIPAName(e.Name())
 		item.BundleID, item.VersionID, item.Version = bundle, vid, ver
+		if id, err := strconv.ParseInt(bundle, 10, 64); err == nil && id > 0 {
+			item.AppID = id
+			item.BundleID = ""
+		}
 		if sc, ok := readSidecar(path); ok {
 			if sc.AppID != 0 {
 				item.AppID = sc.AppID
@@ -81,6 +87,19 @@ func List(dir string) ([]Item, error) {
 				item.Version = sc.Version
 			}
 			item.Email = sc.Email
+		}
+		// Repair display data for older downloads without rewriting ownership
+		// sidecars: an install may already have captured that exact metadata.
+		if info, err := ipa.Inspect(path); err == nil {
+			if info.BundleID != "" {
+				item.BundleID = info.BundleID
+			}
+			if info.ShortVersion != "" {
+				item.Version = info.ShortVersion
+			}
+			if info.DisplayName != "" && (item.Name == "" || item.Name == bundle || item.Name == item.BundleID) {
+				item.Name = info.DisplayName
+			}
 		}
 		out = append(out, item)
 	}
@@ -129,6 +148,31 @@ func AllowInstall(saved, current string) bool {
 		return false
 	}
 	return strings.EqualFold(saved, current)
+}
+
+// ReadInstallSidecar distinguishes a local import from unreadable/corrupt
+// ownership metadata. A corrupt sidecar must not silently become an import.
+func ReadInstallSidecar(path string) (Sidecar, error) {
+	parent, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return Sidecar{}, invalidSource()
+	}
+	defer parent.Close()
+	sidecar, _, _, err := readInstallMetadata(parent, filepath.Base(path)+".json")
+	return sidecar, err
+}
+
+func decodeInstallMetadata(data []byte) (Sidecar, error) {
+	var sidecar Sidecar
+	trimmed := strings.TrimSpace(string(data))
+	if !strings.HasPrefix(trimmed, "{") || json.Unmarshal(data, &sidecar) != nil {
+		return Sidecar{}, invalidSource()
+	}
+	sidecar.Email = strings.TrimSpace(sidecar.Email)
+	if (sidecar.AppID != 0 || sidecar.VersionID != "") && sidecar.Email == "" {
+		return Sidecar{}, invalidSource()
+	}
+	return sidecar, nil
 }
 
 func Import(dir, src string) (ImportResult, error) {
@@ -236,67 +280,47 @@ func InspectCopy(path string) (ImportResult, error) {
 	}, nil
 }
 
-func WriteSidecar(ipaPath string, sc Sidecar) {
+func WriteSidecar(ipaPath string, sc Sidecar) error {
 	if sc.SavedAt == "" {
 		sc.SavedAt = time.Now().UTC().Format(time.RFC3339)
 	}
 	b, err := json.MarshalIndent(sc, "", "  ")
 	if err != nil {
-		return
+		return err
 	}
-	_ = os.WriteFile(ipaPath+".json", b, 0o600)
-}
-
-func ExtractIcon(ipaPath, dest string) string {
-	if dest == "" {
-		return ""
-	}
-	if st, err := os.Stat(dest); err == nil && st.Size() > 0 {
-		return dest
-	}
-	zr, err := zip.OpenReader(ipaPath)
+	parent, err := os.OpenRoot(filepath.Dir(ipaPath))
 	if err != nil {
-		return ""
+		return invalidSource()
 	}
-	defer zr.Close()
-	var best *zip.File
-	var bestSize int64
-	for _, f := range zr.File {
-		name := f.Name
-		if !strings.Contains(name, ".app/") {
-			continue
-		}
-		base := strings.ToLower(filepath.Base(name))
-		if !strings.HasPrefix(base, "appicon") || !strings.HasSuffix(base, ".png") {
-			continue
-		}
-		if int64(f.UncompressedSize64) > bestSize {
-			best = f
-			bestSize = int64(f.UncompressedSize64)
-		}
+	defer parent.Close()
+	var nonce [16]byte
+	if _, err := rand.Read(nonce[:]); err != nil {
+		return err
 	}
-	if best == nil {
-		return ""
-	}
-	rc, err := best.Open()
+	name := ".metadata-" + hex.EncodeToString(nonce[:])
+	file, err := parent.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
-		return ""
+		return invalidSource()
 	}
-	defer rc.Close()
-	b, err := io.ReadAll(io.LimitReader(rc, 2<<20))
-	if err != nil || len(b) == 0 {
-		return ""
+	defer parent.Remove(name)
+	_, err = file.Write(b)
+	if err == nil {
+		err = file.Sync()
 	}
-	_ = os.MkdirAll(filepath.Dir(dest), 0o700)
-	tmp := dest + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return ""
+	closeErr := file.Close()
+	if err == nil {
+		err = closeErr
 	}
-	if err := os.Rename(tmp, dest); err != nil {
-		_ = os.Remove(tmp)
-		return ""
+	if err == nil {
+		err = parent.Rename(name, filepath.Base(ipaPath)+".json")
 	}
-	return dest
+	if err == nil {
+		err = syncMetadata(parent)
+	}
+	if err != nil {
+		return invalidSource()
+	}
+	return nil
 }
 
 func ParseIPAName(name string) (bundleID, versionID, version string) {

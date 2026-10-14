@@ -10,6 +10,7 @@ import (
 )
 
 type loginSession struct {
+	ctx      context.Context
 	email    string
 	password string
 	cancel   context.CancelFunc
@@ -24,14 +25,22 @@ func (c *Client) Login(ctx context.Context, email, password string) (*LoginStart
 	if email == "" || password == "" {
 		return nil, rerr.New(rerr.BadCredentials, "нужны почта и пароль")
 	}
+	release, err := c.mutateSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	c.mu.Lock()
 	if c.login != nil {
 		c.mu.Unlock()
 		return nil, rerr.New(rerr.Internal, "вход уже выполняется")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
-	c.login = &loginSession{email: email, password: password, cancel: cancel}
+	sess := &loginSession{ctx: ctx, email: email, password: password, cancel: cancel}
+	c.login = sess
+	c.setSessionPending(true)
 	c.mu.Unlock()
+	context.AfterFunc(ctx, func() { c.finishLogin(sess) })
 
 	c.emit("auth.stage", map[string]any{
 		"stage":   "sap",
@@ -43,7 +52,7 @@ func (c *Client) Login(ctx context.Context, email, password string) (*LoginStart
 
 	start, err := c.loginAttempt(ctx, email, password, "")
 	if err != nil || (start != nil && start.State == "logged_in") {
-		c.finishLogin()
+		c.finishLogin(sess)
 	}
 	if start != nil && start.State == "needs_2fa" {
 		c.emit("auth.needs_2fa", map[string]any{
@@ -58,18 +67,30 @@ func (c *Client) SubmitCode(ctx context.Context, code string) (*Account, error) 
 	if code == "" {
 		return nil, rerr.New(rerr.Needs2FA, "нужен код из сообщения Apple")
 	}
+	release, err := c.mutateSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	c.mu.Lock()
 	sess := c.login
 	c.mu.Unlock()
 	if sess == nil || sess.email == "" || sess.password == "" {
 		return nil, rerr.New(rerr.Internal, "нет активного входа, ожидающего код")
 	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(sess.ctx, cancel)
+	defer stop()
+	if sess.ctx.Err() != nil {
+		cancel()
+	}
 
 	start, err := c.loginAttempt(ctx, sess.email, sess.password, code)
 	if err != nil {
 		return nil, err
 	}
-	c.finishLogin()
+	c.finishLogin(sess)
 	if start.Account != nil {
 		return start.Account, nil
 	}
@@ -82,15 +103,22 @@ func (c *Client) loginAttempt(ctx context.Context, email, password, authCode str
 		rest = append(rest, "--auth-code", authCode)
 	}
 	var res execx.Result
-	_ = c.StoreQ.Do(ctx, func() error {
+	err := c.StoreQ.Do(ctx, func() error {
 		res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), execx.Options{
 			Timeout: 10 * time.Minute,
+			Setpgid: true, WaitDelay: time.Second,
 			OnStderr: func(line string) {
 				c.forwardAuthStage(line)
 			},
 		})
 		return nil
 	})
+	if err != nil {
+		return nil, rerr.New(rerr.Cancelled, "вход отменён")
+	}
+	if ctx.Err() != nil {
+		return nil, rerr.New(rerr.Cancelled, "вход отменён")
+	}
 	return classifyLogin(res, authCode != "")
 }
 
@@ -123,6 +151,7 @@ func (c *Client) CancelLogin() {
 	c.mu.Lock()
 	sess := c.login
 	c.login = nil
+	c.setSessionPending(false)
 	c.mu.Unlock()
 	if sess == nil {
 		return
@@ -132,13 +161,16 @@ func (c *Client) CancelLogin() {
 	}
 }
 
-func (c *Client) finishLogin() {
+func (c *Client) finishLogin(expected *loginSession) {
 	c.mu.Lock()
 	sess := c.login
-	c.login = nil
+	if sess == expected {
+		c.login = nil
+		c.setSessionPending(false)
+	}
 	c.mu.Unlock()
-	if sess != nil && sess.cancel != nil {
-		sess.cancel()
+	if expected != nil && expected.cancel != nil {
+		expected.cancel()
 	}
 }
 

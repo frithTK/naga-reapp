@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -14,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"restore/core/downloads"
 	"restore/core/env"
 )
 
@@ -61,6 +63,27 @@ func (c *Client) CatalogApps(ctx context.Context, bundleIDs []string, appIDs []i
 	return c.catalog.Apps(ctx, bundleIDs, appIDs, country)
 }
 
+func (c *Client) RememberCatalogApps(apps []CatalogApp) {
+	if c.catalog == nil {
+		c.catalog = NewCatalog(c.Paths, c.Log)
+	}
+	for _, app := range apps {
+		c.catalog.mu.Lock()
+		old := c.catalog.cache["id:"+strconv.FormatInt(app.AppID, 10)]
+		c.catalog.mu.Unlock()
+		if app.ArtworkURL == "" {
+			app.ArtworkURL = old.ArtworkURL
+		}
+		if app.IconPath == "" {
+			app.IconPath = old.IconPath
+		}
+		if app.Name == "" {
+			app.Name = old.Name
+		}
+		c.catalog.remember(app)
+	}
+}
+
 func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, country string) ([]CatalogApp, error) {
 	if country == "" {
 		country = "US"
@@ -68,7 +91,18 @@ func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, 
 	country = strings.ToLower(country)
 
 	want := make([]CatalogApp, 0, len(bundleIDs)+len(appIDs))
-	seen := map[int64]bool{}
+	positions := map[int64]int{}
+	add := func(app CatalogApp) {
+		if at, exists := positions[app.AppID]; exists {
+			if app.IconPath == "" {
+				app.IconPath = want[at].IconPath
+			}
+			want[at] = app
+		} else {
+			positions[app.AppID] = len(want)
+			want = append(want, app)
+		}
+	}
 	var missingIDs []int64
 	var missingBundles []string
 
@@ -78,9 +112,11 @@ func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, 
 			continue
 		}
 		if hit, ok := c.cache["id:"+strconv.FormatInt(id, 10)]; ok {
-			want = append(want, hit)
-			seen[id] = true
-			continue
+			hit.IconPath = downloads.CachedIcon(hit.IconPath)
+			add(hit)
+			if hit.ArtworkURL != "" || hit.IconPath != "" {
+				continue
+			}
 		}
 		missingIDs = append(missingIDs, id)
 	}
@@ -90,23 +126,32 @@ func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, 
 			continue
 		}
 		if hit, ok := c.cache[strings.ToLower(bid)]; ok {
-			if !seen[hit.AppID] {
-				want = append(want, hit)
-				seen[hit.AppID] = true
+			hit.IconPath = downloads.CachedIcon(hit.IconPath)
+			add(hit)
+			if hit.ArtworkURL != "" || hit.IconPath != "" {
+				continue
 			}
-			continue
 		}
 		missingBundles = append(missingBundles, bid)
 	}
 	c.mu.Unlock()
 
 	fetched := c.lookupIDs(ctx, missingIDs, country)
-	for _, a := range fetched {
-		if !seen[a.AppID] {
-			want = append(want, a)
-			seen[a.AppID] = true
+	if country != "us" {
+		found := map[int64]bool{}
+		for _, app := range fetched {
+			found[app.AppID] = true
 		}
-		c.remember(a)
+		remaining := make([]int64, 0)
+		for _, id := range missingIDs {
+			if !found[id] {
+				remaining = append(remaining, id)
+			}
+		}
+		fetched = append(fetched, c.lookupIDs(ctx, remaining, "us")...)
+	}
+	for _, a := range fetched {
+		add(a)
 	}
 
 	sem := make(chan struct{}, 4)
@@ -120,13 +165,12 @@ func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, 
 			defer wg.Done()
 			defer func() { <-sem }()
 			apps := c.lookupBundles(ctx, []string{bid}, country)
+			if len(apps) == 0 && country != "us" {
+				apps = c.lookupBundles(ctx, []string{bid}, "us")
+			}
 			mu.Lock()
 			for _, a := range apps {
-				if !seen[a.AppID] {
-					want = append(want, a)
-					seen[a.AppID] = true
-				}
-				c.remember(a)
+				add(a)
 			}
 			mu.Unlock()
 		}()
@@ -135,6 +179,7 @@ func (c *Catalog) Apps(ctx context.Context, bundleIDs []string, appIDs []int64, 
 
 	for i := range want {
 		c.ensureIcon(ctx, &want[i])
+		c.remember(want[i])
 	}
 	c.save()
 	if len(missingIDs)+len(missingBundles) > 0 && len(fetched) == 0 {
@@ -173,7 +218,7 @@ func (c *Catalog) lookupBundles(ctx context.Context, bundles []string, country s
 	}
 	var out []CatalogApp
 	for _, bid := range bundles {
-		body, err := c.get(ctx, lookupURL+"?bundleId="+bid+"&country="+country+"&entity=software")
+		body, err := c.get(ctx, lookupURL+"?bundleId="+url.QueryEscape(bid)+"&country="+country+"&entity=software")
 		if err != nil {
 			c.log.Info("itunes lookup bundle failed", "bundle", bid, "err", err)
 			continue
@@ -193,6 +238,9 @@ func (c *Catalog) get(ctx context.Context, rawURL string) ([]byte, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("catalog HTTP %d", resp.StatusCode)
+	}
 	return io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 }
 
@@ -237,11 +285,16 @@ func (c *Catalog) ensureIcon(ctx context.Context, a *CatalogApp) {
 	}
 	_ = os.MkdirAll(c.paths.IconsDir, 0o700)
 	dest := filepath.Join(c.paths.IconsDir, fmt.Sprintf("%d.png", a.AppID))
-	if st, err := os.Stat(dest); err == nil && st.Size() > 0 {
-		a.IconPath = dest
+	a.IconPath = ""
+	if icon := downloads.CachedIcon(dest); icon != "" {
+		a.IconPath = icon
 		return
 	}
 	if a.ArtworkURL == "" {
+		return
+	}
+	u, err := url.Parse(a.ArtworkURL)
+	if err != nil || u.Scheme != "https" || !(u.Hostname() == "mzstatic.com" || strings.HasSuffix(u.Hostname(), ".mzstatic.com")) {
 		return
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, a.ArtworkURL, nil)
@@ -256,19 +309,11 @@ func (c *Catalog) ensureIcon(ctx context.Context, a *CatalogApp) {
 	if resp.StatusCode != 200 {
 		return
 	}
-	b, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	b, err := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))
 	if err != nil || len(b) == 0 {
 		return
 	}
-	tmp := dest + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return
-	}
-	if err := os.Rename(tmp, dest); err != nil {
-		_ = os.Remove(tmp)
-		return
-	}
-	a.IconPath = dest
+	a.IconPath = downloads.StoreIcon(dest, b)
 }
 
 func (c *Catalog) remember(a CatalogApp) {

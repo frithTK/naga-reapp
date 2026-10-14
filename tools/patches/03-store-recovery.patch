@@ -1,0 +1,840 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 96fcf3a..9c4cc05 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -14,7 +14,7 @@ keywords = ["ios", "app-store", "ipa", "cli", "tui"]
+ categories = ["command-line-utilities"]
+ 
+ [workspace.dependencies]
+-tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "signal"] }
++tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "signal", "process", "io-util", "time"] }
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ thiserror = "2"
+diff --git a/crates/ipatool-cli/src/commands/version.rs b/crates/ipatool-cli/src/commands/version.rs
+index 78a9746..912b121 100644
+--- a/crates/ipatool-cli/src/commands/version.rs
++++ b/crates/ipatool-cli/src/commands/version.rs
+@@ -141,6 +141,9 @@ pub async fn meta(
+             if let Some(ref v) = result.release_date {
+                 println!("Release Date:  {v}");
+             }
++            if let Some(ref v) = result.minimum_os_version {
++                println!("Minimum OS:    {v}");
++            }
+         }
+         OutputFormat::Json => output::print_json(&result),
+     }
+diff --git a/crates/ipatool-core/src/api/bag.rs b/crates/ipatool-core/src/api/bag.rs
+index 8210dfd..8511f9b 100644
+--- a/crates/ipatool-core/src/api/bag.rs
++++ b/crates/ipatool-core/src/api/bag.rs
+@@ -5,6 +5,7 @@ use url::Url;
+ 
+ use crate::client::AppleClient;
+ use crate::error::ClientError;
++use crate::model::Account;
+ use crate::sap::SapConfig;
+ 
+ const BAG_URL: &str = "https://init.itunes.apple.com/bag.xml?ix=5";
+@@ -12,6 +13,7 @@ const BAG_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+ 
+ /// The only sign-in action Apple's bag advertises.
+ pub const AUTH_PATH: &str = "/WebObjects/MZFinance.woa/wa/authenticate";
++pub const VOLUME_STORE_PATH: &str = "/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct";
+ 
+ const AUTH_HOST: &str = "buy.itunes.apple.com";
+ /// Account-specific pods, e.g. `p14-buy.itunes.apple.com`.
+@@ -21,6 +23,7 @@ const AUTH_POD_SUFFIX: &str = "-buy.itunes.apple.com";
+ pub struct BagConfig {
+     pub auth_endpoint: Url,
+     pub sap: SapConfig,
++    pub volume_store: Option<Url>,
+ }
+ 
+ pub async fn fetch_bag(client: &AppleClient) -> Result<BagConfig, ClientError> {
+@@ -43,7 +46,9 @@ pub async fn fetch_bag(client: &AppleClient) -> Result<BagConfig, ClientError> {
+     let inner: HashMap<String, plist::Value> =
+         plist::from_bytes(bag_data).map_err(ClientError::PlistDe)?;
+ 
+-    parse_bag(&inner)
++    let config = parse_bag(&inner)?;
++    client.set_volume_store(config.volume_store.clone());
++    Ok(config)
+ }
+ 
+ fn parse_bag(inner: &HashMap<String, plist::Value>) -> Result<BagConfig, ClientError> {
+@@ -69,7 +74,11 @@ fn parse_bag(inner: &HashMap<String, plist::Value>) -> Result<BagConfig, ClientE
+     };
+     sap.validate()?;
+ 
+-    Ok(BagConfig { auth_endpoint, sap })
++    Ok(BagConfig {
++        auth_endpoint,
++        sap,
++        volume_store: mzfinance_volume_store_from_values(inner),
++    })
+ }
+ 
+ fn bag_url(inner: &HashMap<String, plist::Value>, key: &str) -> Result<Url, ClientError> {
+@@ -82,6 +91,71 @@ fn bag_url(inner: &HashMap<String, plist::Value>, key: &str) -> Result<Url, Clie
+         .map_err(|e| ClientError::UnexpectedResponse(format!("bag: invalid {key} URL: {e}")))
+ }
+ 
++pub fn mzfinance_volume_store_from_values(inner: &HashMap<String, plist::Value>) -> Option<Url> {
++    for value in inner.values() {
++        let Some(raw) = value.as_string() else {
++            continue;
++        };
++        let Ok(url) = Url::parse(raw) else {
++            continue;
++        };
++        if is_mzfinance_volume_store(&url) {
++            return Some(url);
++        }
++    }
++    None
++}
++
++pub fn is_mzfinance_volume_store(url: &Url) -> bool {
++    if url.scheme() != "https" {
++        return false;
++    }
++    let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
++    if host != AUTH_HOST && !is_buy_pod_host(&host) {
++        return false;
++    }
++    url.path().trim_end_matches('/') == VOLUME_STORE_PATH
++}
++
++fn is_buy_pod_host(host: &str) -> bool {
++    let Some(rest) = host.strip_prefix('p') else {
++        return false;
++    };
++    let Some(digits) = rest.strip_suffix(AUTH_POD_SUFFIX) else {
++        return false;
++    };
++    !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
++}
++
++/// volumeStore from a cached bag value, else p{pod}-buy formula. Never dispatch.
++pub fn volume_store_download_url(account: &Account, guid: &str, from_bag: Option<&Url>) -> String {
++    if let Some(url) = from_bag {
++        return with_guid(url, guid);
++    }
++    fallback_volume_store_url(account, guid)
++}
++
++fn with_guid(url: &Url, guid: &str) -> String {
++    let mut url = url.clone();
++    let mut pairs: Vec<(String, String)> = url
++        .query_pairs()
++        .filter(|(k, _)| k != "guid")
++        .map(|(k, v)| (k.into_owned(), v.into_owned()))
++        .collect();
++    pairs.push(("guid".into(), guid.to_string()));
++    url.set_query(None);
++    url.query_pairs_mut().extend_pairs(pairs);
++    url.to_string()
++}
++
++fn fallback_volume_store_url(account: &Account, guid: &str) -> String {
++    let host = match &account.pod {
++        Some(pod) => format!("p{pod}-buy.itunes.apple.com"),
++        None => AUTH_HOST.to_string(),
++    };
++    format!("https://{host}{VOLUME_STORE_PATH}?guid={guid}")
++}
++
+ /// Credentials are POSTed to this URL, and Apple redirects sign-in to
+ /// account-specific pods, so every candidate — from the bag and from a redirect
+ /// alike — is checked against the shape Apple actually uses.
+@@ -116,6 +190,18 @@ mod tests {
+         Url::parse(s).unwrap()
+     }
+ 
++    fn sample_account() -> Account {
++        Account {
++            name: "t".into(),
++            email: "t@t".into(),
++            password_token: "x".into(),
++            directory_services_id: "1".into(),
++            store_front: "143441".into(),
++            password: None,
++            pod: Some("14".into()),
++        }
++    }
++
+     /// Mirrors what init.itunes.apple.com returns today.
+     fn current_bag() -> HashMap<String, plist::Value> {
+         HashMap::from([
+@@ -155,6 +241,7 @@ mod tests {
+             "https://fpinit.itunes.apple.com/v1/signSapSetup/legacy"
+         );
+         assert_eq!(config.sap.version, 200);
++        assert!(config.volume_store.is_none());
+     }
+ 
+     #[test]
+@@ -225,4 +312,43 @@ mod tests {
+             .is_err()
+         );
+     }
++
++    #[test]
++    fn rejects_downloaddispatch() {
++        assert!(!is_mzfinance_volume_store(&url(
++            "https://downloaddispatch.itunes.apple.com/ent/download"
++        )));
++        let mut bag = current_bag();
++        bag.insert(
++            "volumeStoreDownloadProduct".into(),
++            plist::Value::String("https://downloaddispatch.itunes.apple.com/ent/download".into()),
++        );
++        let config = parse_bag(&bag).unwrap();
++        assert!(config.volume_store.is_none());
++    }
++
++    #[test]
++    fn accepts_mzfinance_volume_store() {
++        let u = url(
++            "https://p14-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct",
++        );
++        assert!(is_mzfinance_volume_store(&u));
++        let mut bag = current_bag();
++        bag.insert(
++            "other".into(),
++            plist::Value::String(u.as_str().to_string()),
++        );
++        let config = parse_bag(&bag).unwrap();
++        assert!(config.volume_store.is_some());
++    }
++
++    #[test]
++    fn empty_bag_falls_back_to_pod_formula() {
++        let account = sample_account();
++        let got = volume_store_download_url(&account, "AABB", None);
++        assert_eq!(
++            got,
++            "https://p14-buy.itunes.apple.com/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct?guid=AABB"
++        );
++    }
+ }
+diff --git a/crates/ipatool-core/src/api/download.rs b/crates/ipatool-core/src/api/download.rs
+index 522dcae..0b58e27 100644
+--- a/crates/ipatool-core/src/api/download.rs
++++ b/crates/ipatool-core/src/api/download.rs
+@@ -62,7 +62,7 @@ pub async fn get_download_info(
+     external_version_id: Option<&str>,
+ ) -> Result<DownloadItem, ClientError> {
+     for attempt in 0..MAX_DOWNLOAD_ATTEMPTS {
+-        match try_get_download_info(client, app_id, account, external_version_id).await {
++        match try_get_download_info(client, app_id, account, external_version_id, true).await {
+             Err(ClientError::Store(StoreError::TemporarilyUnavailable))
+                 if attempt + 1 < MAX_DOWNLOAD_ATTEMPTS =>
+             {
+@@ -85,8 +85,13 @@ async fn try_get_download_info(
+     app_id: i64,
+     account: &Account,
+     external_version_id: Option<&str>,
++    recovery: bool,
+ ) -> Result<DownloadItem, ClientError> {
+-    let url = download_url(account, client.guid());
++    let url = crate::api::bag::volume_store_download_url(
++        account,
++        client.guid(),
++        client.volume_store().as_ref(),
++    );
+ 
+     let mut body = plist::Dictionary::new();
+     body.insert(
+@@ -111,15 +116,12 @@ async fn try_get_download_info(
+         .map_err(|e| ClientError::UnexpectedResponse(format!("plist serialize: {e}")))?;
+ 
+     tracing::debug!(
+-        %url,
+-        dsid = %account.directory_services_id,
+-        store_front = %account.store_front,
+         token_len = account.password_token.len(),
+         "download request"
+     );
+ 
+     let resp = client
+-        .http()
++        .dispatch_http()
+         .post(&url)
+         .header("Content-Type", "application/x-apple-plist")
+         .header("iCloud-DSID", &account.directory_services_id)
+@@ -134,15 +136,22 @@ async fn try_get_download_info(
+     let resp_body = resp.bytes().await?;
+     tracing::debug!(
+         len = resp_body.len(),
+-        preview = %String::from_utf8_lossy(&resp_body[..resp_body.len().min(500)]),
+         "download response body"
+     );
+     let dict: HashMap<String, plist::Value> =
+         crate::client::plist_xml::parse_plist_response(&resp_body)?;
+ 
++    if crate::api::recovery::allows_recovery(status, &dict) {
++        if !recovery { return Err(ClientError::UnexpectedResponse("empty songList".into())); }
++        return crate::api::recovery::recover(client, app_id, account, external_version_id).await;
++    }
+     download_item_from_response_dict(&dict)
+ }
+ 
++pub(crate) async fn metadata_download_info(client: &AppleClient, app_id: i64, account: &Account, version: &str) -> Result<DownloadItem, ClientError> {
++    try_get_download_info(client, app_id, account, Some(version), false).await
++}
++
+ fn download_item_from_response_dict(
+     dict: &HashMap<String, plist::Value>,
+ ) -> Result<DownloadItem, ClientError> {
+@@ -204,6 +213,7 @@ pub async fn download_file(
+     dest: &Path,
+     show_progress: bool,
+ ) -> Result<(), ClientError> {
++    crate::api::recovery::validate_package_url(url)?;
+     let existing_size = if dest.exists() {
+         tokio::fs::metadata(dest)
+             .await
+@@ -213,7 +223,7 @@ pub async fn download_file(
+         0
+     };
+ 
+-    let mut req = client.http().get(url);
++    let mut req = client.public_http().get(url);
+     if existing_size > 0 {
+         req = req.header("Range", format!("bytes={existing_size}-"));
+         tracing::info!(existing_size, "resuming download");
+@@ -227,6 +237,9 @@ pub async fn download_file(
+     }
+ 
+     let total_size = resp.content_length().map(|cl| cl + existing_size);
++    if let Some(n) = total_size {
++        eprintln!("Download size: {n}");
++    }
+ 
+     let mut file = tokio::fs::OpenOptions::new()
+         .create(true)
+@@ -286,14 +299,6 @@ pub async fn download_file(
+     Ok(())
+ }
+ 
+-fn download_url(account: &Account, guid: &str) -> String {
+-    let host = match &account.pod {
+-        Some(pod) => format!("p{pod}-buy.itunes.apple.com"),
+-        None => "buy.itunes.apple.com".to_string(),
+-    };
+-    format!("https://{host}/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct?guid={guid}")
+-}
+-
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/crates/ipatool-core/src/api/mod.rs b/crates/ipatool-core/src/api/mod.rs
+index 978e52c..1afe621 100644
+--- a/crates/ipatool-core/src/api/mod.rs
++++ b/crates/ipatool-core/src/api/mod.rs
+@@ -3,6 +3,7 @@ pub mod bag;
+ pub mod download;
+ pub mod lookup;
+ pub mod purchase;
++pub mod recovery;
+ pub mod reauth;
+ pub mod search;
+ pub mod versions;
+diff --git a/crates/ipatool-core/src/api/versions.rs b/crates/ipatool-core/src/api/versions.rs
+index 48d12ad..f0d019e 100644
+--- a/crates/ipatool-core/src/api/versions.rs
++++ b/crates/ipatool-core/src/api/versions.rs
+@@ -13,6 +13,10 @@ pub struct ListVersionsOutput {
+     pub versions: Vec<VersionEntry>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub latest_external_version_id: Option<String>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub app_name: Option<String>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub bundle_id: Option<String>,
+ }
+ 
+ #[derive(Debug, Serialize)]
+@@ -26,6 +30,8 @@ pub struct VersionMetadata {
+     pub bundle_short_version: Option<String>,
+     pub bundle_version: Option<String>,
+     pub release_date: Option<String>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub minimum_os_version: Option<String>,
+     pub extra: HashMap<String, plist::Value>,
+ }
+ 
+@@ -34,7 +40,11 @@ pub async fn list_versions(
+     app_id: i64,
+     account: &Account,
+ ) -> Result<ListVersionsOutput, ClientError> {
+-    let url = download_url(account, client.guid());
++    let url = crate::api::bag::volume_store_download_url(
++        account,
++        client.guid(),
++        client.volume_store().as_ref(),
++    );
+ 
+     let mut body = plist::Dictionary::new();
+     body.insert(
+@@ -52,7 +62,7 @@ pub async fn list_versions(
+         .map_err(|e| ClientError::UnexpectedResponse(format!("plist serialize: {e}")))?;
+ 
+     let resp = client
+-        .http()
++        .dispatch_http()
+         .post(&url)
+         .header("Content-Type", "application/x-apple-plist")
+         .header("iCloud-DSID", &account.directory_services_id)
+@@ -68,6 +78,16 @@ pub async fn list_versions(
+     let dict: HashMap<String, plist::Value> =
+         crate::client::plist_xml::parse_plist_response(&resp_body)?;
+ 
++    if crate::api::recovery::allows_recovery(status, &dict) {
++        let target = crate::api::recovery::catalog_target(client, app_id, account).await?;
++        return Ok(ListVersionsOutput {
++            app_id,
++            latest_external_version_id: Some(target.version.clone()),
++            versions: vec![VersionEntry { external_version_id: target.version, version_string: target.short_version }],
++            app_name: target.name,
++            bundle_id: Some(target.bundle),
++        });
++    }
+     list_versions_from_response_dict(app_id, &dict)
+ }
+ 
+@@ -93,6 +113,8 @@ fn list_versions_from_response_dict(
+             app_id,
+             versions,
+             latest_external_version_id: None,
++            app_name: None,
++            bundle_id: None,
+         });
+     }
+ 
+@@ -116,6 +138,8 @@ fn list_versions_from_response_dict(
+         app_id,
+         versions,
+         latest_external_version_id,
++        app_name: None,
++        bundle_id: None,
+     })
+ }
+ 
+@@ -185,11 +209,23 @@ pub async fn get_version_metadata(
+     account: &Account,
+     external_version_id: &str,
+ ) -> Result<VersionMetadata, ClientError> {
+-    let item =
+-        crate::api::download::get_download_info(client, app_id, account, Some(external_version_id))
+-            .await?;
++    let item = match crate::api::download::metadata_download_info(client, app_id, account, external_version_id).await {
++        Ok(item) => item,
++        Err(ClientError::UnexpectedResponse(message)) if message == "empty songList" => {
++            let target = crate::api::recovery::catalog_target(client, app_id, account).await?;
++            if target.version != external_version_id {
++                return Err(ClientError::UnexpectedResponse("empty songList for requested version".into()));
++            }
++            let mut extra = HashMap::new();
++            extra.insert("softwareVersionBundleId".into(), plist::Value::String(target.bundle));
++            if let Some(name) = target.name { extra.insert("bundleDisplayName".into(), plist::Value::String(name)); }
++            return Ok(VersionMetadata { bundle_short_version: target.short_version, bundle_version: None,
++                release_date: None, minimum_os_version: target.minimum_os, extra });
++        }
++        Err(error) => return Err(error),
++    };
+ 
+-    let info = crate::ipa::partial_zip::read_remote_info_plist(client.http(), &item.url)
++    let info = crate::ipa::partial_zip::read_remote_info_plist(client.public_http(), &item.url)
+         .await
+         .map_err(|e| {
+             ClientError::UnexpectedResponse(format!("failed to read version metadata: {e}"))
+@@ -198,14 +234,6 @@ pub async fn get_version_metadata(
+     version_metadata_from_info_plist(&info.plist, info.modified, item.metadata)
+ }
+ 
+-fn download_url(account: &Account, guid: &str) -> String {
+-    let host = match &account.pod {
+-        Some(pod) => format!("p{pod}-buy.itunes.apple.com"),
+-        None => "buy.itunes.apple.com".to_string(),
+-    };
+-    format!("https://{host}/WebObjects/MZFinance.woa/wa/volumeStoreDownloadProduct?guid={guid}")
+-}
+-
+ fn version_metadata_from_info_plist(
+     info: &plist::Dictionary,
+     modified: Option<zip::DateTime>,
+@@ -216,12 +244,17 @@ fn version_metadata_from_info_plist(
+         &["CFBundleShortVersionString", "bundleShortVersionString"],
+     );
+     let bundle_version = first_metadata_string(info, &["CFBundleVersion", "bundleVersion"]);
++    let minimum_os_version = first_metadata_string(
++        info,
++        &["MinimumOSVersion", "LSMinimumSystemVersion"],
++    );
+     let release_date = release_date_from_info_plist(info, modified)?;
+ 
+     Ok(VersionMetadata {
+         bundle_short_version,
+         bundle_version,
+         release_date,
++        minimum_os_version,
+         extra,
+     })
+ }
+@@ -376,6 +409,10 @@ mod tests {
+             plist::Value::String("2.0".into()),
+         );
+         info.insert("CFBundleVersion".into(), plist::Value::String("200".into()));
++        info.insert(
++            "MinimumOSVersion".into(),
++            plist::Value::String("17.6".into()),
++        );
+         info.insert(
+             "releaseDate".into(),
+             plist::Value::String("2024-04-02T12:00:00Z".into()),
+@@ -385,6 +422,7 @@ mod tests {
+ 
+         assert_eq!(out.bundle_short_version.as_deref(), Some("2.0"));
+         assert_eq!(out.bundle_version.as_deref(), Some("200"));
++        assert_eq!(out.minimum_os_version.as_deref(), Some("17.6"));
+         assert_eq!(out.release_date.as_deref(), Some("2024-04-02T12:00:00Z"));
+         assert_eq!(
+             out.extra.get("releaseDate").and_then(|v| v.as_string()),
+diff --git a/crates/ipatool-core/src/client/mod.rs b/crates/ipatool-core/src/client/mod.rs
+index 7c07ccd..4b50119 100644
+--- a/crates/ipatool-core/src/client/mod.rs
++++ b/crates/ipatool-core/src/client/mod.rs
+@@ -2,9 +2,10 @@ pub mod cookie_jar;
+ pub mod plist_xml;
+ 
+ use std::path::{Path, PathBuf};
+-use std::sync::Arc;
++use std::sync::{Arc, Mutex};
+ 
+ use reqwest_cookie_store::CookieStoreMutex;
++use url::Url;
+ 
+ use crate::error::ClientError;
+ use crate::guid::MachineIdentity;
+@@ -26,12 +27,15 @@ fn is_auth_endpoint(url: &reqwest::Url) -> bool {
+ 
+ pub struct AppleClient {
+     http: reqwest::Client,
++    public_http: reqwest::Client,
++    dispatch_http: reqwest::Client,
+     cookie_store: Arc<CookieStoreMutex>,
+     machine: MachineIdentity,
+     /// Where the SAP runtime keeps the Apple frameworks and the emulator it
+     /// downloads; they are large and pinned by digest, so they are fetched once.
+     cache_dir: PathBuf,
+     account: Option<Account>,
++    volume_store: Mutex<Option<Url>>,
+ }
+ 
+ impl AppleClient {
+@@ -55,12 +59,25 @@ impl AppleClient {
+             }))
+             .build()?;
+ 
++        let public_http = reqwest::Client::builder()
++            .user_agent(USER_AGENT)
++            .redirect(reqwest::redirect::Policy::none())
++            .build()?;
++        let dispatch_http = reqwest::Client::builder()
++            .user_agent(USER_AGENT)
++            .cookie_provider(cookie_store.clone())
++            .redirect(reqwest::redirect::Policy::none())
++            .build()?;
++
+         Ok(Self {
+             http,
++            public_http,
++            dispatch_http,
+             cookie_store,
+             machine,
+             cache_dir: cache_dir.into(),
+             account: None,
++            volume_store: Mutex::new(None),
+         })
+     }
+ 
+@@ -85,10 +102,23 @@ impl AppleClient {
+         self.account = Some(account);
+     }
+ 
++    pub fn set_volume_store(&self, url: Option<Url>) {
++        if let Ok(mut slot) = self.volume_store.lock() {
++            *slot = url;
++        }
++    }
++
++    pub fn volume_store(&self) -> Option<Url> {
++        self.volume_store.lock().ok().and_then(|g| g.clone())
++    }
++
+     pub fn http(&self) -> &reqwest::Client {
+         &self.http
+     }
+ 
++    pub fn public_http(&self) -> &reqwest::Client { &self.public_http }
++    pub(crate) fn dispatch_http(&self) -> &reqwest::Client { &self.dispatch_http }
++
+     pub fn save_cookies(&self, path: &Path) -> Result<(), ClientError> {
+         cookie_jar::save_cookie_store(&self.cookie_store, path)
+     }
+diff --git a/crates/ipatool-core/src/ipa/patch.rs b/crates/ipatool-core/src/ipa/patch.rs
+index 98dc934..8b90097 100644
+--- a/crates/ipatool-core/src/ipa/patch.rs
++++ b/crates/ipatool-core/src/ipa/patch.rs
+@@ -1,4 +1,4 @@
+-use std::collections::HashMap;
++use std::collections::{HashMap, HashSet};
+ use std::io::{Read, Write};
+ use std::path::Path;
+ 
+@@ -14,6 +14,8 @@ pub fn patch_ipa(
+     let src_file = std::fs::File::open(src)?;
+     let mut src_zip = zip::ZipArchive::new(src_file)?;
+ 
++    validate_delivery(&mut src_zip, item)?;
++
+     let dest_file = std::fs::File::create(dest)?;
+     let mut dest_zip = zip::ZipWriter::new(dest_file);
+ 
+@@ -35,6 +37,29 @@ pub fn patch_ipa(
+     Ok(())
+ }
+ 
++fn validate_delivery(src_zip: &mut zip::ZipArchive<std::fs::File>, item: &DownloadItem) -> Result<(), IpaError> {
++    if let Some(expected) = item.metadata.get("softwareVersionBundleId").and_then(plist::Value::as_string) {
++        let path = format!("{}Info.plist", find_app_dir(src_zip)?);
++        let mut bytes = Vec::new();
++        src_zip.by_name(&path)?.take(1 << 20).read_to_end(&mut bytes)?;
++        let info: plist::Dictionary = plist::from_bytes(&bytes)
++            .map_err(|_| IpaError::Other("recovery package Info.plist invalid".into()))?;
++        if info.get("CFBundleIdentifier").and_then(plist::Value::as_string) != Some(expected) {
++            return Err(IpaError::Other("recovery package identity mismatch".into()));
++        }
++        if let Some(version) = item.metadata.get("bundleShortVersionString").and_then(plist::Value::as_string) {
++            if info.get("CFBundleShortVersionString").and_then(plist::Value::as_string) != Some(version) {
++                return Err(IpaError::Other("recovery package version mismatch".into()));
++            }
++        }
++    }
++    for i in 0..src_zip.len() {
++        let mut entry = src_zip.by_index(i)?;
++        if !entry.is_dir() { std::io::copy(&mut entry, &mut std::io::sink())?; }
++    }
++    Ok(())
++}
++
+ fn write_itunes_metadata(
+     zip: &mut zip::ZipWriter<std::fs::File>,
+     metadata: &HashMap<String, plist::Value>,
+@@ -67,19 +92,31 @@ fn write_sinfs(
+     let app_dir = find_app_dir(src_zip)?;
+ 
+     let manifest_path = format!("{app_dir}SC_Info/Manifest.plist");
+-    match read_manifest_sinf_paths(src_zip, &manifest_path) {
+-        Ok(sinf_paths) => {
+-            if sinf_paths.len() != sinfs.len() {
++    match read_manifest(src_zip, &manifest_path) {
++        Ok(manifest) => {
++            if manifest.sinf_paths.len() != sinfs.len() {
+                 return Err(IpaError::Other(format!(
+                     "sinf count mismatch: manifest has {}, response has {}",
+-                    sinf_paths.len(),
++                    manifest.sinf_paths.len(),
+                     sinfs.len()
+                 )));
+             }
+ 
+-            for (sinf, sinf_path) in sinfs.iter().zip(sinf_paths.iter()) {
++            let mut written = HashSet::new();
++            for (sinf, sinf_path) in sinfs.iter().zip(manifest.sinf_paths.iter()) {
+                 let full_path = format!("{app_dir}{sinf_path}");
+                 write_sinf_file(dest_zip, &full_path, sinf)?;
++                written.insert(full_path);
++            }
++            // FairPlay copies the primary SINF into every framework/appex listed
++            // here. Leaving them empty makes iOS reject the main bundle as InvalidSinf.
++            if let Some(primary) = sinfs.first() {
++                for rel in &manifest.replication_paths {
++                    let full_path = format!("{app_dir}{rel}");
++                    if written.insert(full_path.clone()) {
++                        write_sinf_file(dest_zip, &full_path, primary)?;
++                    }
++                }
+             }
+             return Ok(());
+         }
+@@ -127,10 +164,10 @@ fn write_sinf_file(
+     Ok(())
+ }
+ 
+-fn read_manifest_sinf_paths(
++fn read_manifest(
+     zip: &mut zip::ZipArchive<std::fs::File>,
+     path: &str,
+-) -> Result<Vec<String>, IpaError> {
++) -> Result<ManifestSinf, IpaError> {
+     let mut entry = zip.by_name(path)?;
+     let mut buf = Vec::new();
+     entry.read_to_end(&mut buf)?;
+@@ -139,17 +176,29 @@ fn read_manifest_sinf_paths(
+     let dict: plist::Dictionary =
+         plist::from_bytes(&buf).map_err(|e| IpaError::Other(format!("manifest plist: {e}")))?;
+ 
++    Ok(ManifestSinf {
++        sinf_paths: string_array(&dict, "SinfPaths")?,
++        replication_paths: string_array(&dict, "SinfReplicationPaths").unwrap_or_default(),
++    })
++}
++
++struct ManifestSinf {
++    sinf_paths: Vec<String>,
++    replication_paths: Vec<String>,
++}
++
++fn string_array(dict: &plist::Dictionary, key: &str) -> Result<Vec<String>, IpaError> {
+     let paths = dict
+-        .get("SinfPaths")
++        .get(key)
+         .and_then(|v| v.as_array())
+-        .ok_or_else(|| IpaError::Other("missing SinfPaths".into()))?;
++        .ok_or_else(|| IpaError::Other(format!("missing {key}")))?;
+ 
+     paths
+         .iter()
+         .map(|v| {
+             v.as_string()
+                 .map(String::from)
+-                .ok_or_else(|| IpaError::Other("SinfPaths entry not a string".into()))
++                .ok_or_else(|| IpaError::Other(format!("{key} entry not a string")))
+         })
+         .collect()
+ }
+@@ -189,6 +238,30 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn wrong_delivery_identity_or_version_is_rejected_before_publication() {
++        for (bundle, version, expected_ok) in [("com.naga.fixture", "1.2", true), ("com.other.app", "1.2", false), ("com.naga.fixture", "2.0", false)] {
++            let source = temp_path("delivery-source");
++            let destination = temp_path("delivery-destination");
++            let mut writer = zip::ZipWriter::new(File::create(&source).unwrap());
++            let info = plist::Dictionary::from_iter([
++                ("CFBundleIdentifier", plist::Value::String("com.naga.fixture".into())),
++                ("CFBundleShortVersionString", plist::Value::String("1.2".into())),
++                ("CFBundleExecutable", plist::Value::String("Fixture".into())),
++            ]);
++            let mut bytes = Vec::new(); plist::to_writer_binary(&mut bytes,&info).unwrap();
++            writer.start_file("Payload/Fixture.app/Info.plist",zip::write::SimpleFileOptions::default()).unwrap();
++            writer.write_all(&bytes).unwrap();writer.finish().unwrap();
++            let mut item = item_with_sinfs(vec![sinf(b"synthetic-license")]);
++            item.metadata.insert("softwareVersionBundleId".into(),plist::Value::String(bundle.into()));
++            item.metadata.insert("bundleShortVersionString".into(),plist::Value::String(version.into()));
++            assert_eq!(patch_ipa(&source,&destination,&item,"fixture@example.invalid").is_ok(),expected_ok);
++            assert_eq!(destination.exists(),expected_ok);
++            std::fs::remove_file(source).unwrap();
++            if expected_ok { std::fs::remove_file(destination).unwrap(); }
++        }
++    }
++
+     fn sinf(bytes: &[u8]) -> Sinf {
+         Sinf {
+             id: 1,
+@@ -231,6 +304,10 @@ mod tests {
+     }
+ 
+     fn write_manifest(writer: &mut zip::ZipWriter<File>, paths: &[&str]) {
++        write_manifest_full(writer, paths, &[]);
++    }
++
++    fn write_manifest_full(writer: &mut zip::ZipWriter<File>, paths: &[&str], replicated: &[&str]) {
+         let mut manifest = plist::Dictionary::new();
+         manifest.insert(
+             "SinfPaths".into(),
+@@ -241,6 +318,17 @@ mod tests {
+                     .collect(),
+             ),
+         );
++        if !replicated.is_empty() {
++            manifest.insert(
++                "SinfReplicationPaths".into(),
++                plist::Value::Array(
++                    replicated
++                        .iter()
++                        .map(|path| plist::Value::String((*path).into()))
++                        .collect(),
++                ),
++            );
++        }
+         let mut buf = Vec::new();
+         plist::to_writer_binary(&mut buf, &manifest).unwrap();
+ 
+@@ -501,4 +589,59 @@ mod tests {
+         std::fs::remove_file(src).ok();
+         std::fs::remove_file(dest).ok();
+     }
++
++    fn write_ipa_with_replication(path: &Path) {
++        let file = File::create(path).unwrap();
++        let mut writer = zip::ZipWriter::new(file);
++
++        writer
++            .start_file(
++                "Payload/Demo.app/DemoExec",
++                zip::write::SimpleFileOptions::default(),
++            )
++            .unwrap();
++        writer.write_all(b"demo executable").unwrap();
++
++        write_info_plist(&mut writer, "Payload/Demo.app/Info.plist");
++        write_manifest_full(
++            &mut writer,
++            &["SC_Info/DemoExec.sinf"],
++            &[
++                "SC_Info/DemoExec.sinf",
++                "Frameworks/Foo.framework/SC_Info/Foo.sinf",
++            ],
++        );
++
++        writer.finish().unwrap();
++    }
++
++    #[test]
++    fn copies_primary_sinf_into_replication_paths() {
++        let src = temp_path("src-replicate");
++        let dest = temp_path("dest-replicate");
++        write_ipa_with_replication(&src);
++
++        patch_ipa(
++            &src,
++            &dest,
++            &item_with_sinfs(vec![sinf(b"primary-sinf")]),
++            "user@example.com",
++        )
++        .unwrap();
++
++        let file = File::open(&dest).unwrap();
++        let mut archive = zip::ZipArchive::new(file).unwrap();
++        for name in [
++            "Payload/Demo.app/SC_Info/DemoExec.sinf",
++            "Payload/Demo.app/Frameworks/Foo.framework/SC_Info/Foo.sinf",
++        ] {
++            let mut entry = archive.by_name(name).unwrap();
++            let mut data = Vec::new();
++            entry.read_to_end(&mut data).unwrap();
++            assert_eq!(data, b"primary-sinf", "{name}");
++        }
++
++        std::fs::remove_file(src).ok();
++        std::fs::remove_file(dest).ok();
++    }
+ }

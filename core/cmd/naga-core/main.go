@@ -9,6 +9,7 @@ import (
 	"flag"
 
 	"restore/core/apple"
+	"restore/core/bridge"
 	"restore/core/devices"
 	"restore/core/env"
 	"restore/core/rpc"
@@ -18,10 +19,14 @@ import (
 func main() {
 	ipatool := flag.String("ipatool", "", "path to ipatool")
 	ios := flag.String("ios", "", "path to go-ios")
+	appleBridge := flag.String("apple-bridge", "", "optional path to naga-apple-bridge (Linux diagnostics)")
 	logFile := flag.String("log-file", "", "core log file")
 	flag.Parse()
 
 	paths := env.Resolve(*ipatool, *ios, *logFile)
+	if *appleBridge != "" {
+		paths.AppleBridge = env.FindAppleBridge(paths.Root, *appleBridge)
+	}
 	logger, closer, err := env.OpenLogger(paths.LogFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "log: %v\n", err)
@@ -55,9 +60,12 @@ func main() {
 
 	ap := apple.New(paths.Ipatool, accounts.KeychainPassphrase, logger, storeQ, srv.Emit, paths)
 	dev := &devices.Client{Bin: paths.IOS, Log: logger, Queue: iosQ, Emit: srv.Emit, IPADir: paths.IPADir}
-	service.New(paths, accounts, srv, ap, dev)
+	svc := service.New(paths, accounts, srv, ap, devices.NewGoIOSBackend(dev))
+	svc.AppleBridge = bridge.New(paths.AppleBridge, bridge.Options{})
+	defer svc.Close()
 
 	if err := srv.Serve(os.Stdin, os.Stdout); err != nil {
+		svc.Close()
 		logger.Error("serve", "err", err)
 		os.Exit(1)
 	}

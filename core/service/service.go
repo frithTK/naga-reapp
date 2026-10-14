@@ -3,39 +3,45 @@ package service
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
 	"restore/core/apple"
+	"restore/core/bridge"
 	"restore/core/devices"
 	"restore/core/downloads"
 	"restore/core/env"
 	rerr "restore/core/errors"
 	"restore/core/execx"
+	"restore/core/jobs"
 	ipa "restore/core/package"
 	"restore/core/rpc"
 )
 
 type Service struct {
-	Paths    env.Paths
-	Accounts *env.Accounts
-	RPC      *rpc.Server
-	Apple    *apple.Client
-	Devices  *devices.Client
+	Paths          env.Paths
+	Accounts       *env.Accounts
+	RPC            *rpc.Server
+	Apple          *apple.Client
+	Devices        devices.DeviceBackend
+	AppleBridge    *bridge.Client
+	InstallJobs    *jobs.Manager
+	installJobsErr error
 }
 
-func New(paths env.Paths, accounts *env.Accounts, srv *rpc.Server, ap *apple.Client, dev *devices.Client) *Service {
+func New(paths env.Paths, accounts *env.Accounts, srv *rpc.Server, ap *apple.Client, dev devices.DeviceBackend) *Service {
 	s := &Service{Paths: paths, Accounts: accounts, RPC: srv, Apple: ap, Devices: dev}
+	s.initInstallJobs()
 	s.register()
 	return s
 }
 
 func (s *Service) register() {
 	s.RPC.Handle("core.ping", s.ping)
+	s.RPC.Handle("bridge.ping", s.bridgePing)
+	s.RPC.Handle("bridge.deviceProbe", s.bridgeDeviceProbe)
 	s.RPC.Handle("device.list", s.deviceList)
 	s.RPC.Handle("device.info", s.deviceInfo)
 	s.RPC.Handle("device.apps", s.deviceApps)
@@ -60,6 +66,11 @@ func (s *Service) register() {
 	s.RPC.Handle("download.pause", s.downloadPause)
 	s.RPC.Handle("download.resume", s.downloadResume)
 	s.RPC.Handle("install.start", s.installStart)
+	s.RPC.Handle("install.begin", s.installBegin)
+	s.RPC.Handle("install.status", s.installStatus)
+	s.RPC.Handle("install.cancel", s.installCancel)
+	s.RPC.Handle("install.list", s.installList)
+	s.RPC.Handle("install.reconcile", s.installReconcile)
 	s.RPC.Handle("downloads.list", s.downloadsList)
 	s.RPC.Handle("downloads.remove", s.downloadsRemove)
 	s.RPC.Handle("downloads.import", s.downloadsImport)
@@ -80,18 +91,22 @@ func (s *Service) ping(ctx context.Context, _ json.RawMessage) (any, error) {
 	iosVer := iosVersion(ctx, s.Paths.IOS)
 	bag := apple.FetchBagSnapshot(ctx)
 	out := map[string]any{
-		"version":   rpc.Version,
-		"ipatool":   map[string]string{"path": s.Paths.Ipatool, "version": ipatoolVer},
-		"ios":       map[string]string{"path": s.Paths.IOS, "version": iosVer},
-		"ipa_dir":   s.Paths.IPADir,
-		"log_file":  s.Paths.LogFile,
-		"state_dir": s.Paths.StateDir,
+		"version":      rpc.Version,
+		"ipatool":      map[string]string{"path": s.Paths.Ipatool, "version": ipatoolVer},
+		"ios":          map[string]string{"path": s.Paths.IOS, "version": iosVer},
+		"ipa_dir":      s.Paths.IPADir,
+		"log_file":     s.Paths.LogFile,
+		"state_dir":    s.Paths.StateDir,
+		"install_jobs": map[string]any{"available": s.InstallJobs != nil, "backend": "go-ios", "journal_schema": 1},
 		"bag": map[string]any{
 			"sap_version":                bag.SAPVersion,
 			"has_auth":                   bag.HasAuth,
 			"has_sap_setup":              bag.HasSAPSetup,
 			"has_mzfinance_volume_store": bag.HasMZFinanceVolumeStore,
 		},
+	}
+	if s.Devices != nil {
+		out["device_backend"] = s.Devices.Capabilities()
 	}
 	if bag.Unexpected {
 		out["bag"].(map[string]any)["bag_unexpected"] = true
@@ -117,7 +132,7 @@ func iosVersion(ctx context.Context, bin string) string {
 }
 
 func (s *Service) deviceList(ctx context.Context, _ json.RawMessage) (any, error) {
-	devs, err := s.Devices.List(ctx)
+	devs, err := s.Devices.Snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -125,8 +140,8 @@ func (s *Service) deviceList(ctx context.Context, _ json.RawMessage) (any, error
 }
 
 type udidParams struct {
-	UDID   string `json:"udid"`
-	System bool   `json:"system"`
+	devices.Target
+	System bool `json:"system"`
 }
 
 func (s *Service) deviceInfo(ctx context.Context, params json.RawMessage) (any, error) {
@@ -134,7 +149,7 @@ func (s *Service) deviceInfo(ctx context.Context, params json.RawMessage) (any, 
 	if err != nil {
 		return nil, err
 	}
-	return s.Devices.Info(ctx, p.UDID)
+	return s.Devices.Info(ctx, p.Target)
 }
 
 func (s *Service) deviceApps(ctx context.Context, params json.RawMessage) (any, error) {
@@ -142,7 +157,7 @@ func (s *Service) deviceApps(ctx context.Context, params json.RawMessage) (any, 
 	if err != nil {
 		return nil, err
 	}
-	apps, err := s.Devices.Apps(ctx, p.UDID, p.System)
+	apps, err := s.Devices.Apps(ctx, p.Target, p.System)
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +165,7 @@ func (s *Service) deviceApps(ctx context.Context, params json.RawMessage) (any, 
 }
 
 type uninstallParams struct {
-	UDID     string `json:"udid"`
+	devices.Target
 	BundleID string `json:"bundle_id"`
 }
 
@@ -159,7 +174,7 @@ func (s *Service) deviceUninstall(ctx context.Context, params json.RawMessage) (
 	if err != nil {
 		return nil, err
 	}
-	if err := s.Devices.Uninstall(ctx, p.UDID, p.BundleID); err != nil {
+	if err := s.Devices.Uninstall(ctx, p.Target, p.BundleID); err != nil {
 		return nil, err
 	}
 	return map[string]any{"ok": true}, nil
@@ -306,7 +321,7 @@ func (s *Service) appPickCompat(ctx context.Context, params json.RawMessage) (an
 }
 
 type fitParams struct {
-	UDID       string   `json:"udid"`
+	devices.Target
 	AppID      int64    `json:"app_id"`
 	VersionIDs []string `json:"version_ids"`
 	VersionID  string   `json:"version_id"`
@@ -318,7 +333,7 @@ func (s *Service) appFit(ctx context.Context, params json.RawMessage) (any, erro
 	if err != nil {
 		return nil, err
 	}
-	info, err := s.Devices.Info(ctx, p.UDID)
+	info, err := s.Devices.Info(ctx, p.Target)
 	if err != nil {
 		return nil, err
 	}
@@ -414,18 +429,42 @@ func (s *Service) downloadResume(_ context.Context, params json.RawMessage) (any
 	return map[string]any{"resumed": true}, nil
 }
 
-type installParams struct {
-	UDID   string `json:"udid"`
-	IPA    string `json:"ipa_path"`
-	Bundle string `json:"bundle_id"`
-}
-
 func (s *Service) installStart(ctx context.Context, params json.RawMessage) (any, error) {
-	p, err := decode[installParams](params)
+	var req jobs.Request
+	if json.Unmarshal(params, &req) != nil {
+		return nil, rerr.New(rerr.InvalidPath, "некорректные параметры установки")
+	}
+	legacyNewID := req.JobID == ""
+	if legacyNewID {
+		id, err := jobs.NewID()
+		if err != nil {
+			return nil, jobs.ErrStorage
+		}
+		req.JobID = id
+	}
+	engine, err := s.installEngine()
 	if err != nil {
 		return nil, err
 	}
-	return s.Devices.Install(ctx, p.UDID, p.IPA, p.Bundle)
+	if legacyNewID {
+		if err := engine.ReconcileDevice(ctx, req.UDID); err != nil {
+			return nil, err
+		}
+	}
+	if _, err = engine.Begin(ctx, req); err != nil {
+		return nil, err
+	}
+	status, err := engine.Wait(ctx, req.JobID)
+	if err != nil {
+		return nil, err
+	}
+	if status.Stage == jobs.Done {
+		return status.Result, nil
+	}
+	if status.Error != nil {
+		return nil, status.Error
+	}
+	return nil, jobs.ErrInterrupted
 }
 
 type catalogParams struct {
@@ -455,11 +494,16 @@ func (s *Service) downloadsList(_ context.Context, _ json.RawMessage) (any, erro
 		return nil, err
 	}
 	for i := range items {
-		if items[i].AppID != 0 && s.Paths.IconsDir != "" {
-			icon := filepath.Join(s.Paths.IconsDir, strconv.FormatInt(items[i].AppID, 10)+".png")
-			if st, err := os.Stat(icon); err == nil && st.Size() > 0 {
-				items[i].IconPath = icon
-			}
+		item := &items[i]
+		if s.Paths.IconsDir != "" {
+			icon := downloads.IconCachePath(s.Paths.IconsDir, item.AppID, item.BundleID)
+			item.IconPath = downloads.ExtractIcon(item.Path, icon)
+		}
+		if s.Apple != nil && item.AppID > 0 && item.BundleID != "" {
+			s.Apple.RememberCatalogApps([]apple.CatalogApp{{
+				AppID: item.AppID, BundleID: item.BundleID, Name: item.Name,
+				IconPath: item.IconPath, Version: item.Version,
+			}})
 		}
 	}
 	return map[string]any{"items": items, "dir": s.Paths.IPADir}, nil

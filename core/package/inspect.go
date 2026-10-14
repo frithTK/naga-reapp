@@ -16,6 +16,7 @@ import (
 type Info struct {
 	BundleID             string   `json:"bundle_id"`
 	DisplayName          string   `json:"display_name,omitempty"`
+	IconFiles            []string `json:"-"`
 	ShortVersion         string   `json:"bundle_short_version"`
 	BundleVersion        string   `json:"bundle_version"`
 	MinimumOS            string   `json:"minimum_os_version"`
@@ -43,11 +44,24 @@ func ExpectedShort(path, expect string) error {
 }
 
 func Inspect(path string) (*Info, error) {
-	zr, err := zip.OpenReader(path)
+	file, err := os.Open(path)
 	if err != nil {
 		return nil, rerr.New(rerr.InvalidPath, "это не пакет приложения").WithRaw(path)
 	}
-	defer zr.Close()
+	defer file.Close()
+	return InspectFile(file)
+}
+
+// InspectFile reads the exact opened package without reopening its pathname.
+func InspectFile(file *os.File) (*Info, error) {
+	st, err := file.Stat()
+	if err != nil || !st.Mode().IsRegular() {
+		return nil, rerr.New(rerr.InvalidPath, "это не пакет приложения")
+	}
+	zr, err := zip.NewReader(file, st.Size())
+	if err != nil {
+		return nil, rerr.New(rerr.InvalidPath, "это не пакет приложения")
+	}
 
 	out := &Info{}
 	var plistFile *zip.File
@@ -73,16 +87,17 @@ func Inspect(path string) (*Info, error) {
 		return nil, rerr.New(rerr.InvalidPath, "не удалось прочитать Info.plist").WithRaw(err.Error())
 	}
 	defer rc.Close()
-	raw, err := io.ReadAll(rc)
+	raw, err := io.ReadAll(io.LimitReader(rc, (1<<20)+1))
 	if err != nil {
 		return nil, rerr.New(rerr.InvalidPath, "не удалось прочитать Info.plist").WithRaw(err.Error())
+	}
+	if len(raw) > 1<<20 {
+		return nil, rerr.New(rerr.InvalidPath, "Info.plist слишком большой")
 	}
 	if err := decodeInfoPlist(raw, out); err != nil {
 		return nil, err
 	}
-	if st, err := os.Stat(path); err == nil {
-		out.Size = st.Size()
-	}
+	out.Size = st.Size()
 	return out, nil
 }
 
@@ -113,7 +128,35 @@ func decodeInfoPlist(raw []byte, out *Info) error {
 	out.MinimumOS = strVal(m, "MinimumOSVersion")
 	out.DeviceFamilies = deviceFamilies(m["UIDeviceFamily"])
 	out.RequiredCapabilities = requiredCaps(m["UIRequiredDeviceCapabilities"])
+	out.IconFiles = iconFileNames(m)
 	return nil
+}
+
+func iconFileNames(m map[string]any) []string {
+	var out []string
+	add := func(value any) {
+		switch v := value.(type) {
+		case string:
+			if v != "" {
+				out = append(out, v)
+			}
+		case []any:
+			for _, item := range v {
+				if name, ok := item.(string); ok && name != "" {
+					out = append(out, name)
+				}
+			}
+		}
+	}
+	add(m["CFBundleIconFile"])
+	add(m["CFBundleIconFiles"])
+	for _, key := range []string{"CFBundleIcons", "CFBundleIcons~ipad"} {
+		icons, _ := m[key].(map[string]any)
+		primary, _ := icons["CFBundlePrimaryIcon"].(map[string]any)
+		add(primary["CFBundleIconFiles"])
+		add(primary["CFBundleIconName"])
+	}
+	return out
 }
 
 func deviceFamilies(v any) []string {

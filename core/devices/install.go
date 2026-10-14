@@ -20,24 +20,69 @@ type InstallResult struct {
 	Name    string `json:"name,omitempty"`
 }
 
+type InstallHooks struct {
+	Stage            func(string) error
+	BeforeCommand    func() error
+	CommandConfirmed func() error
+}
+
+func (h *InstallHooks) stage(stage string) error {
+	if h != nil && h.Stage != nil {
+		return h.Stage(stage)
+	}
+	return nil
+}
+
 func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string) (*InstallResult, error) {
+	return c.InstallWithHooks(ctx, udid, ipaPath, expectBundle, nil)
+}
+
+// BeforeCommand runs inside the command queue, immediately before exec. A
+// durable intent failure must prevent launching go-ios, including on retries.
+func (c *Client) InstallWithHooks(ctx context.Context, udid, ipaPath, expectBundle string, hooks *InstallHooks) (*InstallResult, error) {
+	return c.installWithFile(ctx, udid, ipaPath, nil, expectBundle, hooks)
+}
+
+func (c *Client) installWithFile(ctx context.Context, udid, ipaPath string, file *os.File, expectBundle string, hooks *InstallHooks) (*InstallResult, error) {
+	if err := hooks.stage("checking"); err != nil {
+		return nil, err
+	}
 	if udid == "" {
 		return nil, rerr.New(rerr.DeviceNotFound, "не выбран телефон")
 	}
 	if ipaPath == "" {
 		return nil, rerr.New(rerr.InvalidPath, "не указан путь к пакету")
 	}
-	st, err := os.Stat(ipaPath)
+	var st os.FileInfo
+	var err error
+	if file != nil {
+		st, err = file.Stat()
+	} else {
+		st, err = os.Stat(ipaPath)
+	}
 	if err != nil || st.IsDir() {
 		return nil, rerr.New(rerr.InvalidPath, "файл пакета не найден").WithRaw(ipaPath)
 	}
 
-	info, err := ipa.Inspect(ipaPath)
+	var info *ipa.Info
+	if file != nil {
+		info, err = ipa.InspectFile(file)
+	} else {
+		info, err = ipa.Inspect(ipaPath)
+	}
 	if err != nil {
 		return nil, err
 	}
 
-	devs, err := c.List(ctx)
+	if err := hooks.stage("connecting"); err != nil {
+		return nil, err
+	}
+	var devs []Device
+	if hooks != nil {
+		devs, err = c.listOnce(ctx)
+	} else {
+		devs, err = c.List(ctx)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +103,7 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 	}
 
 	installPath := ipaPath
-	if env.HasNonASCII(ipaPath) {
+	if file == nil && env.HasNonASCII(ipaPath) {
 		copied, cleanup, err := env.LatinCopy(ipaPath, c.IPADir)
 		if err != nil {
 			return nil, rerr.New(rerr.InvalidPath, "не удалось скопировать пакет в латинский путь").
@@ -68,13 +113,33 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 		defer cleanup()
 		installPath = copied
 	}
+	var extraFiles []*os.File
+	if file != nil {
+		installPath, extraFiles = installFileCommand(file, installPath)
+	}
 
 	var res execx.Result
-	_ = c.Queue.Do(ctx, func() error {
+	queueErr := c.Queue.Do(ctx, func() error {
+		if c.checkRoute != nil {
+			if err := c.checkRoute(ctx); err != nil {
+				return err
+			}
+		}
+		if hooks != nil && hooks.BeforeCommand != nil {
+			if err := hooks.BeforeCommand(); err != nil {
+				return err
+			}
+		}
 		res = execx.Run(ctx, c.Bin, []string{"install", "--path=" + installPath, "--udid=" + udid}, execx.Options{
-			Timeout: 10 * time.Minute,
-			Env:     c.iosEnv(),
+			Timeout:    10 * time.Minute,
+			WaitDelay:  time.Second,
+			Setpgid:    true,
+			Env:        c.iosEnv(),
+			ExtraFiles: extraFiles,
 			OnStderr: func(line string) {
+				if hooks != nil {
+					return
+				} // New job events use fixed messages, not native output.
 				if c.Emit == nil {
 					return
 				}
@@ -95,9 +160,15 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 		})
 		return nil
 	})
+	if queueErr != nil {
+		if hooks != nil || c.boundTarget != nil {
+			return nil, queueErr
+		}
+		return nil, rerr.New(rerr.Cancelled, "установка отменена")
+	}
 
 	if err := deviceErr(res); err != nil {
-		if c.Log != nil {
+		if c.Log != nil && hooks == nil {
 			code, msg := rerr.Internal, err.Error()
 			if e, ok := err.(*rerr.E); ok {
 				code, msg = e.Code, e.Message
@@ -111,6 +182,17 @@ func (c *Client) Install(ctx context.Context, udid, ipaPath, expectBundle string
 			)
 		}
 		return nil, err
+	}
+	if hooks != nil && hooks.CommandConfirmed != nil {
+		if err := hooks.CommandConfirmed(); err != nil {
+			return nil, err
+		}
+	}
+	if err := hooks.stage("verifying"); err != nil {
+		// Proxy success is confirmed; a cancelled readback is not pre-command cancellation.
+		if ctx.Err() == nil {
+			return nil, err
+		}
 	}
 	apps, err := c.Apps(ctx, udid, false)
 	if err != nil {

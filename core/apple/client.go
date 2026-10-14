@@ -26,12 +26,16 @@ type Client struct {
 	Emit               func(event string, params any)
 	Paths              env.Paths
 
-	mu             sync.Mutex
-	sessionChecked *time.Time
-	login          *loginSession
-	downloads      map[string]*downloadJob
-	catalog        *Catalog
-	meta           *MetaCache
+	mu              sync.Mutex
+	sessionChecked  *time.Time
+	login           *loginSession
+	downloads       map[string]*downloadJob
+	catalog         *Catalog
+	meta            *MetaCache
+	sessionMu       sync.Mutex
+	sessionUsers    int
+	sessionMutating bool
+	sessionPending  bool
 }
 
 func New(bin, passphrase string, log *slog.Logger, storeQ *rpc.Serial, emit func(string, any), paths env.Paths) *Client {
@@ -71,10 +75,14 @@ func (c *Client) storeArgs(verbose bool, rest ...string) []string {
 
 func (c *Client) storeRun(ctx context.Context, verbose bool, timeout time.Duration, rest ...string) execx.Result {
 	var res execx.Result
-	_ = c.StoreQ.Do(ctx, func() error {
+	err := c.StoreQ.Do(ctx, func() error {
 		res = execx.Run(ctx, c.Bin, c.storeArgs(verbose, rest...), execx.Options{Timeout: timeout})
 		return nil
 	})
+	if err != nil {
+		res.Code = -1
+		res.Err = rerr.New(rerr.Cancelled, "операция магазина отменена")
+	}
 	return res
 }
 
@@ -101,6 +109,9 @@ type Account struct {
 
 func (c *Client) Status(ctx context.Context) (*Account, error) {
 	res := c.storeRun(ctx, false, 15*time.Second, "auth", "info")
+	if e, ok := res.Err.(*rerr.E); ok {
+		return nil, e
+	}
 	raw := rerr.Redact(res.Combined())
 	if res.Code != 0 || strings.Contains(strings.ToLower(res.Combined()), "not logged in") {
 		return &Account{LoggedIn: false, SessionCheckedAt: nil}, nil
@@ -141,9 +152,15 @@ func parseAccount(stdout string) (*Account, error) {
 }
 
 func (c *Client) Logout(ctx context.Context) error {
+	release, err := c.mutateSession(ctx)
+	if err != nil {
+		return err
+	}
+	defer release()
+	c.CancelLogin()
 	res := c.storeRun(ctx, false, 15*time.Second, "auth", "revoke")
 	if res.Code != 0 {
-		return rerr.MapApple(res.Combined(), rerr.AppleHint{})
+		return failStore(res)
 	}
 	c.mu.Lock()
 	c.sessionChecked = nil
@@ -153,6 +170,9 @@ func (c *Client) Logout(ctx context.Context) error {
 
 func (c *Client) Probe(ctx context.Context) (*Account, error) {
 	res := c.storeRun(ctx, true, 45*time.Second, "version", "list", "-i", strconv.FormatInt(probeAppID, 10))
+	if e, ok := res.Err.(*rerr.E); ok {
+		return nil, e
+	}
 	combined := res.Combined()
 	if res.Code != 0 {
 		err := rerr.MapApple(combined, rerr.AppleHint{})
@@ -220,7 +240,16 @@ func (c *Client) Lookup(ctx context.Context, query, kind string) ([]LookupHit, e
 		if res.Code != 0 {
 			return nil, failStore(res)
 		}
-		return []LookupHit{{AppID: atoi64(id), Name: query}}, nil
+		var metadata struct {
+			AppName  string `json:"app_name"`
+			BundleID string `json:"bundle_id"`
+		}
+		_ = execx.DecodeJSON(res.Stdout, &metadata)
+		name := metadata.AppName
+		if name == "" {
+			name = query
+		}
+		return []LookupHit{{AppID: atoi64(id), Name: name, BundleID: metadata.BundleID}}, nil
 	case "bundle":
 		res := c.storeRunWithRetry(ctx, "version", "list", "-b", query)
 		if res.Code != 0 {
@@ -232,11 +261,7 @@ func (c *Client) Lookup(ctx context.Context, query, kind string) ([]LookupHit, e
 		_ = execx.DecodeJSON(res.Stdout, &payload)
 		return []LookupHit{{BundleID: query, AppID: payload.AppID}}, nil
 	default:
-		res := c.storeRun(ctx, false, 30*time.Second, "search", query, "--limit", "10", "--country", country)
-		if res.Code != 0 {
-			return nil, rerr.MapApple(res.Combined(), rerr.AppleHint{})
-		}
-		return parseSearch(res.Stdout), nil
+		return c.searchNames(ctx, query, country)
 	}
 }
 
@@ -251,7 +276,7 @@ func guessKind(q string) string {
 	if allDigits && len(q) >= 5 {
 		return "app_id"
 	}
-	if strings.Contains(q, ".") {
+	if isBundleQuery(q) {
 		return "bundle"
 	}
 	return "name"
@@ -278,13 +303,9 @@ func parseSearch(stdout string) []LookupHit {
 			Genre:       str(m, "primaryGenreName"),
 			SizeBytes:   int64From(m, "fileSizeBytes"),
 		}
-		switch v := m["id"].(type) {
-		case float64:
-			h.AppID = int64(v)
-		case json.Number:
-			h.AppID, _ = v.Int64()
-		case string:
-			h.AppID = atoi64(v)
+		h.AppID = int64From(m, "trackId", "id", "app_id")
+		if h.AppID <= 0 {
+			continue
 		}
 		if p, ok := numberAny(m["price"]); ok {
 			h.Price = p
@@ -320,7 +341,7 @@ func (c *Client) Versions(ctx context.Context, appID int64) ([]Version, error) {
 		return nil, rerr.New(rerr.AppleServiceChanged, "не удалось разобрать список версий").WithRaw(rerr.Redact(res.Combined()))
 	}
 	if len(payload.Versions) == 0 {
-		return nil, rerr.New(rerr.OwnedButNotServed, "лицензия есть, Apple не отдаёт пакет").WithRaw(rerr.Redact(res.Combined()))
+		return nil, rerr.New(rerr.OwnedButNotServed, "Apple не вернула пакет приложения").WithRaw(rerr.Redact(res.Combined()))
 	}
 	out := make([]Version, 0, len(payload.Versions))
 	last := len(payload.Versions) - 1
@@ -439,6 +460,9 @@ func (c *Client) storeRunWithRetry(ctx context.Context, rest ...string) execx.Re
 	for attempt := 1; attempt <= 3; attempt++ {
 		res = c.storeRun(ctx, true, 60*time.Second, rest...)
 		if res.Code == 0 {
+			return res
+		}
+		if _, ok := res.Err.(*rerr.E); ok {
 			return res
 		}
 		mapped := rerr.MapApple(res.Combined(), rerr.AppleHint{})
