@@ -83,14 +83,7 @@ func (c *Client) run(ctx context.Context, args []string, timeout time.Duration) 
 }
 
 func (c *Client) List(ctx context.Context) ([]Device, error) {
-	devs, err := c.listOnce(ctx)
-	if isMissingStack(err) {
-		_ = startUsbmuxd(ctx)
-		devs, err = c.listOnce(ctx)
-	}
-	if isMissingStack(err) && !appleUSBPresent() {
-		return []Device{}, nil
-	}
+	devs, err := listWithStackRecovery(ctx, c.listOnce, appleUSBPresent, startUsbmuxd)
 	if err != nil {
 		return nil, err
 	}
@@ -100,9 +93,29 @@ func (c *Client) List(ctx context.Context) ([]Device, error) {
 	return devs, nil
 }
 
+func listWithStackRecovery(ctx context.Context, list func(context.Context) ([]Device, error), present func() bool, start func(context.Context) error) ([]Device, error) {
+	devs, err := list(ctx)
+	if isMissingStack(err) {
+		// An idle USB daemon may exit after the last phone is unplugged.
+		// Do not start services or ask for system privileges without a USB phone.
+		if !present() {
+			return []Device{}, nil
+		}
+		_ = start(ctx)
+		devs, err = list(ctx)
+	}
+	if isMissingStack(err) && !present() {
+		return []Device{}, nil
+	}
+	return devs, err
+}
+
 func (c *Client) listOnce(ctx context.Context) ([]Device, error) {
 	res := c.run(ctx, []string{"list", "--details"}, 15*time.Second)
 	if err := deviceErr(res); err != nil {
+		if e, ok := err.(*rerr.E); ok && e.Code == rerr.InstallFailed {
+			return nil, rerr.New(rerr.DeviceDiscoveryFailed, "не удалось проверить подключение iPhone").WithRetry().WithRaw(e.Raw)
+		}
 		return nil, err
 	}
 	devs, err := parseList(res.Stdout, res.Stderr)

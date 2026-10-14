@@ -24,11 +24,11 @@
 | `build-release.sh` | Linux-бандл: Flutter + naga-core + tools/bin |
 | `build-appimage.sh [--skip-build]` | Linux AppImage со всем бандлом и установкой в профиль пользователя |
 
-Linux-образ: `dist/NagaReapp-0.3.0-x86_64.AppImage`. Установка:
+Linux-образ: `dist/NagaReapp-0.3.1-x86_64.AppImage`. Установка:
 
 ```sh
-chmod +x NagaReapp-0.3.0-x86_64.AppImage
-./NagaReapp-0.3.0-x86_64.AppImage --appimage-extract-and-run --install
+chmod +x NagaReapp-0.3.1-x86_64.AppImage
+./NagaReapp-0.3.1-x86_64.AppImage --appimage-extract-and-run --install
 ```
 
 Установщик копирует образ в `$XDG_DATA_HOME/naga-reapp` (по умолчанию

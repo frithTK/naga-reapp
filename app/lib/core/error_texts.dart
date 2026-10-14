@@ -163,9 +163,15 @@ const errorTexts = <String, ErrorCopy>{
     action: 'Разблокируйте iPhone и подтвердите «Доверять».',
   ),
   'ENV_MISSING_DEVICE_STACK': ErrorCopy(
-    title: 'USB-служба не запущена',
-    body: 'Ядро не может поговорить с телефоном: нет сокета usbmuxd.',
+    title: 'USB-служба недоступна',
+    body: 'Reapp не может связаться со службой подключения iPhone.',
     action: 'Нажмите «Исправить и проверить». Если не поможет — служба usbmuxd не запущена.',
+    retryable: true,
+  ),
+  'DEVICE_DISCOVERY_FAILED': ErrorCopy(
+    title: 'Не удалось проверить подключение',
+    body: 'Reapp не получил список доступных iPhone.',
+    action: 'Проверьте подключение телефона и повторите проверку.',
     retryable: true,
   ),
   'ACCOUNT_MISMATCH_ON_DEVICE': ErrorCopy(

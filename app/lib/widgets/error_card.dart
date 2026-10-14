@@ -87,6 +87,7 @@ class ErrorCard extends StatelessWidget {
 
   String? _extraLine(ErrorCopy copy) {
     if (_notPurchased) return null;
+    if (!state.devMode && (code == 'DEVICE_DISCOVERY_FAILED' || code == 'ENV_MISSING_DEVICE_STACK')) return null;
     final m = message.trim();
     if (m.isEmpty) return null;
     final lower = m.toLowerCase();

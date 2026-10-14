@@ -14,6 +14,11 @@ func MapDevice(out string) *E {
 	}
 
 	lower := strings.ToLower(out)
+	listingFailed := strings.Contains(lower, "failed getting device list") || strings.Contains(lower, "failed getting devicelist")
+	if listingFailed && (strings.Contains(lower, "eof") || strings.Contains(lower, "connection reset") || strings.Contains(lower, "broken pipe")) {
+		return New(EnvMissingDeviceStack, "не удалось связаться со службой подключения iPhone").
+			WithHint("проверьте службу USB и подключение телефона").WithRetry().WithRaw(raw)
+	}
 
 	if strings.Contains(lower, "usbmuxd") &&
 		(strings.Contains(lower, "connection refused") ||
@@ -89,7 +94,7 @@ func looksLikeFailure(out string) bool {
 	if strings.Contains(lower, `"level":"error"`) || strings.Contains(lower, `"level": "error"`) {
 		return true
 	}
-	if strings.Contains(lower, "failed getting device list") {
+	if strings.Contains(lower, "failed getting device list") || strings.Contains(lower, "failed getting devicelist") {
 		return true
 	}
 	return false

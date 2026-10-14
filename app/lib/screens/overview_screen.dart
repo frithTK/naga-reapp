@@ -28,7 +28,8 @@ class OverviewScreen extends StatelessWidget {
           child: ListView(
             children: [
               Semantics(label: 'Обзор', child: const SizedBox.shrink()),
-              if (s.bannerError != null && s.bannerError!.code == 'ENV_MISSING_DEVICE_STACK')
+              if (s.bannerError != null &&
+                  (s.bannerError!.code == 'ENV_MISSING_DEVICE_STACK' || s.bannerError!.code == 'DEVICE_DISCOVERY_FAILED'))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: ErrorCard(
@@ -36,7 +37,7 @@ class OverviewScreen extends StatelessWidget {
                     code: s.bannerError!.code,
                     message: s.devMode ? (s.bannerError!.hint ?? s.bannerError!.message) : s.bannerError!.message,
                     raw: s.bannerError!.raw,
-                    onRetry: s.fixDeviceStack,
+                    onRetry: s.refreshDevices,
                     onLogin: () => showAuthDialog(context, s),
                   ),
                 ),

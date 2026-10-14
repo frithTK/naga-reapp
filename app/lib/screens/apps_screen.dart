@@ -148,7 +148,10 @@ class _AppsScreenState extends State<AppsScreen> {
               code: s.bannerError!.code,
               message: s.bannerError!.message,
               raw: s.bannerError!.raw,
-              onRetry: () => _submit(_q.text),
+              onRetry: s.bannerError!.code == 'DEVICE_DISCOVERY_FAILED' ||
+                      s.bannerError!.code == 'ENV_MISSING_DEVICE_STACK'
+                  ? s.refreshDevices
+                  : () => _submit(_q.text),
               onLogin: () => showAuthDialog(context, s),
             ),
           ],

@@ -31,6 +31,7 @@ class AppState extends ChangeNotifier {
   bool coreUp = false;
   CoreInfo core = CoreInfo();
   RpcError? bannerError;
+  RpcError? _deviceListError;
 
   bool devMode = false;
   bool confirmInstall = false;
@@ -226,7 +227,6 @@ class AppState extends ChangeNotifier {
     }
     var shouldNotify = !quiet;
     try {
-      if (!quiet) bannerError = null;
       final r = await rpc.call('device.list') as Map<String, dynamic>;
       final list = (r['devices'] as List?) ?? [];
       final next = list.map((e) => Phone.fromJson(e as Map<String, dynamic>)).toList();
@@ -237,10 +237,11 @@ class AppState extends ChangeNotifier {
       final prevNetwork = active?.network ?? false;
 
       phones = next;
-      if (bannerError?.code == 'ENV_MISSING_DEVICE_STACK') {
+      if (_deviceListError != null && identical(bannerError, _deviceListError)) {
         bannerError = null;
         shouldNotify = true;
       }
+      _deviceListError = null;
       if (active != null) {
         final still = phones.where((p) => p.udid == active!.udid).toList();
         active = still.isEmpty ? (phones.isEmpty ? null : phones.first) : still.first;
@@ -248,6 +249,11 @@ class AppState extends ChangeNotifier {
         active = phones.first;
       }
       final activeChanged = prevActiveUdid != active?.udid;
+      if (activeChanged && active == null) {
+        installed = [];
+        phoneAppsNote = '';
+        _lastInstalledPoll = null;
+      }
       if ((active?.network ?? false) != prevNetwork) shouldNotify = true;
       _lastDevicePoll = DateTime.now();
 
@@ -270,7 +276,18 @@ class AppState extends ChangeNotifier {
       }
     } catch (e) {
       phones = [];
-      _capture(e, banner: true);
+      active = null;
+      installed = [];
+      phoneAppsNote = '';
+      _lastDevicePoll = DateTime.now();
+      final error = e is RpcError
+          ? (e.code == 'INSTALL_FAILED'
+              ? RpcError(code: 'DEVICE_DISCOVERY_FAILED',
+                  message: 'Не удалось проверить подключение iPhone.', raw: e.raw)
+              : e)
+          : RpcError(code: 'DEVICE_DISCOVERY_FAILED', message: 'Не удалось проверить подключение iPhone.');
+      _deviceListError = error;
+      _capture(error, banner: true);
       shouldNotify = true;
     } finally {
       if (!quiet) devicesBusy = false;

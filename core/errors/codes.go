@@ -11,6 +11,7 @@ const (
 	AppleServiceChanged     = "APPLE_SERVICE_CHANGED"
 	StoreForbidden          = "STORE_FORBIDDEN"
 	DeviceNotFound          = "DEVICE_NOT_FOUND"
+	DeviceDiscoveryFailed   = "DEVICE_DISCOVERY_FAILED"
 	DeviceLocked            = "DEVICE_LOCKED"
 	DeviceNotPaired         = "DEVICE_NOT_PAIRED"
 	EnvMissingDeviceStack   = "ENV_MISSING_DEVICE_STACK"
