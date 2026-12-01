@@ -1,7 +1,8 @@
 # Сборка окна, папки приложения и установщика. Запускать на Windows
-# из PowerShell, в корне репозитория уже лежит dist\naga-core.exe.
+# из PowerShell в корне репозитория. Ядро, go-ios и iTunes скрипт берёт сам.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+& (Join-Path $Root 'scripts\fetch-windows-prereqs.ps1')
 & (Join-Path $Root 'scripts\build-store-tools.ps1')
 Set-Location (Join-Path $Root "app")
 

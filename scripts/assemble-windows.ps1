@@ -1,5 +1,6 @@
 # Собирает папку dist\naga-reapp-windows из уже собранного Flutter Release
 # и dist\naga-core.exe. Запускать на Windows из корня репозитория.
+# naga-core.exe, ios.exe и iTunes64Setup.exe кладёт scripts\fetch-windows-prereqs.ps1.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Release = Join-Path $Root "app\build\windows\x64\runner\Release"
@@ -9,7 +10,7 @@ if (-not (Test-Path (Join-Path $Release "naga-reapp.exe"))) {
   throw "нет $Release\naga-reapp.exe — сначала flutter build windows --release"
 }
 if (-not (Test-Path $Core)) {
-  throw "нет dist\naga-core.exe — сначала scripts\build-windows-core.sh на Linux"
+  throw "нет dist\naga-core.exe — сначала scripts\fetch-windows-prereqs.ps1"
 }
 if (Test-Path $Payload) { Remove-Item -Recurse -Force $Payload }
 New-Item -ItemType Directory -Path $Payload | Out-Null
