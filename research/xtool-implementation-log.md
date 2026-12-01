@@ -346,3 +346,45 @@ runtime остаются открытыми. Sidecar — локальная ме
 Следом — X1.07/X1.18 (native ownership/deadlines/callback lifetime), затем storage
 и оставшаяся интеграционная приёмка. Коммит и push не выполнялись; чужие изменения
 `research/canary-log.csv` не редактировались.
+
+## Шестой блок — время жизни installation_proxy callbacks
+
+2026-10-14. Добавлен patch SwiftyMobileDevice 1.7.0
+(`1f6e4cc614a31953bda5d1092a747cfdea90916f`): callback userData остаётся в
+registry клиента до возврата `instproxy_client_free`, который дожидается receiver.
+Сам клиент удерживается до выхода из callback-команды, включая отмену.
+Terminal status или завершение Swift Task не считаются остановкой C-потока.
+Cancel бросает `CancellationError`, даже если AsyncThrowingStream завершился
+нормально; поздние callbacks после cancel/terminal не публикуют progress.
+
+Registry имеет бюджет 64 попыток callback-команд на service client; превышение
+даёт `requestLimitReached` до native call. Контексты освобождаются после close,
+для следующей задачи открывается новый proxy. Это ограничение памяти без
+предположения о том, что terminal callback доказывает остановку receiver.
+У browse устранён внутренний retain cycle через decoder; немедленная ошибка
+`instproxy_browse_with_callback` теперь проверяется и не превращается в ожидание.
+
+Сборка выполняет pinned resolve и сверяет SHA исходной зависимости, SHA-256 патча
+и точные bytes до/после изменения. Повторное применение идемпотентно; mismatch
+останавливает сборку и не затирает локальный исходник. xtool-core 1.5.0 указан
+явно для C test target; существующие pins Package.resolved не изменились.
+
+Linux C fixture подменяет native symbols только в тестовом executable.
+Проверены cancel для install/upgrade/uninstall/archive/restore/removeArchive/browse,
+нормальное завершение, late callbacks из pthread во время client_free до join,
+освобождение contexts и отсутствие browse-cycle, немедленный C failure и лимит
+registry. Weak references проверяют lifetime независимо от отсутствия crash.
+Прошли 8 Swift test functions (17 parameterized cases вместе с протоколом),
+5 проверок patch application, полный Go suite и штатная сборка bridge.
+Проверка symbols подтвердила отсутствие C fixture в рабочем bridge.
+Оба protocol smoke прошли: Swift напрямую (9 проверок) и через Go RPC (7),
+с чистым EOF. AddressSanitizer также прошёл с включённым leak detection:
+запускаются обе Swift Testing suites с `--disable-xctest`; пустой XCTest runner
+Swift 6.4 исключён из-за 432 байт утечек в самом XCTMain. Обычный Swift test
+с обоими runners прошёл до sanitizer-прогона. C fixture ограничен Linux в manifest.
+
+Песочница заблокировала служебный сокет сборщика Swift; повтор штатной сборки
+вне песочницы прошёл. Приложения/аккаунт не изменялись. Native install остаётся
+выключен. X1.18 частично выполнен для callback lifetime на Linux fixture;
+stage/user-wait deadlines, зависший receiver, developer callbacks и Windows
+runtime остаются открытыми. X1.07 и M1 этим блоком не закрываются.

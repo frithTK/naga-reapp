@@ -65,6 +65,14 @@ Go допускает до 64 pending запросов и столько же э
 30 секунд. Новый вызов после падения может явно вызвать `Start`, создавая новую
 generation. EOF старой generation не закрывает новую сессию.
 
+С 2026-10-14 сборка применяет проверенный патч SwiftyMobileDevice 1.7.0:
+callback userData удерживается до возврата `instproxy_client_free`, включая
+поздние callbacks после cancel/terminal. Swift-отмена не сообщает успех и не
+доказывает отмену эффекта на устройстве. Детали и ограничение 64 callback-команд
+на один service client — в [patches/README.md](patches/README.md).
+Это подготовка X1.18: native install ещё не включён, stage/user-wait deadlines
+и остановка зависшего C-кода остаются открытыми.
+
 До реализации задач `job_id` и `auth_attempt_id` не создаются и не принимаются.
 Будущий `job_id` связывает begin/status/cancel и durable intent; будущий
 `auth_attempt_id` связывает challenge/submitCode/cancel одного входа. Их

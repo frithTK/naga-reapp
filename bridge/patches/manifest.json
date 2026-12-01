@@ -1,0 +1,14 @@
+[
+  {
+    "checkout": "SwiftyMobileDevice",
+    "revision": "1f6e4cc614a31953bda5d1092a747cfdea90916f",
+    "patch": "0001-installation-proxy-callback-lifetime.patch",
+    "sha256": "6b56e3f86bcb0ef2b2c6ff6c91e695048c9c2ed617c1f7b53370e3bc3693dc29",
+    "files": {
+      "Sources/SwiftyMobileDevice/Device/Lockdown/Clients/InstallationProxyClient.swift": {
+        "before": "4c27875f2e59b7a44ed1ed96a624fcf24d7ed168e79343a5572bdc064355234c",
+        "after": "072c830c2555a2a54426951acccc8f639d727a53ed8f066bd3b50bad40ce014f"
+      }
+    }
+  }
+]

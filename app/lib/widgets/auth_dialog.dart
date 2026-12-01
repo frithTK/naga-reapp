@@ -106,6 +106,15 @@ class _AuthDialogState extends State<AuthDialog> {
                         ),
                         const SizedBox(height: 14),
                         s.needs2FA ? _codeStep(s) : _loginStep(s),
+                        if (s.bannerError != null) ...[
+                          const SizedBox(height: 12),
+                          ErrorCard(
+                            state: s,
+                            code: s.bannerError!.code,
+                            message: s.bannerError!.message,
+                            raw: s.bannerError!.raw,
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -217,15 +226,6 @@ class _AuthDialogState extends State<AuthDialog> {
           const NagaBusy(),
           const SizedBox(height: 8),
           const Text('Ждём ответ Apple. Первый вход может занять минуту — так и надо.'),
-        ],
-        if (s.bannerError != null) ...[
-          const SizedBox(height: 12),
-          ErrorCard(
-            state: s,
-            code: s.bannerError!.code,
-            message: s.bannerError!.message,
-            raw: s.bannerError!.raw,
-          ),
         ],
       ],
     );

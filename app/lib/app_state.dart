@@ -507,6 +507,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> login(String password) async {
+    if (loginBusy) return false;
     if (_downloadBlocksLogin) {
       bannerError = RpcError(code: 'INTERNAL', message: 'дождитесь загрузки');
       notifyListeners();
@@ -517,6 +518,7 @@ class AppState extends ChangeNotifier {
     }
     loginBusy = true;
     needs2FA = false;
+    bannerError = null;
     loginStage = 'тянем библиотеки подписи Apple, это нормально';
     notifyListeners();
     try {
@@ -547,9 +549,11 @@ class AppState extends ChangeNotifier {
         loginStage = e.message;
         return false;
       }
+      loginStage = '';
       _capture(e, banner: true);
       return false;
     } catch (e) {
+      loginStage = '';
       _capture(e, banner: true);
       return false;
     } finally {
@@ -559,7 +563,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<bool> submitCode(String code) async {
+    if (loginBusy) return false;
     loginBusy = true;
+    bannerError = null;
     notifyListeners();
     try {
       final r = await rpc.call('auth.submitCode', {'code': code});
@@ -578,10 +584,12 @@ class AppState extends ChangeNotifier {
         needs2FA = true;
         loginStage = e.message;
       } else {
+        loginStage = '';
         _capture(e, banner: true);
       }
       return false;
     } catch (e) {
+      loginStage = '';
       _capture(e, banner: true);
       return false;
     } finally {

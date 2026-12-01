@@ -1,0 +1,146 @@
+diff --git a/crates/ipatool-core/src/api/auth.rs b/crates/ipatool-core/src/api/auth.rs
+--- a/crates/ipatool-core/src/api/auth.rs
++++ b/crates/ipatool-core/src/api/auth.rs
+@@ -42,7 +42,7 @@
+         tracing::debug!(attempt, url = %current_url, signed = signer.is_some(), "sending auth request");
+ 
+         let mut request = client
+-            .http()
++            .auth_http()
+             .post(current_url.as_str())
+             .header("Content-Type", "application/x-apple-plist")
+             .timeout(AUTH_REQUEST_TIMEOUT);
+diff --git a/crates/ipatool-core/src/client/mod.rs b/crates/ipatool-core/src/client/mod.rs
+--- a/crates/ipatool-core/src/client/mod.rs
++++ b/crates/ipatool-core/src/client/mod.rs
+@@ -27,6 +27,7 @@
+ 
+ pub struct AppleClient {
+     http: reqwest::Client,
++    auth_http: reqwest::Client,
+     public_http: reqwest::Client,
+     dispatch_http: reqwest::Client,
+     cookie_store: Arc<CookieStoreMutex>,
+@@ -59,6 +60,15 @@
+             }))
+             .build()?;
+ 
++        // Sign-in uses fresh connections, isolated from bag/SAP traffic. Cookies
++        // still belong to the same session, including across pod redirects.
++        let auth_http = reqwest::Client::builder()
++            .user_agent(USER_AGENT)
++            .cookie_provider(cookie_store.clone())
++            .pool_max_idle_per_host(0)
++            .redirect(reqwest::redirect::Policy::none())
++            .build()?;
++
+         let public_http = reqwest::Client::builder()
+             .user_agent(USER_AGENT)
+             .redirect(reqwest::redirect::Policy::none())
+@@ -71,6 +81,7 @@
+ 
+         Ok(Self {
+             http,
++            auth_http,
+             public_http,
+             dispatch_http,
+             cookie_store,
+@@ -116,8 +127,16 @@
+         &self.http
+     }
+ 
+-    pub fn public_http(&self) -> &reqwest::Client { &self.public_http }
+-    pub(crate) fn dispatch_http(&self) -> &reqwest::Client { &self.dispatch_http }
++    pub fn auth_http(&self) -> &reqwest::Client {
++        &self.auth_http
++    }
++
++    pub fn public_http(&self) -> &reqwest::Client {
++        &self.public_http
++    }
++    pub(crate) fn dispatch_http(&self) -> &reqwest::Client {
++        &self.dispatch_http
++    }
+ 
+     pub fn save_cookies(&self, path: &Path) -> Result<(), ClientError> {
+         cookie_jar::save_cookie_store(&self.cookie_store, path)
+@@ -146,6 +165,79 @@
+ mod tests {
+     use super::is_auth_endpoint;
+ 
++    #[tokio::test]
++    async fn auth_transport_uses_fresh_connections_and_preserves_cookies() {
++        use std::io::{Read, Write};
++        use std::net::TcpListener;
++        use std::time::{Duration, Instant};
++
++        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
++        listener.set_nonblocking(true).unwrap();
++        let address = listener.local_addr().unwrap();
++        let server = std::thread::spawn(move || {
++            let deadline = Instant::now() + Duration::from_secs(6);
++            let mut connections = Vec::new();
++            let mut requests = Vec::new();
++            while connections.len() < 3 && Instant::now() < deadline {
++                let (mut socket, _) = match listener.accept() {
++                    Ok(pair) => pair,
++                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
++                        std::thread::sleep(Duration::from_millis(10));
++                        continue;
++                    }
++                    Err(e) => panic!("accept: {e}"),
++                };
++                socket
++                    .set_read_timeout(Some(Duration::from_secs(2)))
++                    .unwrap();
++                let mut buffer = [0; 4096];
++                let length = socket.read(&mut buffer).unwrap();
++                requests.push(String::from_utf8_lossy(&buffer[..length]).to_ascii_lowercase());
++                let status = if connections.is_empty() {
++                    "200 OK"
++                } else {
++                    "302 Found"
++                };
++                write!(socket, "HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: keep-alive\r\nSet-Cookie: naga_auth_test=synthetic; Path=/\r\nLocation: /must-not-follow\r\n\r\n").unwrap();
++                socket.flush().unwrap();
++                connections.push(socket);
++            }
++            assert_eq!(connections.len(), 3, "authentication reused a connection");
++            requests
++        });
++
++        let client = super::AppleClient::for_tests();
++        let url = format!("http://{address}/seed");
++        client
++            .http()
++            .get(&url)
++            .timeout(Duration::from_secs(2))
++            .send()
++            .await
++            .unwrap()
++            .bytes()
++            .await
++            .unwrap();
++        for _ in 0..2 {
++            let response = client
++                .auth_http()
++                .get(&url)
++                .timeout(Duration::from_secs(2))
++                .send()
++                .await
++                .unwrap();
++            assert_eq!(
++                response.status(),
++                reqwest::StatusCode::FOUND,
++                "auth redirects must be handled by the signed POST loop"
++            );
++            response.bytes().await.unwrap();
++        }
++        let requests = server.join().unwrap();
++        assert!(requests[1].contains("cookie: naga_auth_test=synthetic"));
++        assert!(requests[2].contains("cookie: naga_auth_test=synthetic"));
++    }
++
+     fn url(s: &str) -> reqwest::Url {
+         reqwest::Url::parse(s).unwrap()
+     }

@@ -1,7 +1,7 @@
 name: naga_restore
 description: Naga Reapp — возврат приложений из вашего Apple ID.
 publish_to: "none"
-version: 0.3.1+5
+version: 0.3.2+6
 
 environment:
   sdk: ^3.13.1

@@ -23,6 +23,9 @@
 | `dev-run.sh` | GUI: собрать ядро и открыть окно |
 | `build-release.sh` | Linux-бандл: Flutter + naga-core + tools/bin |
 | `build-appimage.sh [--skip-build]` | Linux AppImage со всем бандлом и установкой в профиль пользователя |
+| `build-apple-bridge.sh [debug\|release]` | диагностический Linux bridge; pinned resolve, проверка и применение dependency patches |
+| `apply-bridge-patches.py [--check]` | проверка SHA upstream и точных bytes патча/исходников; повторное применение безопасно |
+| `test-bridge-patches.py` | offline проверки отказа при изменении upstream/исходников/патча |
 
 Linux-образ: `dist/NagaReapp-0.3.1-x86_64.AppImage`. Установка:
 

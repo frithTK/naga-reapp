@@ -13,6 +13,9 @@ type AppleHint struct {
 var (
 	reFailureType = regexp.MustCompile(`(?i)failureType(?:</key>\s*<string>|\s*=\s*)"?(\d+|-?\d+)"?`)
 	reCustomer    = regexp.MustCompile(`(?i)customerMessage(?:</key>\s*<string>|\s*=\s*)"?([^<\n"]+)"?`)
+	reEmptyAuth   = regexp.MustCompile(`(?i)empty response \(HTTP (204|404|429|5\d\d)(?:[ )])`)
+	reAuthStatus  = regexp.MustCompile(`auth response status[^\n]*\bstatus=(\d{3})\b`)
+	reANSI        = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 )
 
 // MapApple classifies ipatool stdout+stderr. Prefer failureType/customerMessage
@@ -21,6 +24,10 @@ var (
 func MapApple(out string, hint AppleHint) *E {
 	raw := Redact(StripProgress(out))
 	lower := strings.ToLower(out)
+	if hint.IsLogin && retryableAuthResponse(out) {
+		return New(AppleAuthUnavailable, "Apple не вернула ответ на запрос входа").
+			WithHint("подождите минуту и повторите вход").WithRetry().WithRaw(raw)
+	}
 	if strings.Contains(lower, "recovery delivery identity mismatch") || strings.Contains(lower, "recovery package identity mismatch") ||
 		strings.Contains(lower, "recovery package version mismatch") {
 		return New("STORE_DELIVERY_MISMATCH", "полученный пакет не совпал с выбранным приложением или версией").WithRaw(raw)
@@ -164,6 +171,18 @@ func MapApple(out string, hint AppleHint) *E {
 
 	return New(AppleServiceChanged, "магазин ответил так, как ядро ещё не умеет разбирать").
 		WithRaw(raw)
+}
+
+func retryableAuthResponse(out string) bool {
+	if reEmptyAuth.MatchString(out) {
+		return true
+	}
+	statuses := reAuthStatus.FindAllStringSubmatch(reANSI.ReplaceAllString(out, ""), -1)
+	if len(statuses) == 0 {
+		return false
+	}
+	status := statuses[len(statuses)-1][1]
+	return status == "204" || status == "404" || status == "429" || strings.HasPrefix(status, "5")
 }
 
 func codeReadAborted(lower string) bool {

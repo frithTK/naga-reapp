@@ -145,6 +145,12 @@ const errorTexts = <String, ErrorCopy>{
         'Ядро не умеет разбирать этот ответ. Возможно, Apple что-то поменяла.',
     action: 'Скопируйте журнал и сохраните сырой вывод.',
   ),
+  'APPLE_AUTH_UNAVAILABLE': ErrorCopy(
+    title: 'Apple не ответила на вход',
+    body: 'Сервер входа Apple вернул пустой ответ. Автоматические попытки не помогли.',
+    action: 'Подождите минуту и нажмите «Войти» снова.',
+    retryable: true,
+  ),
   'DEVICE_NOT_FOUND': ErrorCopy(
     title: 'Телефон не найден',
     body: 'Выбранный iPhone сейчас не виден.',

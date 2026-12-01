@@ -26,6 +26,10 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'store patch validation failed' }
   & git apply (Join-Path $Root 'tools\patches\03-store-recovery.patch')
   if ($LASTEXITCODE -ne 0) { throw 'store patch failed' }
+  & git apply --check (Join-Path $Root 'tools\patches\04-auth-transport.patch')
+  if ($LASTEXITCODE -ne 0) { throw 'authentication transport patch validation failed' }
+  & git apply (Join-Path $Root 'tools\patches\04-auth-transport.patch')
+  if ($LASTEXITCODE -ne 0) { throw 'authentication transport patch failed' }
   Copy-Item (Join-Path $Root 'tools\store-recovery\recovery.rs') 'crates\ipatool-core\src\api\recovery.rs'
   & cargo build --locked --release
   if ($LASTEXITCODE -ne 0) { throw 'store CLI build failed' }

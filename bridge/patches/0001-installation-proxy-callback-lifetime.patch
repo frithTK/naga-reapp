@@ -1,0 +1,185 @@
+--- a/Sources/SwiftyMobileDevice/Device/Lockdown/Clients/InstallationProxyClient.swift
++++ b/Sources/SwiftyMobileDevice/Device/Lockdown/Clients/InstallationProxyClient.swift
+@@ -24,6 +24,8 @@
+         case plistError
+         case connFailed
+         case opInProgress
++        // A new service client is required after this bounded callback budget.
++        case requestLimitReached
+         case opFailed
+         case receiveTimeout
+         case alreadyArchived
+@@ -306,7 +308,9 @@
+         }
+     }
+ 
+-    private final class RequestUserData: Sendable {
++    // C may still use this object after Swift cancellation or a terminal status.
++    // Only instproxy_client_free's thread join proves callbacks have stopped.
++    private final class RequestUserData: @unchecked Sendable {
+         enum Updater: Sendable {
+             // list is moved
+             case browse(@Sendable (_ currIndex: Int, _ total: Int, _ list: plist_t?) -> Void)
+@@ -314,6 +318,19 @@
+         }
+ 
+         let updater: Updater
++        private let lock = NSLock()
++        private var active = true
++
++        var isActive: Bool { lock.withLock { active } }
++
++        func finish(_ result: Result<(), Swift.Error>) {
++            let shouldFinish = lock.withLock {
++                guard active else { return false }
++                active = false
++                return true
++            }
++            if shouldFinish { completion(result) }
++        }
+         let completion: @Sendable (Result<(), Swift.Error>) -> Void
+         private let stream: AsyncThrowingStream<Never, Swift.Error>
+ 
+@@ -336,9 +353,30 @@
+         }
+ 
+         func waitForCompletion() async throws {
+-            for try await _ in stream {}
+-        }
+-    }
++            try await withTaskCancellationHandler {
++                try Task.checkCancellation()
++                for try await _ in stream {}
++                // AsyncThrowingStream may end normally when its consumer cancels.
++                try Task.checkCancellation()
++            } onCancel: {
++                self.finish(.failure(CancellationError()))
++            }
++        }
++    }
++
++    private final class RequestRegistry: @unchecked Sendable {
++        private let lock = NSLock()
++        private var retained: [RequestUserData] = []
++
++        func retain(_ request: RequestUserData) throws {
++            try lock.withLock {
++                guard retained.count < 64 else { throw Error.requestLimitReached }
++                retained.append(request)
++            }
++        }
++    }
++
++    private let requests = RequestRegistry()
+ 
+     public typealias Raw = instproxy_client_t
+     public static let serviceIdentifier = INSTPROXY_SERVICE_NAME
+@@ -346,19 +384,24 @@
+     public static nonisolated(unsafe) let startFunc: StartFunc = instproxy_client_start_service
+     public nonisolated(unsafe) let raw: instproxy_client_t
+     public required init(raw: instproxy_client_t) { self.raw = raw }
+-    deinit { instproxy_client_free(raw) }
++    deinit {
++        instproxy_client_free(raw)
++        withExtendedLifetime(requests) {}
++    }
+ 
+     private let encoder = PlistNodeEncoder()
+     private let decoder = PlistNodeDecoder()
+ 
+     fileprivate static func requestCallback(rawCommand: plist_t?, rawStatus: plist_t?, rawUserData: UnsafeMutableRawPointer?) {
+-        let userData = Unmanaged<RequestUserData>.fromOpaque(rawUserData!).takeUnretainedValue()
++        guard let rawUserData, let rawStatus else { return }
++        let userData = Unmanaged<RequestUserData>.fromOpaque(rawUserData).takeUnretainedValue()
++        guard userData.isActive else { return }
+ 
+         func complete(_ result: Result<(), Swift.Error>) {
+-            userData.completion(result)
+-        }
+-
+-        if let error = StatusError(raw: rawStatus!) {
++            userData.finish(result)
++        }
++
++        if let error = StatusError(raw: rawStatus) {
+             return complete(.failure(error))
+         }
+ 
+@@ -400,7 +443,10 @@
+         options: Options = .init(),
+         progress: @escaping @Sendable (RequestProgress) -> Void
+     ) async throws {
++        try Task.checkCancellation()
+         let userData = RequestUserData(updater: .progress(progress))
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+ 
+         let fn = upgrade ? instproxy_upgrade : instproxy_install
+ 
+@@ -420,7 +466,10 @@
+         options: Options = .init(),
+         progress: @escaping @Sendable (RequestProgress) -> Void
+     ) async throws {
++        try Task.checkCancellation()
+         let userData = RequestUserData(updater: .progress(progress))
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+ 
+         let err = try encoder.withEncoded(options) { (rawOptions: plist_t) -> instproxy_error_t in
+             instproxy_uninstall(raw, bundleID, rawOptions, requestCallbackC, userData.opaque())
+@@ -435,7 +484,10 @@
+         options: Options = .init(),
+         progress: @escaping @Sendable (RequestProgress) -> Void
+     ) async throws {
++        try Task.checkCancellation()
+         let userData = RequestUserData(updater: .progress(progress))
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+ 
+         try encoder.withEncoded(options) {
+             try CAPI<Error>.check(instproxy_archive(raw, app, $0, requestCallbackC, userData.opaque()))
+@@ -449,7 +501,10 @@
+         options: Options = .init(),
+         progress: @escaping @Sendable (RequestProgress) -> Void
+     ) async throws {
++        try Task.checkCancellation()
+         let userData = RequestUserData(updater: .progress(progress))
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+ 
+         try encoder.withEncoded(options) {
+             try CAPI<Error>.check(instproxy_restore(raw, app, $0, requestCallbackC, userData.opaque()))
+@@ -468,7 +523,10 @@
+         app: String,
+         progress: @escaping @Sendable (RequestProgress) -> Void
+     ) async throws {
++        try Task.checkCancellation()
+         let userData = RequestUserData(updater: .progress(progress))
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+         try CAPI<Error>.check(instproxy_remove_archive(raw, app, nil, requestCallbackC, userData.opaque()))
+         try await userData.waitForCompletion()
+     }
+@@ -495,15 +553,20 @@
+         options: Options = .init(),
+         progress: @escaping @Sendable (_ currIndex: Int, _ total: Int, _ apps: Result<[T], Swift.Error>) -> Void
+     ) async throws {
++        try Task.checkCancellation()
++        // Retained callback data must not retain its owning service client.
++        let decoder = PlistNodeDecoder()
+         let updater = RequestUserData.Updater.browse { currIdx, total, rawApps in
+             let apps = rawApps.map { unwrapped in
+-                Result { try self.decoder.decode([T].self, moving: unwrapped) }
++                Result { try decoder.decode([T].self, moving: unwrapped) }
+             } ?? .success([])
+             progress(currIdx, total, apps)
+         }
+         let userData = RequestUserData(updater: updater)
++        try requests.retain(userData)
++        defer { withExtendedLifetime(self) {} }
+         try encoder.withEncoded(options) { rawOpts in
+-            instproxy_browse_with_callback(raw, rawOpts, requestCallbackC, userData.opaque())
++            try CAPI<Error>.check(instproxy_browse_with_callback(raw, rawOpts, requestCallbackC, userData.opaque()))
+         }
+         try await userData.waitForCompletion()
+     }

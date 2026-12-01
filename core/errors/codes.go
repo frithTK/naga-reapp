@@ -9,6 +9,7 @@ const (
 	BadCredentials          = "BAD_CREDENTIALS"
 	TransientStoreError     = "TRANSIENT_STORE_ERROR"
 	AppleServiceChanged     = "APPLE_SERVICE_CHANGED"
+	AppleAuthUnavailable    = "APPLE_AUTH_UNAVAILABLE"
 	StoreForbidden          = "STORE_FORBIDDEN"
 	DeviceNotFound          = "DEVICE_NOT_FOUND"
 	DeviceDiscoveryFailed   = "DEVICE_DISCOVERY_FAILED"

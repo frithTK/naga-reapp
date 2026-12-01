@@ -52,6 +52,8 @@
 | Discord 349.0: import → install.begin/status → USB | Linux, реальный iPhone iOS 27.0 | 29 с, `done` / `confirmed`; readback 349.0 build 114462; пользователь подтвердил открытие | USB launch требует службы отладки |
 | Recovery в production CLI → download RPC | Linux, действующая сессия A/TR | Discord 349.0 скачан и собран обычным RPC, SINF есть | Свежий login и Windows runtime отдельно |
 | Windows opened-file sharing | Linux cross-build CGO_ENABLED=0 | Собран | ReOpenFile/sharing, ACL/path races и go-ios проверяются на Windows |
+| installation_proxy callback lifetime | Linux C fixture + Swift + AddressSanitizer, pinned SwiftyMobileDevice patch | Cancel/terminal/late C pthread callback, release after close, browse-cycle, immediate error и bounded registry прошли | Leak detection включён, пустой XCTest runner исключён; без USB, hang/deadlines и Windows отдельно |
+| Применение bridge dependency patch | SHA/bytes проверки + 5 offline tests | Идемпотентность; changed source/revision/patch отвергнуты | Pins не изменились; fixture symbols отсутствуют в рабочем bridge |
 | Development IPA / extension signer | — | Не проверено | X0.02/X0.11/X5.16 |
 | Upgrade с пользовательскими данными | — | Не проверено | Нужен собственный тестовый набор |
 

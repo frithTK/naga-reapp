@@ -2,6 +2,7 @@ package apple
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -98,28 +99,56 @@ func (c *Client) SubmitCode(ctx context.Context, code string) (*Account, error) 
 }
 
 func (c *Client) loginAttempt(ctx context.Context, email, password, authCode string) (*LoginStart, error) {
-	rest := []string{"auth", "login", "--email", email, "--password", password}
+	return c.loginWithRetries(ctx, email, password, authCode, []time.Duration{10 * time.Second, 20 * time.Second})
+}
+
+func (c *Client) loginWithRetries(ctx context.Context, email, password, authCode string, delays []time.Duration) (*LoginStart, error) {
+	rest := []string{"--non-interactive", "auth", "login", "--email", email, "--password", password}
 	if authCode != "" {
 		rest = append(rest, "--auth-code", authCode)
 	}
-	var res execx.Result
-	err := c.StoreQ.Do(ctx, func() error {
-		res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), execx.Options{
-			Timeout: 10 * time.Minute,
-			Setpgid: true, WaitDelay: time.Second,
-			OnStderr: func(line string) {
-				c.forwardAuthStage(line)
-			},
+	for attempt := 0; ; attempt++ {
+		var res execx.Result
+		err := c.StoreQ.Do(ctx, func() error {
+			res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), execx.Options{
+				Timeout: 10 * time.Minute,
+				Setpgid: true, WaitDelay: time.Second,
+				OnStderr: c.forwardAuthStage,
+				OnStdout: c.forwardAuthStage,
+			})
+			return nil
 		})
-		return nil
-	})
-	if err != nil {
-		return nil, rerr.New(rerr.Cancelled, "вход отменён")
+		if err != nil || ctx.Err() != nil {
+			return nil, rerr.New(rerr.Cancelled, "вход отменён")
+		}
+		start, err := classifyLogin(res, authCode != "")
+		if err == nil {
+			if c.Log != nil {
+				c.Log.Info("auth.login result", "attempt", attempt+1, "state", start.State)
+			}
+			return start, nil
+		}
+		mapped, ok := err.(*rerr.E)
+		if c.Log != nil && ok {
+			// Log the classification only: tool output can contain credentials.
+			c.Log.Warn("auth.login failed", "attempt", attempt+1, "code", mapped.Code)
+		}
+		if !ok || mapped.Code != rerr.AppleAuthUnavailable || attempt >= len(delays) {
+			return nil, err
+		}
+		delay := delays[attempt]
+		c.emit("auth.stage", map[string]any{
+			"stage":   "retry",
+			"message": fmt.Sprintf("Apple не вернула ответ. Повторяем вход через %d с (попытка %d из %d).", int(delay.Seconds()), attempt+2, len(delays)+1),
+		})
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil, rerr.New(rerr.Cancelled, "вход отменён")
+		case <-timer.C:
+		}
 	}
-	if ctx.Err() != nil {
-		return nil, rerr.New(rerr.Cancelled, "вход отменён")
-	}
-	return classifyLogin(res, authCode != "")
 }
 
 func classifyLogin(res execx.Result, hadAuthCode bool) (*LoginStart, error) {

@@ -210,6 +210,11 @@ cache/partial не получает владельца нового аккаун
   до подтверждённого прекращения C-callbacks/закрытия клиента.
   **Готово:** late callback после cancel безопасен; timeout не объявляет
   отменённой операцию, которая могла примениться на телефоне.
+  **Частично, 2026-10-14:** pinned patch SwiftyMobileDevice удерживает callback
+  context до `instproxy_client_free`/join, cancellation бросает ошибку; C fixture
+  проверяет late callbacks и освобождение после close для всех callback-команд.
+  Сборка проверяет ревизию и hashes патча/исходников. Stage/user-wait deadlines,
+  зависший receiver и Windows runtime ещё не приняты; X1.18 остаётся открытым.
 
 - [ ] **X1.16 — Проверить контур целиком.** После X1.17–18: late response,
   replay/дубликат ID, stale generation, зависание, crash и потерянный ack.

@@ -2,7 +2,7 @@
 ;   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\naga-reapp.iss
 
 #define MyAppName "Naga Reapp"
-#define MyAppVersion "0.3.1"
+#define MyAppVersion "0.3.2"
 #define MyAppExe "naga-reapp.exe"
 
 [Setup]
