@@ -10,6 +10,7 @@ const (
 	TransientStoreError     = "TRANSIENT_STORE_ERROR"
 	AppleServiceChanged     = "APPLE_SERVICE_CHANGED"
 	AppleAuthUnavailable    = "APPLE_AUTH_UNAVAILABLE"
+	SAPCacheDenied          = "SAP_CACHE_DENIED"
 	StoreForbidden          = "STORE_FORBIDDEN"
 	DeviceNotFound          = "DEVICE_NOT_FOUND"
 	DeviceDiscoveryFailed   = "DEVICE_DISCOVERY_FAILED"

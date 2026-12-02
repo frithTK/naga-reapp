@@ -34,6 +34,7 @@ func TestMapAppleFixtures(t *testing.T) {
 		{"bad_login.txt", rerr.AppleHint{IsLogin: true, HadAuthCode: true}, rerr.BadCredentials},
 		{"os_error_6.txt", rerr.AppleHint{IsLogin: true}, rerr.Needs2FA},
 		{"code_eof.txt", rerr.AppleHint{IsLogin: true}, rerr.Needs2FA},
+		{"sap_cache_denied.txt", rerr.AppleHint{IsLogin: true}, rerr.SAPCacheDenied},
 		{"patch_is_dir.txt", rerr.AppleHint{}, rerr.Internal},
 		{"app_not_found.txt", rerr.AppleHint{}, rerr.AppUnavailable},
 		{"token_expired.txt", rerr.AppleHint{}, rerr.SessionExpired},

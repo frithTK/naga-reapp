@@ -64,6 +64,18 @@ func TestClaimLicenseRefusesPaidAndUnknown(t *testing.T) {
 	}
 }
 
+func TestDownloadArgsIncludePurchase(t *testing.T) {
+	c := New("ipatool", "secret", nil, rpc.NewSerial(time.Second), nil, env.Paths{})
+	versioned := strings.Join(c.downloadArgs(42, "887160195", filepath.Join("ipa", "42.ipa")), " ")
+	if !strings.Contains(versioned, "download") || !strings.Contains(versioned, "--purchase") || !strings.Contains(versioned, "--version-id 887160195") {
+		t.Fatal(versioned)
+	}
+	latest := strings.Join(c.downloadArgs(42, "", filepath.Join("ipa", "42.ipa")), " ")
+	if !strings.Contains(latest, "--purchase") || strings.Contains(latest, "--version-id") {
+		t.Fatal(latest)
+	}
+}
+
 func TestClaimLicensePurchaseArgs(t *testing.T) {
 	dir := t.TempDir()
 	logPath := filepath.Join(dir, "args.log")

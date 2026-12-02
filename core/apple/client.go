@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -76,7 +77,7 @@ func (c *Client) storeArgs(verbose bool, rest ...string) []string {
 func (c *Client) storeRun(ctx context.Context, verbose bool, timeout time.Duration, rest ...string) execx.Result {
 	var res execx.Result
 	err := c.StoreQ.Do(ctx, func() error {
-		res = execx.Run(ctx, c.Bin, c.storeArgs(verbose, rest...), execx.Options{Timeout: timeout})
+		res = execx.Run(ctx, c.Bin, c.storeArgs(verbose, rest...), c.storeOpts(execx.Options{Timeout: timeout}))
 		return nil
 	})
 	if err != nil {
@@ -84,6 +85,15 @@ func (c *Client) storeRun(ctx context.Context, verbose bool, timeout time.Durati
 		res.Err = rerr.New(rerr.Cancelled, "операция магазина отменена")
 	}
 	return res
+}
+
+func (c *Client) storeOpts(base execx.Options) execx.Options {
+	if c.Paths.StateDir == "" {
+		return base
+	}
+	_ = os.MkdirAll(c.Paths.StateDir, 0o700)
+	base.Dir = c.Paths.StateDir
+	return base
 }
 
 func (c *Client) ToolVersion(ctx context.Context) string {

@@ -194,22 +194,39 @@ func (c *Client) installWithFile(ctx context.Context, udid, ipaPath string, file
 			return nil, err
 		}
 	}
-	apps, err := c.Apps(ctx, udid, false)
-	if err != nil {
+	if expectBundle == "" {
 		return &InstallResult{OK: true}, nil
 	}
-	out := &InstallResult{OK: true}
-	if expectBundle != "" {
-		for _, a := range apps {
-			if a.BundleID == expectBundle {
-				out.Bundle = a.BundleID
-				out.Version = a.Version
-				out.Name = a.Name
-				break
+	var apps []App
+	var listErr error
+	for attempt := 0; attempt < 3; attempt++ {
+		if attempt > 0 {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(time.Second):
 			}
 		}
+		apps, listErr = c.Apps(ctx, udid, false)
+		if listErr != nil {
+			// The installer already finished. A failed reread is not proof the app is missing.
+			return &InstallResult{OK: true}, nil
+		}
+		if found := observedInstall(apps, expectBundle); found != nil {
+			return found, nil
+		}
 	}
-	return out, nil
+	return nil, rerr.New(rerr.InstallFailed, "телефон не показал приложение после установки").
+		WithHint("войдите на iPhone в App Store тем же Apple ID, с которого скачан пакет")
+}
+
+func observedInstall(apps []App, bundle string) *InstallResult {
+	for _, a := range apps {
+		if a.BundleID == bundle {
+			return &InstallResult{OK: true, Bundle: a.BundleID, Version: a.Version, Name: a.Name}
+		}
+	}
+	return nil
 }
 
 func compatGate(minOS, deviceOS string) error {

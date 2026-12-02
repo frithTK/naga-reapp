@@ -608,5 +608,2399 @@
     "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/19/c4/2e/19c42ed1-4c1a-170b-1727-38be1cba7f3e/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/100x100bb.jpg",
     "original": "Своё | Родное",
     "source": "apprestore-catalog 2026-09-09"
+  },
+  {
+    "name": "Active Lab (Т-Инвестиции)",
+    "app_id": 6756877753,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Agnia (ВТБ Инвестиции)",
+    "app_id": 6761362784,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "AI dente (СберБизнес)",
+    "app_id": 6762198617,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "AirsoftNavTeam (Газпромбанк Инвестиции)",
+    "app_id": 6759081770,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Anero (Авито)",
+    "app_id": 6786287240,
+    "bundle_id": "",
+    "note": "клон «Авито» · список IPA_Downloader 4.6.1",
+    "original": "Авито",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Artemida (ВТБ Инвестиции)",
+    "app_id": 6755385973,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Astero (ВТБ Инвестиции)",
+    "app_id": 6762623518,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Athleo Pro (ВТБ Бизнес)",
+    "app_id": 6760258038,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Atoy (Yota)",
+    "app_id": 6450411829,
+    "bundle_id": "",
+    "version": "1.0",
+    "note": "клон «Yota» · AppBank 2026-12-02 · iOS 15.0+ · витрина все регионы",
+    "seller": "SIBIRSKIE TSIFROVYE SISTEMY",
+    "original": "Yota",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "BNG (Сургутнефтегазбанк)",
+    "app_id": 6744011402,
+    "bundle_id": "",
+    "note": "клон «Сургутнефтегазбанк» · список IPA_Downloader 4.6.1",
+    "original": "Сургутнефтегазбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Breathio (Точка Банк)",
+    "app_id": 6748306805,
+    "bundle_id": "",
+    "note": "клон «Точка Банк» · список IPA_Downloader 4.6.1",
+    "original": "Точка Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Business Start (Альфа-Бизнес)",
+    "app_id": 6456481293,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "CardPack (Локо-Банк)",
+    "app_id": 6740571593,
+    "bundle_id": "",
+    "note": "клон «Локо-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Локо-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "CashHunter (Газпромбанк)",
+    "app_id": 6739004924,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Cashliner (Альфа-Банк)",
+    "app_id": 6449499210,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Chatzone (Ozon Chat)",
+    "app_id": 1627731495,
+    "bundle_id": "",
+    "note": "клон «Ozon Chat» · список IPA_Downloader 4.6.1",
+    "original": "Ozon Chat",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Clanstrix (Т-Банк)",
+    "app_id": 6751548294,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Coffee Mood (Модульбанк)",
+    "app_id": 6578443325,
+    "bundle_id": "",
+    "note": "клон «Модульбанк» · список IPA_Downloader 4.6.1",
+    "original": "Модульбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Craft Angle (Т-Банк)",
+    "app_id": 6755148640,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Craftersy (Т-Банк)",
+    "app_id": 6756064549,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Deliver-ЭТН (Уралсиб)",
+    "app_id": 1451514669,
+    "bundle_id": "",
+    "note": "клон «Уралсиб» · список IPA_Downloader 4.6.1",
+    "original": "Уралсиб",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Document List (AppBank)",
+    "app_id": 6762059195,
+    "bundle_id": "",
+    "note": "клон «AppBank» · список IPA_Downloader 4.6.1",
+    "original": "AppBank",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Domly (Сбер Умный дом)",
+    "app_id": 6754561392,
+    "bundle_id": "",
+    "note": "клон «Сбер Умный дом» · список IPA_Downloader 4.6.1",
+    "original": "Сбер Умный дом",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "DriveFlow (Банк Зенит)",
+    "app_id": 6756575673,
+    "bundle_id": "",
+    "note": "клон «Банк Зенит» · список IPA_Downloader 4.6.1",
+    "original": "Банк Зенит",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "DriveInvest (СберИнвестиции)",
+    "app_id": 6748446597,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "EasyCatch Sounder (Т-Банк)",
+    "app_id": 6748913132,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "EatsRate (Т-Инвестиции)",
+    "app_id": 6774562548,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "EVERY (Every Lounge)",
+    "app_id": 1634765737,
+    "bundle_id": "",
+    "note": "клон «Every Lounge» · список IPA_Downloader 4.6.1",
+    "original": "Every Lounge",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Facebook",
+    "app_id": 284882215,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Фейсбук",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Fast Task Planner (Единый ЦУПИС)",
+    "app_id": 6739963622,
+    "bundle_id": "",
+    "note": "клон «Единый ЦУПИС» · список IPA_Downloader 4.6.1",
+    "original": "Единый ЦУПИС",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Ferrum (ВТБ Инвестиции)",
+    "app_id": 6504093824,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Firma (СберБизнес)",
+    "app_id": 6755140000,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Forward! (Альфа-Инвестиции)",
+    "app_id": 6479983451,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "FreelanceCase (Т-Банк)",
+    "app_id": 6743628763,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "FuelInTime (Т-Инвестиции)",
+    "app_id": 6799090729,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "G8AI (GigaChat)",
+    "app_id": 6751318954,
+    "bundle_id": "",
+    "note": "клон «GigaChat» · список IPA_Downloader 4.6.1",
+    "original": "GigaChat",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Gboard (Google Keyboard)",
+    "app_id": 1091700242,
+    "bundle_id": "",
+    "note": "клон «Google Keyboard» · список IPA_Downloader 4.6.1",
+    "original": "Google Keyboard",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "GiftMate (Газпромбанк)",
+    "app_id": 6756115455,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "GlossFlow (Т-Банк)",
+    "app_id": 6755186305,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Grino (Синара Банк)",
+    "app_id": 6760891253,
+    "bundle_id": "",
+    "note": "клон «Синара Банк» · список IPA_Downloader 4.6.1",
+    "original": "Синара Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Home Ключи (ДОМ.РФ)",
+    "app_id": 6754283810,
+    "bundle_id": "",
+    "note": "клон «ДОМ.РФ» · список IPA_Downloader 4.6.1",
+    "original": "ДОМ.РФ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Homuz (Сбер Умный дом)",
+    "app_id": 6472732558,
+    "bundle_id": "",
+    "note": "клон «Сбер Умный дом» · список IPA_Downloader 4.6.1",
+    "original": "Сбер Умный дом",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "iManager (Ингосстрах)",
+    "app_id": 6744680809,
+    "bundle_id": "",
+    "note": "клон «Ингосстрах» · список IPA_Downloader 4.6.1",
+    "original": "Ингосстрах",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Instagram",
+    "app_id": 389801252,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Инстаграм",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "InvestPay (Челябинвестбанк)",
+    "app_id": 719432321,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "InvestPay 2.0 (Челябинвестбанк)",
+    "app_id": 1519754362,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Investum (Газпромбанк Инвестиции)",
+    "app_id": 6447520567,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Kafario (ВТБ Инвестиции)",
+    "app_id": 6803519628,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "KID5 (СберKids)",
+    "app_id": 6743345077,
+    "bundle_id": "",
+    "note": "клон «СберKids» · список IPA_Downloader 4.6.1",
+    "original": "СберKids",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Kronum (ВТБ Инвестиции)",
+    "app_id": 6760404176,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "LogistIn (Новикомбанк)",
+    "app_id": 6815269506,
+    "bundle_id": "",
+    "note": "клон «Новикомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Новикомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Magic Touch Консьерж Сервис (БКС Банк)",
+    "app_id": 6743850447,
+    "bundle_id": "",
+    "note": "клон «БКС Банк» · список IPA_Downloader 4.6.1",
+    "original": "БКС Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MoneySplit (Альфа-Банк)",
+    "app_id": 6449542227,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MoneyTrack (Совкомбанк)",
+    "app_id": 6745510393,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MoodPetal (AppBank)",
+    "app_id": 6760329045,
+    "bundle_id": "",
+    "note": "клон «AppBank» · список IPA_Downloader 4.6.1",
+    "original": "AppBank",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Motivaro (ВТБ Бизнес)",
+    "app_id": 6755754616,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "My Fresh Ideas (Альфа-Инвестиции)",
+    "app_id": 6468820116,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "My Little Wishlist (Уралсиб)",
+    "app_id": 6480298953,
+    "bundle_id": "",
+    "note": "клон «Уралсиб» · список IPA_Downloader 4.6.1",
+    "original": "Уралсиб",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "My Products (Альфа-Инвестиции)",
+    "app_id": 6747703692,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MyCompanion (Банк Зенит)",
+    "app_id": 6751586970,
+    "bundle_id": "",
+    "note": "клон «Банк Зенит» · список IPA_Downloader 4.6.1",
+    "original": "Банк Зенит",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MyHabitTrack (Финуслуги)",
+    "app_id": 6772982238,
+    "bundle_id": "",
+    "note": "клон «Финуслуги» · список IPA_Downloader 4.6.1",
+    "original": "Финуслуги",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "MySaveSpot (Банк Зенит)",
+    "app_id": 6774559056,
+    "bundle_id": "",
+    "note": "клон «Банк Зенит» · список IPA_Downloader 4.6.1",
+    "original": "Банк Зенит",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Office-Capital (Т-Инвестиции)",
+    "app_id": 6744684419,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "One (Premier)",
+    "app_id": 6505146134,
+    "bundle_id": "",
+    "note": "клон «Premier» · список IPA_Downloader 4.6.1",
+    "original": "Premier",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "OTJ (Совкомбанк Инвестиции)",
+    "app_id": 6756668099,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "PatrolKit (Авито)",
+    "app_id": 6769063290,
+    "bundle_id": "",
+    "note": "клон «Авито» · список IPA_Downloader 4.6.1",
+    "original": "Авито",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "PDF Мастер (Новикомбанк)",
+    "app_id": 6746536606,
+    "bundle_id": "",
+    "note": "клон «Новикомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Новикомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Petfolio (СберИнвестиции)",
+    "app_id": 6756063815,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Phoenix Pass (Every Lounge)",
+    "app_id": 6449881964,
+    "bundle_id": "",
+    "note": "клон «Every Lounge» · список IPA_Downloader 4.6.1",
+    "original": "Every Lounge",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "PocketCard (Локо-Банк)",
+    "app_id": 6733241962,
+    "bundle_id": "",
+    "note": "клон «Локо-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Локо-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Poizon (ДЭВУ)",
+    "app_id": 6742818619,
+    "bundle_id": "",
+    "note": "клон «ДЭВУ» · список IPA_Downloader 4.6.1",
+    "original": "ДЭВУ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Power Place (ДомКлик)",
+    "app_id": 6742458786,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Presento (ВТБ Бизнес)",
+    "app_id": 6753586094,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "PRO Здоровье-ЭФА (Совкомбанк Страхование)",
+    "app_id": 6449536033,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк Страхование» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк Страхование",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Pro Зерно (Россельхозбанк)",
+    "app_id": 6760112867,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Profitum (Газпромбанк Инвестиции)",
+    "app_id": 6451416876,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "QRal (Уралсиб)",
+    "app_id": 6447505026,
+    "bundle_id": "",
+    "note": "клон «Уралсиб» · список IPA_Downloader 4.6.1",
+    "original": "Уралсиб",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "QR-Bonus (Атол)",
+    "app_id": 1437192340,
+    "bundle_id": "",
+    "note": "клон «Атол» · список IPA_Downloader 4.6.1",
+    "original": "Атол",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Room Assist (Дом.РФ)",
+    "app_id": 6798219417,
+    "bundle_id": "",
+    "version": "1.0.1",
+    "note": "клон «Дом.РФ» · AppBank 2026-12-02 · iOS 16.0+ · витрина kz,ru,us",
+    "seller": "Filip Peric",
+    "original": "Дом.РФ",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "RStudio (Rutube Studio)",
+    "app_id": 6801144026,
+    "bundle_id": "",
+    "note": "клон «Rutube Studio» · список IPA_Downloader 4.6.1",
+    "original": "Rutube Studio",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "SaveLoyal (МКБ)",
+    "app_id": 6740999029,
+    "bundle_id": "",
+    "note": "клон «МКБ» · список IPA_Downloader 4.6.1",
+    "original": "МКБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "SCB Notes (Совкомбанк)",
+    "app_id": 6803087901,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "SingleWallet (Синара Банк)",
+    "app_id": 6749371518,
+    "bundle_id": "",
+    "note": "клон «Синара Банк» · список IPA_Downloader 4.6.1",
+    "original": "Синара Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Smart Quiz (СберKids)",
+    "app_id": 6760183578,
+    "bundle_id": "",
+    "note": "клон «СберKids» · список IPA_Downloader 4.6.1",
+    "original": "СберKids",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "SmartDocs (Банк ДОМ.РФ)",
+    "app_id": 6747419726,
+    "bundle_id": "",
+    "note": "клон «Банк ДОМ.РФ» · список IPA_Downloader 4.6.1",
+    "original": "Банк ДОМ.РФ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "SolidPAY (Солид Банк)",
+    "app_id": 1524746044,
+    "bundle_id": "",
+    "note": "клон «Солид Банк» · список IPA_Downloader 4.6.1",
+    "original": "Солид Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Speakaboo (СберKids)",
+    "app_id": 6789069556,
+    "bundle_id": "",
+    "note": "клон «СберKids» · список IPA_Downloader 4.6.1",
+    "original": "СберKids",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Sphere Browser (Газпромбанк)",
+    "app_id": 6742747677,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Spotify",
+    "app_id": 324684580,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Спотифай",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Spotluma (Т-Банк)",
+    "app_id": 6755181069,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Stolotto New Year (Столото)",
+    "app_id": 6755774447,
+    "bundle_id": "",
+    "note": "клон «Столото» · список IPA_Downloader 4.6.1",
+    "original": "Столото",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Tagapp Auto (HippoparkingRu)",
+    "app_id": 6754330991,
+    "bundle_id": "",
+    "note": "клон «HippoparkingRu» · список IPA_Downloader 4.6.1",
+    "original": "HippoparkingRu",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Task Manager (Ингосстрах)",
+    "app_id": 6738474449,
+    "bundle_id": "",
+    "note": "клон «Ингосстрах» · список IPA_Downloader 4.6.1",
+    "original": "Ингосстрах",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "TeaTime (Т-Инвестиции)",
+    "app_id": 6503053483,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Teboil Pro (АЗС Teboil)",
+    "app_id": 6702018451,
+    "bundle_id": "",
+    "note": "клон «АЗС Teboil» · список IPA_Downloader 4.6.1",
+    "original": "АЗС Teboil",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Telegram",
+    "app_id": 686449807,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Телеграм",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "The Birds Voices (Т-Банк)",
+    "app_id": 6753805477,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "TikTok",
+    "app_id": 835599320,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "ТикТок",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "TimeToTravel (Банк Зенит)",
+    "app_id": 6759723138,
+    "bundle_id": "",
+    "note": "клон «Банк Зенит» · список IPA_Downloader 4.6.1",
+    "original": "Банк Зенит",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ToRefresh (Альфа-Инвестиции)",
+    "app_id": 6757861605,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "U Wheels (Т-Банк)",
+    "app_id": 6751416092,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "UB Финанс (УБРиР)",
+    "app_id": 1631986876,
+    "bundle_id": "",
+    "note": "клон «УБРиР» · список IPA_Downloader 4.6.1",
+    "original": "УБРиР",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Uchet (Новикомбанк)",
+    "app_id": 6752381465,
+    "bundle_id": "",
+    "note": "клон «Новикомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Новикомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Urania Time (ЮMoney)",
+    "app_id": 6474523183,
+    "bundle_id": "",
+    "note": "клон «ЮMoney» · список IPA_Downloader 4.6.1",
+    "original": "ЮMoney",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Utkonos (Лента)",
+    "app_id": 6764573805,
+    "bundle_id": "",
+    "note": "клон «Лента» · список IPA_Downloader 4.6.1",
+    "original": "Лента",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Velo (Купер)",
+    "app_id": 6744357761,
+    "bundle_id": "",
+    "note": "клон «Купер» · список IPA_Downloader 4.6.1",
+    "original": "Купер",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VibroGym App (Т-Банк)",
+    "app_id": 6751124587,
+    "bundle_id": "",
+    "note": "клон «Т-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Visionary (Альфа-Инвестиции)",
+    "app_id": 1662440448,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VK Mail (ВК Почта)",
+    "app_id": 1563419339,
+    "bundle_id": "",
+    "note": "клон «ВК Почта» · список IPA_Downloader 4.6.1",
+    "original": "ВК Почта",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VK Messenger (ВК Мессенджер)",
+    "app_id": 1441659687,
+    "bundle_id": "",
+    "note": "клон «ВК Мессенджер» · список IPA_Downloader 4.6.1",
+    "original": "ВК Мессенджер",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VK Teams (ВК Workspace)",
+    "app_id": 1459096573,
+    "bundle_id": "",
+    "note": "клон «ВК Workspace» · список IPA_Downloader 4.6.1",
+    "original": "ВК Workspace",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VK Аудиотропа (ВК Музыка)",
+    "app_id": 6805045741,
+    "bundle_id": "",
+    "note": "клон «ВК Музыка» · список IPA_Downloader 4.6.1",
+    "original": "ВК Музыка",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "VK Знакомства (ВК Знакомства)",
+    "app_id": 6449036810,
+    "bundle_id": "",
+    "note": "клон «ВК Знакомства» · список IPA_Downloader 4.6.1",
+    "original": "ВК Знакомства",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "WhatsApp",
+    "app_id": 310633997,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Ватсап",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "WhatsApp Business",
+    "app_id": 1386412985,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Ватсап Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "X",
+    "app_id": 333903271,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Твиттер",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YourMoney-Wallet (Банк Зенит)",
+    "app_id": 6499341355,
+    "bundle_id": "",
+    "note": "клон «Банк Зенит» · список IPA_Downloader 4.6.1",
+    "original": "Банк Зенит",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YourPlanB (Точка Банк)",
+    "app_id": 6466398434,
+    "bundle_id": "",
+    "note": "клон «Точка Банк» · список IPA_Downloader 4.6.1",
+    "original": "Точка Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YourShopper (Газпромбанк)",
+    "app_id": 6738935433,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YouTube",
+    "app_id": 544007664,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Ютуб",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YouTube Music",
+    "app_id": 1017492454,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Ютуб Музыка",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "YouTube Детям",
+    "app_id": 936971630,
+    "bundle_id": "",
+    "note": "Нужна прежняя покупка на своём Apple Account.",
+    "original": "Ютуб Детям",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ZooDelivery (Premier)",
+    "app_id": 6802238031,
+    "bundle_id": "",
+    "version": "1.1.0",
+    "note": "клон «Premier» · AppBank 2026-12-02 · iOS 16.0+ · витрина ru",
+    "seller": "Ivan Pecta",
+    "original": "Premier",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "АВК Гид (Металлинвестбанк)",
+    "app_id": 6759909091,
+    "bundle_id": "",
+    "version": "6.23.0",
+    "note": "клон «Металлинвестбанк» · AppBank 2026-12-02 · iOS 15.5+ · витрина все регионы",
+    "seller": "OOO AVK-GRUPP",
+    "original": "Металлинвестбанк",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "АгроСкан (Россельхозбанк)",
+    "app_id": 6756363114,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Актив (СберИнвестиции)",
+    "app_id": 6770613706,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Активный Бизнес (Альфа-Бизнес)",
+    "app_id": 6740761952,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Алтай (ВТБ)",
+    "app_id": 6755773033,
+    "bundle_id": "",
+    "note": "клон «ВТБ» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Альфа-Капитал. Инвестиции (Альфа-Капитал)",
+    "app_id": 1146857772,
+    "bundle_id": "",
+    "note": "клон «Альфа-Капитал» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Капитал",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Аут (Рокетбанк)",
+    "app_id": 6748531308,
+    "bundle_id": "",
+    "note": "клон «Рокетбанк» · список IPA_Downloader 4.6.1",
+    "original": "Рокетбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Афина бюджет (ПСБ)",
+    "app_id": 6443545473,
+    "bundle_id": "",
+    "note": "клон «ПСБ» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Барахолка 24 (Au.ru)",
+    "app_id": 6760170997,
+    "bundle_id": "",
+    "note": "клон «Au.ru» · список IPA_Downloader 4.6.1",
+    "original": "Au.ru",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бархат (ПСБ Бизнес)",
+    "app_id": 6784150278,
+    "bundle_id": "",
+    "note": "клон «ПСБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Без наличных (МТС Pay)",
+    "app_id": 6447003820,
+    "bundle_id": "",
+    "note": "клон «МТС Pay» · список IPA_Downloader 4.6.1",
+    "original": "МТС Pay",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Берегу (Россельхозбанк)",
+    "app_id": 6446368818,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес в цифрах (Альфа-Бизнес)",
+    "app_id": 6741105552,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес Импульс (ВТБ Бизнес)",
+    "app_id": 6444621460,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес как есть (Альфа-Бизнес)",
+    "app_id": 6748381989,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес ПРО (ББР Бизнес)",
+    "app_id": 6744246516,
+    "bundle_id": "",
+    "note": "клон «ББР Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ББР Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес-паспорт (СберБизнес)",
+    "app_id": 6739614208,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес-поток (СберБизнес)",
+    "app_id": 6744931917,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес-трекер (СберБизнес)",
+    "app_id": 6497877442,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бизнес-треки (Альфа-Бизнес)",
+    "app_id": 6759642222,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Биллинг ЖКХ (Челябинвестбанк)",
+    "app_id": 6737691358,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Блум (Рокетбанк)",
+    "app_id": 6789509535,
+    "bundle_id": "",
+    "note": "клон «Рокетбанк» · список IPA_Downloader 4.6.1",
+    "original": "Рокетбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бонус Карты (Совкомбанк)",
+    "app_id": 6736403320,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Браузер Луна (ВТБ)",
+    "app_id": 1665892408,
+    "bundle_id": "",
+    "note": "клон «ВТБ» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "БСПБ (Банк Санкт-Петербург)",
+    "app_id": 531096347,
+    "bundle_id": "",
+    "note": "клон «Банк Санкт-Петербург» · список IPA_Downloader 4.6.1",
+    "original": "Банк Санкт-Петербург",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "БСПБ 2022 (Банк Санкт-Петербург)",
+    "app_id": 1480827353,
+    "bundle_id": "",
+    "note": "клон «Банк Санкт-Петербург» · список IPA_Downloader 4.6.1",
+    "original": "Банк Санкт-Петербург",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Быстро Продукты (Лента)",
+    "app_id": 6797494251,
+    "bundle_id": "",
+    "note": "клон «Лента» · список IPA_Downloader 4.6.1",
+    "original": "Лента",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бычок Каберне (Россельхозбанк)",
+    "app_id": 6763329618,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Бюджет Онлайн (СберБанк Онлайн)",
+    "app_id": 6499320220,
+    "bundle_id": "",
+    "note": "клон «СберБанк Онлайн» · список IPA_Downloader 4.6.1",
+    "original": "СберБанк Онлайн",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "В балансе (Газпромбанк)",
+    "app_id": 6648796739,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Вкусняшка (ВКонтакте)",
+    "app_id": 6812868768,
+    "bundle_id": "",
+    "note": "клон «ВКонтакте» · список IPA_Downloader 4.6.1",
+    "original": "ВКонтакте",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Во дворе (ВКонтакте)",
+    "app_id": 6801574428,
+    "bundle_id": "",
+    "note": "клон «ВКонтакте» · список IPA_Downloader 4.6.1",
+    "original": "ВКонтакте",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Все просто (ВТБ)",
+    "app_id": 1673509494,
+    "bundle_id": "",
+    "note": "клон «ВТБ» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Все Учтено (Ак Барс Онлайн)",
+    "app_id": 6795951330,
+    "bundle_id": "",
+    "note": "клон «Ак Барс Онлайн» · список IPA_Downloader 4.6.1",
+    "original": "Ак Барс Онлайн",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ВсеКарты MDS (Совкомбанк)",
+    "app_id": 1626988399,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Генератор слов (ДОМ.РФ)",
+    "app_id": 6745002046,
+    "bundle_id": "",
+    "note": "клон «ДОМ.РФ» · список IPA_Downloader 4.6.1",
+    "original": "ДОМ.РФ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Горизонт познания (Сбер Инвестиции)",
+    "app_id": 6830844004,
+    "bundle_id": "",
+    "version": "4.6.0",
+    "note": "клон «Сбер Инвестиции» · AppBank 2026-12-02 · iOS 16.0+ · витрина все регионы",
+    "seller": "Monte Aslanyan",
+    "original": "Сбер Инвестиции",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Город 74 (Челябинвестбанк)",
+    "app_id": 1398801304,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Делу время (МКБ Бизнес)",
+    "app_id": 6449224169,
+    "bundle_id": "",
+    "note": "клон «МКБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "МКБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Деньги всем (Альфа-Банк)",
+    "app_id": 6444695749,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Деньги есть (Альфа-Банк)",
+    "app_id": 6462336276,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Деньги пришли (Альфа-Банк)",
+    "app_id": 1633409806,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Диск (СберДиск)",
+    "app_id": 6739949076,
+    "bundle_id": "",
+    "note": "клон «СберДиск» · список IPA_Downloader 4.6.1",
+    "original": "СберДиск",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ДКлик (ДомКлик)",
+    "app_id": 1660762523,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дневник Грибника (Т-Бизнес)",
+    "app_id": 6752256965,
+    "bundle_id": "",
+    "note": "клон «Т-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Т-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "До вершины (Газпромбанк)",
+    "app_id": 6746754412,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дом Гид (ДомКлик)",
+    "app_id": 6756063248,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дом йоги (МТС Банк)",
+    "app_id": 6745097862,
+    "bundle_id": "",
+    "note": "клон «МТС Банк» · список IPA_Downloader 4.6.1",
+    "original": "МТС Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дом Лака (ДомКлик)",
+    "app_id": 6746125149,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дом семьи (ДомКлик)",
+    "app_id": 6760753007,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Дом счастья (ДомКлик)",
+    "app_id": 6755679069,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Домашний Бюджет (Совкомбанк)",
+    "app_id": 6474597053,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Домоключ (ПИК)",
+    "app_id": 6751321043,
+    "bundle_id": "",
+    "note": "клон «ПИК» · список IPA_Downloader 4.6.1",
+    "original": "ПИК",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Еаптечка (Еаптека)",
+    "app_id": 6745974640,
+    "bundle_id": "",
+    "note": "клон «Еаптека» · список IPA_Downloader 4.6.1",
+    "original": "Еаптека",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Еще Карты (Совкомбанк)",
+    "app_id": 6502664656,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Еще карты+ (Совкомбанк)",
+    "app_id": 6737838839,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Здоровье Плюс (СберЗдоровье)",
+    "app_id": 6444027668,
+    "bundle_id": "",
+    "note": "клон «СберЗдоровье» · список IPA_Downloader 4.6.1",
+    "original": "СберЗдоровье",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ИвентГо (Газпромбанк Инвестиции)",
+    "app_id": 6752891369,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Идеальный дом (Своё Жилье)",
+    "app_id": 6758650796,
+    "bundle_id": "",
+    "note": "клон «Своё Жилье» · список IPA_Downloader 4.6.1",
+    "original": "Своё Жилье",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ИмпульсДело (ВТБ Бизнес)",
+    "app_id": 6482108284,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Инвест-Бизнес Онлайн (Челябинвестбанк Бизнес)",
+    "app_id": 1402487076,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Инвестиции 101 (БКС)",
+    "app_id": 1384472881,
+    "bundle_id": "",
+    "note": "клон «БКС» · список IPA_Downloader 4.6.1",
+    "original": "БКС",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Инвестпоток (Альфа-Инвестиции)",
+    "app_id": 6760697957,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Интернет Дом (Дом.ру)",
+    "app_id": 6747660359,
+    "bundle_id": "",
+    "note": "клон «Дом.ру» · список IPA_Downloader 4.6.1",
+    "original": "Дом.ру",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ИТ-Предсказания (Т-Бизнес)",
+    "app_id": 6745817143,
+    "bundle_id": "",
+    "note": "клон «Т-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Т-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "К Деньгам (МКБ)",
+    "app_id": 1641088465,
+    "bundle_id": "",
+    "note": "клон «МКБ» · список IPA_Downloader 4.6.1",
+    "original": "МКБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Как Жить (Т-Учебник)",
+    "app_id": 6751057503,
+    "bundle_id": "",
+    "note": "клон «Т-Учебник» · список IPA_Downloader 4.6.1",
+    "original": "Т-Учебник",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Календарь Инвестора (Т-Инвестиции)",
+    "app_id": 6473534105,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Карта вышек (СберМобайл)",
+    "app_id": 6748470428,
+    "bundle_id": "",
+    "note": "клон «СберМобайл» · список IPA_Downloader 4.6.1",
+    "original": "СберМобайл",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Карты Плюс (Совкомбанк)",
+    "app_id": 6523438248,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Кофе в Кармане (МТС Банк)",
+    "app_id": 6744692203,
+    "bundle_id": "",
+    "note": "клон «МТС Банк» · список IPA_Downloader 4.6.1",
+    "original": "МТС Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "КРД Билет (КПАС)",
+    "app_id": 1665129691,
+    "bundle_id": "",
+    "note": "клон «КПАС» · список IPA_Downloader 4.6.1",
+    "original": "КПАС",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Купер-доставка супер (Купер)",
+    "app_id": 6762630283,
+    "bundle_id": "",
+    "note": "клон «Купер» · список IPA_Downloader 4.6.1",
+    "original": "Купер",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Курс Бизнеса (Альфа-Бизнес)",
+    "app_id": 6462882954,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Курс на дело (Альфа-Бизнес)",
+    "app_id": 6744524077,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Л.Доставка (Лента)",
+    "app_id": 6773338874,
+    "bundle_id": "",
+    "note": "клон «Лента» · список IPA_Downloader 4.6.1",
+    "original": "Лента",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Лесента (Лента)",
+    "app_id": 6796680119,
+    "bundle_id": "",
+    "note": "клон «Лента» · список IPA_Downloader 4.6.1",
+    "original": "Лента",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Лукич (Рокетбанк)",
+    "app_id": 6761483805,
+    "bundle_id": "",
+    "note": "клон «Рокетбанк» · список IPA_Downloader 4.6.1",
+    "original": "Рокетбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Лучше Онлайн (Лента)",
+    "app_id": 6816046522,
+    "bundle_id": "",
+    "note": "клон «Лента» · список IPA_Downloader 4.6.1",
+    "original": "Лента",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Любовь и гуси (Россельхозбанк)",
+    "app_id": 6817277802,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "М Старт (МКБ)",
+    "app_id": 6639618389,
+    "bundle_id": "",
+    "note": "клон «МКБ» · список IPA_Downloader 4.6.1",
+    "original": "МКБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "МИБОН (Металлинвестбанк)",
+    "app_id": 6467386775,
+    "bundle_id": "",
+    "note": "клон «Металлинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Металлинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мобайл Чек (Совкомбанк Бизнес)",
+    "app_id": 6476965022,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мобио (СберМобайл)",
+    "app_id": 6763622616,
+    "bundle_id": "",
+    "note": "клон «СберМобайл» · список IPA_Downloader 4.6.1",
+    "original": "СберМобайл",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мои инвестиции UPB (БКС)",
+    "app_id": 1582641552,
+    "bundle_id": "",
+    "note": "клон «БКС» · список IPA_Downloader 4.6.1",
+    "original": "БКС",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мой NTS (Дом.РУ)",
+    "app_id": 1132469380,
+    "bundle_id": "",
+    "version": "2.1.0",
+    "note": "клон «Дом.РУ» · AppBank 2026-12-02 · iOS 15.0+ · витрина все регионы",
+    "seller": "NewTelesystems",
+    "original": "Дом.РУ",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мой Бюджет+ (Совкомбанк)",
+    "app_id": 6743214681,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мой Звук (СберЗвук)",
+    "app_id": 6443779583,
+    "bundle_id": "",
+    "note": "клон «СберЗвук» · список IPA_Downloader 4.6.1",
+    "original": "СберЗвук",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мой отзыв (Совкомбанк)",
+    "app_id": 6754170588,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Мой поток: бесконечная музыка (Сбер Звук)",
+    "app_id": 6833381573,
+    "bundle_id": "",
+    "version": "1.2",
+    "note": "клон «Сбер Звук» · AppBank 2026-12-02 · iOS 17.0+ · витрина все регионы",
+    "seller": "Stephen Wright",
+    "original": "Сбер Звук",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Монт Бланк (Бланк Банк)",
+    "app_id": 6478844048,
+    "bundle_id": "",
+    "note": "клон «Бланк Банк» · список IPA_Downloader 4.6.1",
+    "original": "Бланк Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Моя Почта (Почта Банк)",
+    "app_id": 6739418806,
+    "bundle_id": "",
+    "note": "клон «Почта Банк» · список IPA_Downloader 4.6.1",
+    "original": "Почта Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "МУП КСВВ (Челябинвестбанк)",
+    "app_id": 1641722305,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "МУП ПОВВ (Челябинвестбанк)",
+    "app_id": 1291823741,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "МШК (Датабанк)",
+    "app_id": 6483302566,
+    "bundle_id": "",
+    "note": "клон «Датабанк» · список IPA_Downloader 4.6.1",
+    "original": "Датабанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Накопи Фест (Т-Инвестиции)",
+    "app_id": 6759036480,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Наливаем кофе (ПСБ)",
+    "app_id": 6754325353,
+    "bundle_id": "",
+    "note": "клон «ПСБ» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Наличность (ПСБ)",
+    "app_id": 6453890399,
+    "bundle_id": "",
+    "note": "клон «ПСБ» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Нам по пути (АЗС Газпромнефть)",
+    "app_id": 6748080215,
+    "bundle_id": "",
+    "note": "клон «АЗС Газпромнефть» · список IPA_Downloader 4.6.1",
+    "original": "АЗС Газпромнефть",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Неаптека (Еаптека)",
+    "app_id": 6742250754,
+    "bundle_id": "",
+    "note": "клон «Еаптека» · список IPA_Downloader 4.6.1",
+    "original": "Еаптека",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "НовАктив (Новикомбанк)",
+    "app_id": 1672206897,
+    "bundle_id": "",
+    "note": "клон «Новикомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Новикомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Новый Инвестор (СберИнвестиции)",
+    "app_id": 6443989999,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Озон (Ozon)",
+    "app_id": 407804998,
+    "bundle_id": "",
+    "note": "клон «Ozon» · список IPA_Downloader 4.6.1",
+    "original": "Ozon",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Орбита (ВТБ Инвестиции)",
+    "app_id": 1631881739,
+    "bundle_id": "",
+    "note": "клон «ВТБ Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Орбита Центр-Бизнес Лайт (ВТБ Бизнес)",
+    "app_id": 1624895766,
+    "bundle_id": "",
+    "note": "клон «ВТБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (Альфа-Банк)",
+    "app_id": 353127685,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (Почта Банк)",
+    "app_id": 979116495,
+    "bundle_id": "",
+    "note": "клон «Почта Банк» · список IPA_Downloader 4.6.1",
+    "original": "Почта Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (Россельхозбанк)",
+    "app_id": 1117817509,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (СберБанк Онлайн)",
+    "app_id": 492224193,
+    "bundle_id": "",
+    "note": "клон «СберБанк Онлайн» · список IPA_Downloader 4.6.1",
+    "original": "СберБанк Онлайн",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (Совкомбанк)",
+    "app_id": 1208055056,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Оригинал (Тинькофф)",
+    "app_id": 455652438,
+    "bundle_id": "",
+    "note": "клон «Тинькофф» · список IPA_Downloader 4.6.1",
+    "original": "Тинькофф",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Основание (ПСБ Бизнес)",
+    "app_id": 6758045372,
+    "bundle_id": "",
+    "note": "клон «ПСБ Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Офис в цифре (Россельхозбанк ЦОС)",
+    "app_id": 6502390530,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк ЦОС» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк ЦОС",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ОФИС.Mobile (Система Город Оренбург)",
+    "app_id": 1432315456,
+    "bundle_id": "",
+    "note": "клон «Система Город Оренбург» · список IPA_Downloader 4.6.1",
+    "original": "Система Город Оренбург",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Поддержка Бизнеса (СберБизнес)",
+    "app_id": 1641287030,
+    "bundle_id": "",
+    "note": "клон «СберБизнес» · список IPA_Downloader 4.6.1",
+    "original": "СберБизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Поровну (Альфа-Банк)",
+    "app_id": 6739035108,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Почта Рядом (Почта Банк)",
+    "app_id": 6472044666,
+    "bundle_id": "",
+    "note": "клон «Почта Банк» · список IPA_Downloader 4.6.1",
+    "original": "Почта Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Прайм баланс Юником (ВТБ)",
+    "app_id": 1621707689,
+    "bundle_id": "",
+    "note": "клон «ВТБ» · список IPA_Downloader 4.6.1",
+    "original": "ВТБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Привет! (Привет Мир)",
+    "app_id": 1438554015,
+    "bundle_id": "",
+    "note": "клон «Привет Мир» · список IPA_Downloader 4.6.1",
+    "original": "Привет Мир",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ПРО Жарка (Россельхозбанк)",
+    "app_id": 6761167558,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ПРОкурочка (Россельхозбанк Бизнес)",
+    "app_id": 6741426629,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Просто Бизнес (Альфа-Бизнес)",
+    "app_id": 1634185342,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Пулп (СберKids)",
+    "app_id": 6752469817,
+    "bundle_id": "",
+    "note": "клон «СберKids» · список IPA_Downloader 4.6.1",
+    "original": "СберKids",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Путь до дома (ДомКлик)",
+    "app_id": 6744403281,
+    "bundle_id": "",
+    "note": "клон «ДомКлик» · список IPA_Downloader 4.6.1",
+    "original": "ДомКлик",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Пять монет (МТС Деньги)",
+    "app_id": 6754071902,
+    "bundle_id": "",
+    "note": "клон «МТС Деньги» · список IPA_Downloader 4.6.1",
+    "original": "МТС Деньги",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Регион+ (Челябинвестбанк)",
+    "app_id": 1582170163,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Ритм Онлайн (Банк Русский Стандарт)",
+    "app_id": 6759281643,
+    "bundle_id": "",
+    "note": "клон «Банк Русский Стандарт» · список IPA_Downloader 4.6.1",
+    "original": "Банк Русский Стандарт",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Салют! Умный дом (Сбер Умный дом)",
+    "app_id": 1619776260,
+    "bundle_id": "",
+    "note": "клон «Сбер Умный дом» · список IPA_Downloader 4.6.1",
+    "original": "Сбер Умный дом",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Самые Сливки (Своё Родное)",
+    "app_id": 6759153035,
+    "bundle_id": "",
+    "note": "клон «Своё Родное» · список IPA_Downloader 4.6.1",
+    "original": "Своё Родное",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Свои Финансы (Россельхозбанк)",
+    "app_id": 6503945824,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Сделка (Квадратный метр/М2)",
+    "app_id": 6479297650,
+    "bundle_id": "",
+    "note": "клон «Квадратный метр/М2» · список IPA_Downloader 4.6.1",
+    "original": "Квадратный метр/М2",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Сила Звука (СберЗвук)",
+    "app_id": 6744154094,
+    "bundle_id": "",
+    "note": "клон «СберЗвук» · список IPA_Downloader 4.6.1",
+    "original": "СберЗвук",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Синоптик+ (Совкомбанк)",
+    "app_id": 6793069530,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Сияние (СберИнвестиции)",
+    "app_id": 6771044537,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "СКБ. Скидки. Купоны. Бонусы (Совкомбанк)",
+    "app_id": 6760401373,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Смарт Бюджет (Совкомбанк)",
+    "app_id": 6670317115,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Совпало (Альфа-Инвестиции)",
+    "app_id": 6476162162,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "СолидБанк.Переводы (Солид Банк)",
+    "app_id": 1437243949,
+    "bundle_id": "",
+    "note": "клон «Солид Банк» · список IPA_Downloader 4.6.1",
+    "original": "Солид Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Состояние (СберИнвестиции)",
+    "app_id": 6759408046,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Спутник по вопросам (Газпромбанк)",
+    "app_id": 6482298042,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Сравни (Совкомбанк)",
+    "app_id": 6755602284,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Стратегия (СберИнвестиции)",
+    "app_id": 6741842732,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Страховые часы (СберСтрахование по часам)",
+    "app_id": 6741814286,
+    "bundle_id": "",
+    "note": "клон «СберСтрахование по часам» · список IPA_Downloader 4.6.1",
+    "original": "СберСтрахование по часам",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "СТРЕЛКА Поехали! (Карта Стрелка)",
+    "app_id": 6804635291,
+    "bundle_id": "",
+    "version": "1.0",
+    "note": "клон «Карта Стрелка» · AppBank 2026-12-02 · iOS 18.0+ · витрина ru",
+    "seller": "Moscow Region Government",
+    "original": "Карта Стрелка",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Сфера Инвестиции (СберИнвестиции)",
+    "app_id": 6479963271,
+    "bundle_id": "",
+    "note": "клон «СберИнвестиции» · список IPA_Downloader 4.6.1",
+    "original": "СберИнвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "СФР (Пенсионный Фонд России)",
+    "app_id": 1202653519,
+    "bundle_id": "",
+    "note": "клон «Пенсионный Фонд России» · список IPA_Downloader 4.6.1",
+    "original": "Пенсионный Фонд России",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Татарстан Читает (Ак Барс Онлайн)",
+    "app_id": 6760996101,
+    "bundle_id": "",
+    "note": "клон «Ак Барс Онлайн» · список IPA_Downloader 4.6.1",
+    "original": "Ак Барс Онлайн",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Тая ИИ (Т-Банк ИИ Ассистент)",
+    "app_id": 6782032088,
+    "bundle_id": "",
+    "note": "клон «Т-Банк ИИ Ассистент» · список IPA_Downloader 4.6.1",
+    "original": "Т-Банк ИИ Ассистент",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Твоя Стратегия (Т-Инвестиции)",
+    "app_id": 6742496173,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Точка Профита (Т-Инвестиции)",
+    "app_id": 6633434017,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Тратиум (Совкомбанк)",
+    "app_id": 6748080126,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Узнай Сибирь (S7 Airlines)",
+    "app_id": 6755426632,
+    "bundle_id": "",
+    "note": "клон «S7 Airlines» · список IPA_Downloader 4.6.1",
+    "original": "S7 Airlines",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "УК Сигма Сервис (БКС Банк)",
+    "app_id": 6741317261,
+    "bundle_id": "",
+    "note": "клон «БКС Банк» · список IPA_Downloader 4.6.1",
+    "original": "БКС Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Умный дом KZ (Сбер Умный дом)",
+    "app_id": 6766808407,
+    "bundle_id": "",
+    "note": "клон «Сбер Умный дом» · список IPA_Downloader 4.6.1",
+    "original": "Сбер Умный дом",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Учебник Путешествий (S7 Airlines)",
+    "app_id": 6746844981,
+    "bundle_id": "",
+    "note": "клон «S7 Airlines» · список IPA_Downloader 4.6.1",
+    "original": "S7 Airlines",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Учет надоя (Россельхозбанк)",
+    "app_id": 6740397100,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Учимся словам (Учи.РУ)",
+    "app_id": 6803843641,
+    "bundle_id": "",
+    "version": "1.02",
+    "note": "клон «Учи.РУ» · AppBank 2026-12-02 · iOS 16+ · витрина ru",
+    "seller": "New river house limited",
+    "original": "Учи.РУ",
+    "source": "AppBank 2026-12-02, IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Уютное небо (Utair)",
+    "app_id": 1659652420,
+    "bundle_id": "",
+    "note": "клон «Utair» · список IPA_Downloader 4.6.1",
+    "original": "Utair",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Финансист (Т-Инвестиции)",
+    "app_id": 6755315686,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Финграм (Совкомбанк)",
+    "app_id": 6758455334,
+    "bundle_id": "",
+    "note": "клон «Совкомбанк» · список IPA_Downloader 4.6.1",
+    "original": "Совкомбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Финкомпас (Финуслуги)",
+    "app_id": 6748720749,
+    "bundle_id": "",
+    "note": "клон «Финуслуги» · список IPA_Downloader 4.6.1",
+    "original": "Финуслуги",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ФинМентор (Альфа-Банк)",
+    "app_id": 6737874912,
+    "bundle_id": "",
+    "note": "клон «Альфа-Банк» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Финсервисы (Финуслуги)",
+    "app_id": 6618155756,
+    "bundle_id": "",
+    "note": "клон «Финуслуги» · список IPA_Downloader 4.6.1",
+    "original": "Финуслуги",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Фкошелек (Финуслуги)",
+    "app_id": 6758009043,
+    "bundle_id": "",
+    "note": "клон «Финуслуги» · список IPA_Downloader 4.6.1",
+    "original": "Финуслуги",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Ход вверх (Альфа-Инвестиции)",
+    "app_id": 6806143347,
+    "bundle_id": "",
+    "note": "клон «Альфа-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Цифра.Банк (Цифра банк)",
+    "app_id": 6759003891,
+    "bundle_id": "",
+    "note": "клон «Цифра банк» · список IPA_Downloader 4.6.1",
+    "original": "Цифра банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Цифровой сейф (Газпромбанк)",
+    "app_id": 6755891115,
+    "bundle_id": "",
+    "note": "клон «Газпромбанк» · список IPA_Downloader 4.6.1",
+    "original": "Газпромбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Чайная церемония (ПСБ)",
+    "app_id": 6754700095,
+    "bundle_id": "",
+    "note": "клон «ПСБ» · список IPA_Downloader 4.6.1",
+    "original": "ПСБ",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Часы защиты (СберСтрахование)",
+    "app_id": 6762561161,
+    "bundle_id": "",
+    "note": "клон «СберСтрахование» · список IPA_Downloader 4.6.1",
+    "original": "СберСтрахование",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "ЧТЗ Онлайн (Челябинвестбанк)",
+    "app_id": 1545163483,
+    "bundle_id": "",
+    "note": "клон «Челябинвестбанк» · список IPA_Downloader 4.6.1",
+    "original": "Челябинвестбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Шах и Мат (Т-Инвестиции)",
+    "app_id": 6744675945,
+    "bundle_id": "",
+    "note": "клон «Т-Инвестиции» · список IPA_Downloader 4.6.1",
+    "original": "Т-Инвестиции",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Эко Патруль (Почта Банк)",
+    "app_id": 6749086754,
+    "bundle_id": "",
+    "note": "клон «Почта Банк» · список IPA_Downloader 4.6.1",
+    "original": "Почта Банк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Я в деле (Альфа-Бизнес)",
+    "app_id": 1642521953,
+    "bundle_id": "",
+    "note": "клон «Альфа-Бизнес» · список IPA_Downloader 4.6.1",
+    "original": "Альфа-Бизнес",
+    "source": "IPA_Downloader AppsList 2026-12-01"
+  },
+  {
+    "name": "Ягодный фест (Россельхозбанк)",
+    "app_id": 6754039506,
+    "bundle_id": "",
+    "note": "клон «Россельхозбанк» · список IPA_Downloader 4.6.1",
+    "original": "Россельхозбанк",
+    "source": "IPA_Downloader AppsList 2026-12-01"
   }
 ]

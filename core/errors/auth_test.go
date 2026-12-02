@@ -7,6 +7,14 @@ import (
 	rerr "restore/core/errors"
 )
 
+func TestBagTimeoutIsRetryable(t *testing.T) {
+	out := "Error: failed to fetch bag\nCaused by:\n    0: error decoding response body\n    2: operation timed out"
+	e := rerr.MapApple(out, rerr.AppleHint{IsLogin: true})
+	if e.Code != rerr.AppleAuthUnavailable || !e.Retryable {
+		t.Fatalf("%v", e)
+	}
+}
+
 func TestEmptyAuthenticationResponseIsRetryable(t *testing.T) {
 	for _, status := range []int{204, 404, 429, 500, 502, 503} {
 		out := fmt.Sprintf("Error: login failed\nCaused by:\n    unexpected response: empty response (HTTP %d)", status)

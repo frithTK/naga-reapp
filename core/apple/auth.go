@@ -110,12 +110,12 @@ func (c *Client) loginWithRetries(ctx context.Context, email, password, authCode
 	for attempt := 0; ; attempt++ {
 		var res execx.Result
 		err := c.StoreQ.Do(ctx, func() error {
-			res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), execx.Options{
+			res = execx.Run(ctx, c.Bin, c.storeArgs(true, rest...), c.storeOpts(execx.Options{
 				Timeout: 10 * time.Minute,
 				Setpgid: true, WaitDelay: time.Second,
 				OnStderr: c.forwardAuthStage,
 				OnStdout: c.forwardAuthStage,
-			})
+			}))
 			return nil
 		})
 		if err != nil || ctx.Err() != nil {

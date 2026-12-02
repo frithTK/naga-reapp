@@ -1,0 +1,4 @@
+Error: failed to establish a SAP signing session
+
+Caused by:
+    SAP: create Unicorn cache: Отказано в доступе. (os error 5)

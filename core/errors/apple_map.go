@@ -24,6 +24,11 @@ var (
 func MapApple(out string, hint AppleHint) *E {
 	raw := Redact(StripProgress(out))
 	lower := strings.ToLower(out)
+	if sapCacheDenied(lower) {
+		return New(SAPCacheDenied, "не удалось записать кэш подписи Apple").
+			WithHint("кэш должен лежать в каталоге пользователя, не в папке программы").
+			WithRaw(raw)
+	}
 	if hint.IsLogin && retryableAuthResponse(out) {
 		return New(AppleAuthUnavailable, "Apple не вернула ответ на запрос входа").
 			WithHint("подождите минуту и повторите вход").WithRetry().WithRaw(raw)
@@ -173,7 +178,18 @@ func MapApple(out string, hint AppleHint) *E {
 		WithRaw(raw)
 }
 
+func sapCacheDenied(lower string) bool {
+	if !strings.Contains(lower, "os error 5") && !strings.Contains(lower, "отказано в доступе") {
+		return false
+	}
+	return strings.Contains(lower, "sap") || strings.Contains(lower, "unicorn") || strings.Contains(lower, ".ipatool")
+}
+
 func retryableAuthResponse(out string) bool {
+	lower := strings.ToLower(out)
+	if strings.Contains(lower, "operation timed out") || strings.Contains(lower, "failed to fetch bag") {
+		return true
+	}
 	if reEmptyAuth.MatchString(out) {
 		return true
 	}

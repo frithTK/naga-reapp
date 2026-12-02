@@ -137,6 +137,17 @@ func (c *Client) DownloadStart(parent context.Context, appID int64, versionID, o
 	return &DownloadStart{JobID: jobID}, nil
 }
 
+// downloadArgs follows ipatool download --purchase: the file is requested
+// first, and a free license is taken only when Apple says it is missing.
+// An already owned or removed app does not get a second purchase.
+func (c *Client) downloadArgs(appID int64, versionID, dest string) []string {
+	args := c.storeArgs(false, "download", "-i", strconv.FormatInt(appID, 10), "-o", dest, "--purchase")
+	if versionID != "" {
+		args = append(args, "--version-id", versionID)
+	}
+	return args
+}
+
 // resolveDownloadDir picks an ASCII directory for ipatool -o.
 // Empty or non-ASCII out_dir uses the process IPADir (already relocated
 // when $HOME has runes >127). Install still LatinCopy's a Cyrillic filename.
@@ -185,10 +196,7 @@ func (c *Client) runDownload(ctx context.Context, job *downloadJob, appID int64,
 		return
 	}
 
-	args := c.storeArgs(false, "download", "-i", strconv.FormatInt(appID, 10), "-o", dest)
-	if versionID != "" {
-		args = append(args, "--version-id", versionID)
-	}
+	args := c.downloadArgs(appID, versionID, dest)
 
 	go c.pollProgress(ctx, job)
 
@@ -282,7 +290,7 @@ func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []stri
 			return execx.Result{Code: -1, Err: err}
 		}
 	}
-	return execx.Run(ctx, c.Bin, args, execx.Options{
+	return execx.Run(ctx, c.Bin, args, c.storeOpts(execx.Options{
 		Setpgid: true,
 		OnProcess: func(p *os.Process) {
 			c.mu.Lock()
@@ -299,6 +307,10 @@ func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []stri
 				c.emit("download.stage", map[string]any{"job": job.id, "stage": "recovery"})
 			case strings.Contains(line, "Preparing download authorization"):
 				c.emit("download.stage", map[string]any{"job": job.id, "stage": "authorization"})
+			case strings.Contains(line, "License not found, purchasing"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "license", "message": red})
+			case strings.Contains(line, "Purchase successful"):
+				c.emit("download.stage", map[string]any{"job": job.id, "stage": "license", "message": red})
 			case strings.Contains(line, "Requesting download info"):
 				c.emit("download.stage", map[string]any{"job": job.id, "stage": "info", "message": red})
 			case strings.Contains(line, "Downloading version id"):
@@ -320,7 +332,7 @@ func (c *Client) execDownload(ctx context.Context, job *downloadJob, args []stri
 				c.emit("download.stage", map[string]any{"job": job.id, "stage": "saved", "path": job.dest})
 			}
 		},
-	})
+	}))
 }
 
 func downloadFailure(res execx.Result) *rerr.E {

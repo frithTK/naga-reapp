@@ -1663,6 +1663,8 @@ class AppState extends ChangeNotifier {
 
   String _humanDownloadStage(String stage) {
     switch (stage) {
+      case 'license':
+        return 'Получаем бесплатную лицензию';
       case 'info':
         return 'Запрашиваем ссылку у Apple';
       case 'recovery':
